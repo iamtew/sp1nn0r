@@ -2,6 +2,6 @@
 
 A web app that animates images.
 
-App: [files](docs/app/index.html). Manual: [files](docs/md/overview.md). `just docs` serves http://localhost:8000/app/.
+App: [site](https://iamtew.github.io/sp1nn0r/app/), [files](docs/app/index.html). Manual: [site](https://iamtew.github.io/sp1nn0r/manual.html), [files](docs/md/overview.md). `just docs` serves http://localhost:8000/app/.
 
 SPL-1.0. See [LICENSE](LICENSE) and <https://spl.sl0p.foo/>.
