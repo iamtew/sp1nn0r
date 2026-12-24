@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sp1nn0r</title>
+  <style>
+    :root {
+      --page-bg: #111;
+      --panel-bg: #171717;
+      --border: rgba(212, 216, 220, 0.12);
+      --text: #d4d8dc;
+      --muted: #9aa3ab;
+      --accent: #008080;
+      color-scheme: dark;
+    }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--page-bg);
+      color: var(--text);
+      font: 14px/1.4 system-ui, sans-serif;
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    #panel {
+      position: fixed;
+      top: 0.75rem;
+      left: 0.75rem;
+      width: 17.25rem;
+      max-height: calc(100vh - 1.5rem);
+      overflow: auto;
+      padding: 0.75rem 0.85rem 0.9rem;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      z-index: 2;
+    }
+    #panel[hidden] { display: none; }
+    #panel header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+    #panel h1 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .ctrl {
+      margin: 0.55rem 0 0;
+    }
+    .ctrl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+    .ctrl-head span.val {
+      margin-left: auto;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    #panel input[type="range"],
+    #panel input[type="file"],
+    #panel select {
+      width: 100%;
+      margin-top: 0.2rem;
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.3rem;
+    }
+    button.chip {
+      width: 1.7rem;
+      height: 1.7rem;
+      padding: 0;
+      border: 1px solid var(--border);
+      background: transparent;
+      flex-shrink: 0;
+    }
+    button.chip .swatch {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #panel input.hex {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      padding: 0.2rem 0.4rem;
+      border: 1px solid var(--border);
+      background: #111;
+      color: var(--text);
+      font: 0.8rem/1.3 ui-monospace, Consolas, monospace;
+    }
+    .picker-fold {
+      margin-top: 0.4rem;
+    }
+    .picker-fold[hidden] { display: none; }
+    .picker {
+      margin-top: 0.15rem;
+    }
+    button {
+      background: var(--accent);
+      color: #111;
+      border: 0;
+      padding: 0.25rem 0.55rem;
+      font: inherit;
+      cursor: pointer;
+    }
+    button.reset {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.05rem 0.35rem;
+      font-size: 0.7rem;
+    }
+    #drop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--text);
+      font-size: 1.1rem;
+      z-index: 3;
+    }
+    #drop.on { display: flex; }
+    #melt-error {
+      position: fixed;
+      left: 0.75rem;
+      bottom: 0.75rem;
+      margin: 0;
+      color: var(--text);
+      font: 16px sans-serif;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <aside id="panel">
+    <header>
+      <h1>sp1nn0r</h1>
+      <button type="button" id="hide">Hide</button>
+    </header>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span>Image</span>
+        <button type="button" class="reset" data-reset="image">Reset</button>
+      </div>
+      <input id="file" type="file" accept="image/png,image/webp,image/gif,image/jpeg,image/*">
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span>Thickness</span>
+        <span class="val" id="thickness-val">0.18</span>
+        <button type="button" class="reset" data-reset="thickness">Reset</button>
+      </div>
+      <input id="thickness" type="range" min="0.04" max="0.55" step="0.01" value="0.18">
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span>Rotation</span>
+        <button type="button" class="reset" data-reset="preset">Reset</button>
+      </div>
+      <select id="preset">
+        <option value="y" selected>Spin Y</option>
+        <option value="x">Spin X</option>
+        <option value="z">Spin Z</option>
+        <option value="reverse-y">Reverse Y</option>
+        <option value="tumble">Tumble</option>
+        <option value="slow-tumble">Slow tumble</option>
+        <option value="roll">Roll</option>
+        <option value="still">Still</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span>X speed</span>
+        <span class="val" id="spin-x-val">0.00</span>
+        <button type="button" class="reset" data-reset="spinX">Reset</button>
+      </div>
+      <input id="spin-x" type="range" min="-2.4" max="2.4" step="0.05" value="0">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span>Y speed</span>
+        <span class="val" id="spin-y-val">0.70</span>
+        <button type="button" class="reset" data-reset="spinY">Reset</button>
+      </div>
+      <input id="spin-y" type="range" min="-2.4" max="2.4" step="0.05" value="0.7">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span>Z speed</span>
+        <span class="val" id="spin-z-val">0.00</span>
+        <button type="button" class="reset" data-reset="spinZ">Reset</button>
+      </div>
+      <input id="spin-z" type="range" min="-2.4" max="2.4" step="0.05" value="0">
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span>Back</span>
+        <button type="button" class="reset" data-reset="back">Reset</button>
+      </div>
+      <select id="back">
+        <option value="mirror" selected>Mirror</option>
+        <option value="cardboard">Cardboard</option>
+        <option value="faded">Faded print</option>
+        <option value="wash">Dark wash</option>
+      </select>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span>Side color</span>
+        <button type="button" class="reset" data-reset="side">Reset</button>
+      </div>
+      <div class="color-row">
+        <button type="button" class="chip" id="side-chip" aria-expanded="false" aria-controls="side-fold" title="Show side color picker">
+          <span class="swatch" id="side-swatch"></span>
+        </button>
+        <input id="side-hex" class="hex" type="text" maxlength="7" spellcheck="false" value="#2ec8d4" aria-label="Side color hex">
+      </div>
+      <div class="picker-fold" id="side-fold" hidden>
+        <div class="picker" id="side-picker"></div>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span>Background</span>
+        <button type="button" class="reset" data-reset="bg">Reset</button>
+      </div>
+      <div class="color-row">
+        <button type="button" class="chip" id="bg-chip" aria-expanded="false" aria-controls="bg-fold" title="Show background color picker">
+          <span class="swatch" id="bg-swatch"></span>
+        </button>
+        <input id="bg-hex" class="hex" type="text" maxlength="7" spellcheck="false" value="#111111" aria-label="Background color hex">
+      </div>
+      <div class="picker-fold" id="bg-fold" hidden>
+        <div class="picker" id="bg-picker"></div>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span>Alpha cutoff</span>
+        <span class="val" id="cutoff-val">128</span>
+        <button type="button" class="reset" data-reset="cutoff">Reset</button>
+      </div>
+      <input id="cutoff" type="range" min="1" max="254" step="1" value="128">
+    </div>
+  </aside>
+  <div id="drop">Drop a PNG</div>
+  <script src="../vendor/iro/iro.min.js"></script>
+  <script type="module">
+    import * as THREE from "../vendor/three/three.module.js";
+
+    // Default picture lives next to this page. Any other image can replace it
+    // from the panel or by dropping a file. The block is the opaque silhouette
+    // extruded through thickness, then spun. Each axis has its own bipolar
+    // speed: negative is the other direction, zero is still.
+
+    var MASK_MAX = 256;
+    var DEFAULTS = {
+      thickness: 0.18,
+      spinX: 0,
+      spinY: 0.7,
+      spinZ: 0,
+      preset: "y",
+      back: "mirror",
+      bg: "#111111",
+      cutoff: 128
+    };
+    var PRESETS = {
+      y: { spinX: 0, spinY: 0.7, spinZ: 0 },
+      x: { spinX: 0.7, spinY: 0, spinZ: 0 },
+      z: { spinX: 0, spinY: 0, spinZ: 0.7 },
+      "reverse-y": { spinX: 0, spinY: -0.7, spinZ: 0 },
+      tumble: { spinX: 0.4, spinY: 0.7, spinZ: 0.2 },
+      "slow-tumble": { spinX: 0.2, spinY: 0.3, spinZ: 0.1 },
+      roll: { spinX: 0, spinY: 0.25, spinZ: 0.7 },
+      still: { spinX: 0, spinY: 0, spinZ: 0 }
+    };
+
+    var panel = document.getElementById("panel");
+    var dropEl = document.getElementById("drop");
+    var hideBtn = document.getElementById("hide");
+    var fileInput = document.getElementById("file");
+    var thicknessInput = document.getElementById("thickness");
+    var presetInput = document.getElementById("preset");
+    var spinXInput = document.getElementById("spin-x");
+    var spinYInput = document.getElementById("spin-y");
+    var spinZInput = document.getElementById("spin-z");
+    var backInput = document.getElementById("back");
+    var cutoffInput = document.getElementById("cutoff");
+    var thicknessVal = document.getElementById("thickness-val");
+    var spinXVal = document.getElementById("spin-x-val");
+    var spinYVal = document.getElementById("spin-y-val");
+    var spinZVal = document.getElementById("spin-z-val");
+    var cutoffVal = document.getElementById("cutoff-val");
+
+    var settings = {
+      thickness: DEFAULTS.thickness,
+      spinX: DEFAULTS.spinX,
+      spinY: DEFAULTS.spinY,
+      spinZ: DEFAULTS.spinZ,
+      preset: DEFAULTS.preset,
+      back: DEFAULTS.back,
+      side: "#2ec8d4",
+      bg: DEFAULTS.bg,
+      cutoff: DEFAULTS.cutoff
+    };
+
+    var sourceImage = null;
+    var capTexture = null;
+    var backTexture = null;
+    var block = null;
+    var sideColorLocked = false;
+    var applyingSide = false;
+    var loadGen = 0;
+    var sidePicker = null;
+    var bgPicker = null;
+    var sideHexInput = document.getElementById("side-hex");
+    var bgHexInput = document.getElementById("bg-hex");
+    var sideSwatch = document.getElementById("side-swatch");
+    var bgSwatch = document.getElementById("bg-swatch");
+    var sideChip = document.getElementById("side-chip");
+    var bgChip = document.getElementById("bg-chip");
+    var sideFold = document.getElementById("side-fold");
+    var bgFold = document.getElementById("bg-fold");
+
+    function showError(msg) {
+      console.error(msg);
+      var note = document.getElementById("melt-error");
+      if (!note) {
+        note = document.createElement("p");
+        note.id = "melt-error";
+        document.body.appendChild(note);
+      }
+      note.textContent = String(msg);
+    }
+
+    function clearError() {
+      var note = document.getElementById("melt-error");
+      if (note) note.remove();
+    }
+
+    function uiHidden() {
+      return new URLSearchParams(location.search).get("ui") === "0";
+    }
+
+    function setPanelHidden(hide) {
+      panel.hidden = hide;
+    }
+
+    setPanelHidden(uiHidden());
+    hideBtn.addEventListener("click", function () { setPanelHidden(true); });
+    window.addEventListener("keydown", function (event) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "h" || event.key === "H") setPanelHidden(!panel.hidden);
+    });
+
+    function fmt(n) {
+      return Number(n).toFixed(2);
+    }
+
+    function syncLabels() {
+      thicknessVal.textContent = fmt(settings.thickness);
+      spinXVal.textContent = fmt(settings.spinX);
+      spinYVal.textContent = fmt(settings.spinY);
+      spinZVal.textContent = fmt(settings.spinZ);
+      cutoffVal.textContent = String(settings.cutoff);
+    }
+
+    function nearly(a, b) {
+      return Math.abs(a - b) < 0.001;
+    }
+
+    function matchPreset() {
+      var names = Object.keys(PRESETS);
+      for (var i = 0; i < names.length; i++) {
+        var p = PRESETS[names[i]];
+        if (nearly(p.spinX, settings.spinX) &&
+            nearly(p.spinY, settings.spinY) &&
+            nearly(p.spinZ, settings.spinZ)) {
+          return names[i];
+        }
+      }
+      return "custom";
+    }
+
+    function applySpinToInputs() {
+      spinXInput.value = String(settings.spinX);
+      spinYInput.value = String(settings.spinY);
+      spinZInput.value = String(settings.spinZ);
+      presetInput.value = settings.preset;
+      syncLabels();
+    }
+
+    function parseHex(text) {
+      var raw = String(text || "").trim().replace(/^#/, "");
+      if (/^[0-9a-fA-F]{3}$/.test(raw)) {
+        raw = raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2];
+      }
+      if (!/^[0-9a-fA-F]{6}$/.test(raw)) return null;
+      return "#" + raw.toLowerCase();
+    }
+
+    function paintChip(swatch, hexInput, hex) {
+      swatch.style.background = hex;
+      if (document.activeElement !== hexInput) hexInput.value = hex;
+    }
+
+    function setFold(chip, fold, picker, open) {
+      fold.hidden = !open;
+      chip.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open && picker) picker.resize(148);
+    }
+
+    function setSidePicker(hex) {
+      settings.side = hex;
+      paintChip(sideSwatch, sideHexInput, hex);
+      if (!sidePicker) return;
+      applyingSide = true;
+      sidePicker.color.hexString = hex;
+      applyingSide = false;
+    }
+
+    function setBgPicker(hex) {
+      settings.bg = hex;
+      paintChip(bgSwatch, bgHexInput, hex);
+      if (bgPicker) bgPicker.color.hexString = hex;
+    }
+
+    function resetOrientation() {
+      if (!block) return;
+      block.rotation.set(0, 0, 0);
+      block.quaternion.identity();
+    }
+
+    // --- contour from alpha -------------------------------------------------
+
+    function maskFromImage(image, cutoff) {
+      var srcW = image.naturalWidth || image.width;
+      var srcH = image.naturalHeight || image.height;
+      if (!srcW || !srcH) throw new Error("Image has no size");
+      var scale = Math.min(1, MASK_MAX / Math.max(srcW, srcH));
+      var w = Math.max(1, Math.round(srcW * scale));
+      var h = Math.max(1, Math.round(srcH * scale));
+      var canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) throw new Error("Canvas unavailable");
+      ctx.drawImage(image, 0, 0, w, h);
+      var data = ctx.getImageData(0, 0, w, h).data;
+      var mask = new Uint8Array(w * h);
+      for (var i = 0, p = 0; i < mask.length; i++, p += 4) {
+        mask[i] = data[p + 3] >= cutoff ? 1 : 0;
+      }
+      return { mask: mask, w: w, h: h, srcW: srcW, srcH: srcH };
+    }
+
+    function sampleMask(mask, w, h, x, y) {
+      if (x < 0 || y < 0 || x >= w || y >= h) return 0;
+      return mask[y * w + x];
+    }
+
+    function marchingSegments(mask, w, h) {
+      // Mid-edge points on each 2x2 cell. Outside the image counts as empty,
+      // so a fully opaque picture still gets a rectangular outline.
+      var segs = [];
+      function add(a, b) { segs.push([a, b]); }
+      for (var y = -1; y < h; y++) {
+        for (var x = -1; x < w; x++) {
+          var tl = sampleMask(mask, w, h, x, y);
+          var tr = sampleMask(mask, w, h, x + 1, y);
+          var br = sampleMask(mask, w, h, x + 1, y + 1);
+          var bl = sampleMask(mask, w, h, x, y + 1);
+          var idx = (tl ? 1 : 0) | (tr ? 2 : 0) | (br ? 4 : 0) | (bl ? 8 : 0);
+          if (idx === 0 || idx === 15) continue;
+          var T = [x + 0.5, y];
+          var R = [x + 1, y + 0.5];
+          var B = [x + 0.5, y + 1];
+          var L = [x, y + 0.5];
+          switch (idx) {
+            case 1: add(L, T); break;
+            case 2: add(T, R); break;
+            case 3: add(L, R); break;
+            case 4: add(R, B); break;
+            case 5: add(L, T); add(R, B); break;
+            case 6: add(T, B); break;
+            case 7: add(L, B); break;
+            case 8: add(B, L); break;
+            case 9: add(T, B); break;
+            case 10: add(T, R); add(B, L); break;
+            case 11: add(R, B); break;
+            case 12: add(L, R); break;
+            case 13: add(T, R); break;
+            case 14: add(L, T); break;
+          }
+        }
+      }
+      return segs;
+    }
+
+    function ptKey(p) {
+      return Math.round(p[0] * 2) + "," + Math.round(p[1] * 2);
+    }
+
+    function edgeKey(a, b) {
+      var ka = ptKey(a);
+      var kb = ptKey(b);
+      return ka < kb ? ka + "|" + kb : kb + "|" + ka;
+    }
+
+    function chainLoops(segs) {
+      var adj = new Map();
+      function link(a, b) {
+        var k = ptKey(a);
+        if (!adj.has(k)) adj.set(k, []);
+        adj.get(k).push(b);
+      }
+      segs.forEach(function (seg) {
+        link(seg[0], seg[1]);
+        link(seg[1], seg[0]);
+      });
+      var used = new Set();
+      var loops = [];
+      segs.forEach(function (seg) {
+        var startId = edgeKey(seg[0], seg[1]);
+        if (used.has(startId)) return;
+        var loop = [seg[0]];
+        var prev = seg[0];
+        var cur = seg[1];
+        used.add(startId);
+        var guard = segs.length + 2;
+        while (guard--) {
+          loop.push(cur);
+          var neigh = adj.get(ptKey(cur)) || [];
+          var next = null;
+          for (var i = 0; i < neigh.length; i++) {
+            var n = neigh[i];
+            var id = edgeKey(cur, n);
+            if (!used.has(id) && ptKey(n) !== ptKey(prev)) {
+              next = n;
+              used.add(id);
+              break;
+            }
+          }
+          if (!next) break;
+          prev = cur;
+          cur = next;
+          if (ptKey(cur) === ptKey(loop[0])) break;
+        }
+        var closed = loop.length >= 4 && ptKey(cur) === ptKey(loop[0]);
+        if (closed) loops.push(loop);
+      });
+      return loops;
+    }
+
+    function douglasPeucker(points, eps) {
+      if (points.length <= 2) return points.slice();
+      var maxD = 0;
+      var idx = 0;
+      var last = points.length - 1;
+      var ax = points[0][0];
+      var ay = points[0][1];
+      var bx = points[last][0];
+      var by = points[last][1];
+      var abx = bx - ax;
+      var aby = by - ay;
+      var ab2 = abx * abx + aby * aby || 1;
+      for (var i = 1; i < last; i++) {
+        var px = points[i][0] - ax;
+        var py = points[i][1] - ay;
+        var t = Math.max(0, Math.min(1, (px * abx + py * aby) / ab2));
+        var dx = px - abx * t;
+        var dy = py - aby * t;
+        var d = dx * dx + dy * dy;
+        if (d > maxD) {
+          maxD = d;
+          idx = i;
+        }
+      }
+      if (maxD > eps * eps) {
+        var left = douglasPeucker(points.slice(0, idx + 1), eps);
+        var right = douglasPeucker(points.slice(idx), eps);
+        return left.slice(0, -1).concat(right);
+      }
+      return [points[0], points[last]];
+    }
+
+    function simplifyLoop(loop, eps) {
+      var open = loop.slice();
+      if (ptKey(open[0]) === ptKey(open[open.length - 1])) open.pop();
+      if (open.length < 3) return open;
+      open.push(open[0]);
+      var simple = douglasPeucker(open, eps);
+      if (ptKey(simple[0]) === ptKey(simple[simple.length - 1])) simple.pop();
+      return simple;
+    }
+
+    function loopArea(loop) {
+      var a = 0;
+      for (var i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+        a += loop[j][0] * loop[i][1] - loop[i][0] * loop[j][1];
+      }
+      return a / 2;
+    }
+
+    function pointInLoop(pt, loop) {
+      var inside = false;
+      for (var i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+        var xi = loop[i][0], yi = loop[i][1];
+        var xj = loop[j][0], yj = loop[j][1];
+        var hit = ((yi > pt[1]) !== (yj > pt[1])) &&
+          (pt[0] < (xj - xi) * (pt[1] - yi) / ((yj - yi) || 1e-12) + xi);
+        if (hit) inside = !inside;
+      }
+      return inside;
+    }
+
+    function centroid(loop) {
+      var x = 0, y = 0;
+      loop.forEach(function (p) { x += p[0]; y += p[1]; });
+      return [x / loop.length, y / loop.length];
+    }
+
+    function insidePoint(loop) {
+      // Vertex average can fall outside a concave outline, which then
+      // mis-labels holes. Prefer a point that actually sits in the loop.
+      var c = centroid(loop);
+      if (pointInLoop(c, loop)) return c;
+      var area = loopArea(loop);
+      for (var i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+        var mx = (loop[j][0] + loop[i][0]) / 2;
+        var my = (loop[j][1] + loop[i][1]) / 2;
+        var dx = loop[i][0] - loop[j][0];
+        var dy = loop[i][1] - loop[j][1];
+        var len = Math.hypot(dx, dy) || 1;
+        var nx = -dy / len;
+        var ny = dx / len;
+        if (area < 0) {
+          nx = -nx;
+          ny = -ny;
+        }
+        var inward = [mx + nx * 0.2, my + ny * 0.2];
+        if (pointInLoop(inward, loop)) return inward;
+        var outward = [mx - nx * 0.2, my - ny * 0.2];
+        if (pointInLoop(outward, loop)) return outward;
+      }
+      return c;
+    }
+
+    function classifyLoops(loops) {
+      var items = loops.map(function (loop) {
+        return { loop: loop, area: Math.abs(loopArea(loop)), c: insidePoint(loop) };
+      }).filter(function (item) {
+        // A 1px island is area 0.5. Keep those; drop only degenerate slivers.
+        return item.area >= 0.25 && item.loop.length >= 3;
+      });
+      items.sort(function (a, b) { return b.area - a.area; });
+      items.forEach(function (item, i) {
+        var depth = 0;
+        for (var j = 0; j < i; j++) {
+          if (pointInLoop(item.c, items[j].loop)) depth++;
+        }
+        item.hole = depth % 2 === 1;
+      });
+      var shapes = [];
+      items.forEach(function (item) {
+        if (item.hole) return;
+        var holes = [];
+        items.forEach(function (other) {
+          if (!other.hole) return;
+          if (!pointInLoop(other.c, item.loop)) return;
+          var nested = false;
+          items.forEach(function (mid) {
+            if (mid === item || mid === other || mid.hole) return;
+            if (mid.area < item.area && mid.area > other.area &&
+                pointInLoop(other.c, mid.loop) && pointInLoop(mid.c, item.loop)) {
+              nested = true;
+            }
+          });
+          if (!nested) holes.push(other.loop);
+        });
+        shapes.push({ outer: item.loop, holes: holes });
+      });
+      return shapes;
+    }
+
+    function contoursFromImage(image, cutoff) {
+      var packed = maskFromImage(image, cutoff);
+      var loops = chainLoops(marchingSegments(packed.mask, packed.w, packed.h))
+        .map(function (loop) { return simplifyLoop(loop, 0.85); });
+      return { packed: packed, shapes: classifyLoops(loops) };
+    }
+
+    function selfCheckContours() {
+      // 5x5 ring: one outer square and one hole. If this fails, extrusion
+      // would silently draw the wrong silhouette.
+      var w = 5, h = 5;
+      var mask = new Uint8Array([
+        0, 0, 0, 0, 0,
+        0, 1, 1, 1, 0,
+        0, 1, 0, 1, 0,
+        0, 1, 1, 1, 0,
+        0, 0, 0, 0, 0
+      ]);
+      var shapes = classifyLoops(chainLoops(marchingSegments(mask, w, h)));
+      if (shapes.length !== 1 || shapes[0].holes.length !== 1) {
+        throw new Error("contour self-check failed");
+      }
+      var dot = new Uint8Array(9);
+      dot[4] = 1;
+      var dots = classifyLoops(chainLoops(marchingSegments(dot, 3, 3)));
+      if (dots.length !== 1) throw new Error("contour self-check failed");
+    }
+
+    try {
+      selfCheckContours();
+    } catch (err) {
+      showError(err.message || err);
+    }
+
+    function sampleSideColor(image, cutoff) {
+      var canvas = document.createElement("canvas");
+      var w = image.naturalWidth || image.width;
+      var h = image.naturalHeight || image.height;
+      if (!w || !h) return "#888888";
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return "#888888";
+      ctx.drawImage(image, 0, 0);
+      var data = ctx.getImageData(0, 0, w, h).data;
+      var r = 0, g = 0, b = 0, n = 0;
+      function alphaAt(x, y) {
+        if (x < 0 || y < 0 || x >= w || y >= h) return 0;
+        return data[(y * w + x) * 4 + 3];
+      }
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          var i = (y * w + x) * 4;
+          if (data[i + 3] < cutoff) continue;
+          if (alphaAt(x - 1, y) >= cutoff && alphaAt(x + 1, y) >= cutoff &&
+              alphaAt(x, y - 1) >= cutoff && alphaAt(x, y + 1) >= cutoff) continue;
+          r += data[i];
+          g += data[i + 1];
+          b += data[i + 2];
+          n++;
+        }
+      }
+      if (!n) return "#888888";
+      // Lift a dark average so the rim still reads on the dark studio.
+      function hex(v) {
+        var c = Math.round(v / n);
+        c = Math.round(c + (255 - c) * 0.28);
+        return ("0" + c.toString(16)).slice(-2);
+      }
+      return "#" + hex(r) + hex(g) + hex(b);
+    }
+
+    function clampByte(v) {
+      return Math.max(0, Math.min(255, Math.round(v)));
+    }
+
+    function makeBackTexture(image, effect) {
+      // The back keeps the mirrored UVs. These paints sit on that copy so
+      // the reverse face reads as the back of a block, not a second print.
+      var w = image.naturalWidth || image.width;
+      var h = image.naturalHeight || image.height;
+      var canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) throw new Error("Canvas unavailable");
+      ctx.drawImage(image, 0, 0);
+      if (effect !== "mirror") {
+        var img = ctx.getImageData(0, 0, w, h);
+        var d = img.data;
+        for (var y = 0; y < h; y++) {
+          for (var x = 0; x < w; x++) {
+            var i = (y * w + x) * 4;
+            if (d[i + 3] === 0) continue;
+            var r = d[i], g = d[i + 1], b = d[i + 2];
+            var gray = 0.3 * r + 0.59 * g + 0.11 * b;
+            if (effect === "cardboard") {
+              var grain = ((x * 13 + y * 7) % 17) - 8;
+              d[i] = clampByte(gray * 0.42 + 58 + grain);
+              d[i + 1] = clampByte(gray * 0.32 + 40 + grain * 0.7);
+              d[i + 2] = clampByte(gray * 0.2 + 24 + grain * 0.4);
+            } else if (effect === "faded") {
+              d[i] = clampByte((r - 128) * 0.5 + 118);
+              d[i + 1] = clampByte((g - 128) * 0.5 + 112);
+              d[i + 2] = clampByte((b - 128) * 0.5 + 104);
+            } else if (effect === "wash") {
+              d[i] = clampByte(r * 0.38);
+              d[i + 1] = clampByte(g * 0.38);
+              d[i + 2] = clampByte(b * 0.4);
+            }
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+      var tex = new THREE.CanvasTexture(canvas);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      tex.generateMipmaps = false;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function splitLidGroups(geometry) {
+      // ExtrudeGeometry puts both lids in material 0: bottom first, then top.
+      // Split those so the back can wear a different map from the front.
+      var next = [];
+      geometry.groups.forEach(function (group) {
+        if (group.materialIndex === 0) {
+          var half = group.count / 2;
+          next.push({ start: group.start, count: half, materialIndex: 0 });
+          next.push({ start: group.start + half, count: half, materialIndex: 1 });
+        } else {
+          next.push({ start: group.start, count: group.count, materialIndex: 2 });
+        }
+      });
+      geometry.clearGroups();
+      next.forEach(function (group) {
+        geometry.addGroup(group.start, group.count, group.materialIndex);
+      });
+    }
+
+    // --- three.js scene -----------------------------------------------------
+
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    } catch (err) {
+      showError("WebGL unavailable");
+    }
+
+    if (!window.iro) {
+      showError("iro.js failed to load");
+    }
+
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.setClearColor(settings.bg, 1);
+      document.body.appendChild(renderer.domElement);
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 20);
+      camera.position.set(0, 0, 2.6);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      var key = new THREE.DirectionalLight(0xffffff, 1.05);
+      key.position.set(1.4, 1.8, 2.2);
+      scene.add(key);
+
+      var backMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        alphaTest: 0.5,
+        side: THREE.FrontSide
+      });
+      var capMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        alphaTest: 0.5,
+        side: THREE.FrontSide
+      });
+      var sideMat = new THREE.MeshLambertMaterial({
+        color: settings.side,
+        side: THREE.FrontSide
+      });
+
+      function resize() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(h, 1);
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function disposeBlock() {
+        if (!block) return;
+        scene.remove(block);
+        block.traverse(function (obj) {
+          if (obj.geometry) obj.geometry.dispose();
+        });
+        block = null;
+      }
+
+      function shapeFromLoops(packed, item) {
+        var srcW = packed.srcW;
+        var srcH = packed.srcH;
+        var scale = Math.max(srcW, srcH);
+        function toShape(loop, clockwise) {
+          var pts = loop.slice();
+          // Image Y grows down. Shape Y grows up, matching the texture.
+          var mapped = pts.map(function (p) {
+            var ix = p[0] / packed.w * srcW;
+            var iy = p[1] / packed.h * srcH;
+            return new THREE.Vector2(ix / scale, (srcH - iy) / scale);
+          });
+          var mappedArea = loopArea(mapped.map(function (v) { return [v.x, v.y]; }));
+          if (clockwise ? mappedArea > 0 : mappedArea < 0) mapped.reverse();
+          return mapped;
+        }
+        var outer = toShape(item.outer, false);
+        var shape = new THREE.Shape(outer);
+        item.holes.forEach(function (hole) {
+          shape.holes.push(new THREE.Path(toShape(hole, true)));
+        });
+        return shape;
+      }
+
+      function remapCapUVs(geometry, packed, depth) {
+        // ExtrudeGeometry writes cap UVs from shape x,y. Those are aspect-fit,
+        // not 0..1 image UVs, so rewrite the lids from vertex position.
+        var pos = geometry.attributes.position;
+        var uv = geometry.attributes.uv;
+        var srcW = packed.srcW;
+        var srcH = packed.srcH;
+        var scale = Math.max(srcW, srcH);
+        for (var i = 0; i < pos.count; i++) {
+          var z = pos.getZ(i);
+          if (z > 0.0001 && z < depth - 0.0001) continue;
+          var u = pos.getX(i) * scale / srcW;
+          var v = pos.getY(i) * scale / srcH;
+          uv.setXY(i, u, v);
+        }
+        uv.needsUpdate = true;
+      }
+
+      function applyBackTexture() {
+        if (!sourceImage) return;
+        var next = makeBackTexture(sourceImage, settings.back);
+        if (backTexture) backTexture.dispose();
+        backTexture = next;
+        backMat.map = backTexture;
+        backMat.alphaTest = settings.cutoff / 255;
+        backMat.needsUpdate = true;
+      }
+
+      function rebuild() {
+        if (!sourceImage) return;
+        var traced;
+        try {
+          traced = contoursFromImage(sourceImage, settings.cutoff);
+        } catch (err) {
+          disposeBlock();
+          showError(err.message || err);
+          return;
+        }
+        if (!traced.shapes.length) {
+          disposeBlock();
+          showError("No opaque pixels at this alpha cutoff");
+          return;
+        }
+
+        var nextTexture = new THREE.Texture(sourceImage);
+        nextTexture.magFilter = THREE.NearestFilter;
+        nextTexture.minFilter = THREE.NearestFilter;
+        nextTexture.generateMipmaps = false;
+        nextTexture.colorSpace = THREE.SRGBColorSpace;
+        nextTexture.needsUpdate = true;
+
+        var geometry;
+        try {
+          var shapes = traced.shapes.map(function (item) {
+            return shapeFromLoops(traced.packed, item);
+          });
+          var depth = settings.thickness;
+          geometry = new THREE.ExtrudeGeometry(shapes, {
+            depth: depth,
+            bevelEnabled: false,
+            curveSegments: 1,
+            steps: 1
+          });
+          remapCapUVs(geometry, traced.packed, depth);
+          splitLidGroups(geometry);
+          geometry.computeBoundingBox();
+          geometry.center();
+        } catch (err) {
+          nextTexture.dispose();
+          if (geometry) geometry.dispose();
+          disposeBlock();
+          showError(err.message || err);
+          return;
+        }
+
+        if (capTexture) capTexture.dispose();
+        capTexture = nextTexture;
+        capMat.map = capTexture;
+        capMat.alphaTest = settings.cutoff / 255;
+        capMat.needsUpdate = true;
+        applyBackTexture();
+        sideMat.color.set(settings.side);
+
+        disposeBlock();
+        block = new THREE.Mesh(geometry, [backMat, capMat, sideMat]);
+        scene.add(block);
+        clearError();
+
+        var box = new THREE.Box3().setFromObject(block);
+        var size = box.getSize(new THREE.Vector3());
+        var radius = 0.5 * Math.hypot(size.x, size.y, size.z);
+        camera.position.z = Math.max(1.6, radius / Math.sin(THREE.MathUtils.degToRad(20)) * 1.05);
+      }
+
+      function applyBackground() {
+        document.body.style.background = settings.bg;
+        renderer.setClearColor(settings.bg, 1);
+      }
+
+      function useImage(image, resampleSide) {
+        sourceImage = image;
+        if (resampleSide && !sideColorLocked) {
+          settings.side = sampleSideColor(image, settings.cutoff);
+          setSidePicker(settings.side);
+        }
+        rebuild();
+      }
+
+      function loadDefaultImage() {
+        var gen = ++loadGen;
+        var img = new Image();
+        img.onload = function () {
+          if (gen !== loadGen) return;
+          useImage(img, true);
+        };
+        img.onerror = function () {
+          if (gen !== loadGen) return;
+          showError("Could not load smiley.png");
+        };
+        img.src = "smiley.png";
+      }
+
+      function loadFile(file) {
+        if (!file) return;
+        if (file.type && file.type.indexOf("image/") !== 0) return;
+        var gen = ++loadGen;
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          if (gen !== loadGen) return;
+          useImage(img, true);
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          if (gen !== loadGen) return;
+          showError("Could not read that image");
+        };
+        img.src = url;
+      }
+
+      function readSpinFromInputs() {
+        settings.spinX = Number(spinXInput.value);
+        settings.spinY = Number(spinYInput.value);
+        settings.spinZ = Number(spinZInput.value);
+        settings.preset = matchPreset();
+        presetInput.value = settings.preset;
+        syncLabels();
+      }
+
+      function applyPreset(name) {
+        var preset = PRESETS[name];
+        if (!preset) return;
+        settings.spinX = preset.spinX;
+        settings.spinY = preset.spinY;
+        settings.spinZ = preset.spinZ;
+        settings.preset = name;
+        applySpinToInputs();
+        resetOrientation();
+      }
+
+      thicknessInput.addEventListener("input", function () {
+        settings.thickness = Number(thicknessInput.value);
+        syncLabels();
+        rebuild();
+      });
+      presetInput.addEventListener("change", function () {
+        if (presetInput.value === "custom") {
+          settings.preset = "custom";
+          return;
+        }
+        applyPreset(presetInput.value);
+      });
+      spinXInput.addEventListener("input", readSpinFromInputs);
+      spinYInput.addEventListener("input", readSpinFromInputs);
+      spinZInput.addEventListener("input", readSpinFromInputs);
+      backInput.addEventListener("change", function () {
+        settings.back = backInput.value;
+        applyBackTexture();
+      });
+      cutoffInput.addEventListener("input", function () {
+        settings.cutoff = Number(cutoffInput.value);
+        syncLabels();
+        if (sourceImage && !sideColorLocked) {
+          settings.side = sampleSideColor(sourceImage, settings.cutoff);
+          setSidePicker(settings.side);
+        }
+        rebuild();
+      });
+      fileInput.addEventListener("change", function () {
+        loadFile(fileInput.files && fileInput.files[0]);
+        fileInput.value = "";
+      });
+
+      panel.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-reset]");
+        if (!btn) return;
+        var which = btn.getAttribute("data-reset");
+        if (which === "image") {
+          fileInput.value = "";
+          sideColorLocked = false;
+          loadDefaultImage();
+        } else if (which === "thickness") {
+          settings.thickness = DEFAULTS.thickness;
+          thicknessInput.value = String(DEFAULTS.thickness);
+          syncLabels();
+          rebuild();
+        } else if (which === "preset") {
+          applyPreset(DEFAULTS.preset);
+        } else if (which === "spinX") {
+          settings.spinX = DEFAULTS.spinX;
+          settings.preset = matchPreset();
+          applySpinToInputs();
+        } else if (which === "spinY") {
+          settings.spinY = DEFAULTS.spinY;
+          settings.preset = matchPreset();
+          applySpinToInputs();
+        } else if (which === "spinZ") {
+          settings.spinZ = DEFAULTS.spinZ;
+          settings.preset = matchPreset();
+          applySpinToInputs();
+        } else if (which === "back") {
+          settings.back = DEFAULTS.back;
+          backInput.value = DEFAULTS.back;
+          applyBackTexture();
+        } else if (which === "side") {
+          sideColorLocked = false;
+          if (sourceImage) {
+            settings.side = sampleSideColor(sourceImage, settings.cutoff);
+            setSidePicker(settings.side);
+            sideMat.color.set(settings.side);
+          }
+        } else if (which === "bg") {
+          setBgPicker(DEFAULTS.bg);
+          applyBackground();
+        } else if (which === "cutoff") {
+          settings.cutoff = DEFAULTS.cutoff;
+          cutoffInput.value = String(DEFAULTS.cutoff);
+          syncLabels();
+          if (sourceImage && !sideColorLocked) {
+            settings.side = sampleSideColor(sourceImage, settings.cutoff);
+            setSidePicker(settings.side);
+          }
+          rebuild();
+        }
+      });
+
+      if (window.iro) {
+        var pickerLayout = [
+          { component: iro.ui.Wheel },
+          { component: iro.ui.Slider, options: { sliderType: "value" } }
+        ];
+        sidePicker = new iro.ColorPicker("#side-picker", {
+          width: 148,
+          color: settings.side,
+          layout: pickerLayout
+        });
+        bgPicker = new iro.ColorPicker("#bg-picker", {
+          width: 148,
+          color: settings.bg,
+          layout: pickerLayout
+        });
+        sidePicker.on("color:change", function (color) {
+          settings.side = color.hexString;
+          paintChip(sideSwatch, sideHexInput, settings.side);
+          sideMat.color.set(settings.side);
+          if (applyingSide) return;
+          sideColorLocked = true;
+        });
+        bgPicker.on("color:change", function (color) {
+          settings.bg = color.hexString;
+          paintChip(bgSwatch, bgHexInput, settings.bg);
+          applyBackground();
+        });
+      }
+
+      function bindHex(input, apply) {
+        function commit() {
+          var hex = parseHex(input.value);
+          if (!hex) {
+            input.value = input === sideHexInput ? settings.side : settings.bg;
+            return;
+          }
+          apply(hex);
+        }
+        input.addEventListener("change", commit);
+        input.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit();
+            input.blur();
+          }
+        });
+      }
+
+      bindHex(sideHexInput, function (hex) {
+        sideColorLocked = true;
+        setSidePicker(hex);
+        sideMat.color.set(hex);
+      });
+      bindHex(bgHexInput, function (hex) {
+        setBgPicker(hex);
+        applyBackground();
+      });
+
+      sideChip.addEventListener("click", function () {
+        setFold(sideChip, sideFold, sidePicker, sideFold.hidden);
+      });
+      bgChip.addEventListener("click", function () {
+        setFold(bgChip, bgFold, bgPicker, bgFold.hidden);
+      });
+
+      paintChip(sideSwatch, sideHexInput, settings.side);
+      paintChip(bgSwatch, bgHexInput, settings.bg);
+
+      var dragDepth = 0;
+      window.addEventListener("dragenter", function (event) {
+        event.preventDefault();
+        dragDepth++;
+        dropEl.classList.add("on");
+      });
+      window.addEventListener("dragover", function (event) {
+        event.preventDefault();
+      });
+      window.addEventListener("dragleave", function (event) {
+        event.preventDefault();
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) dropEl.classList.remove("on");
+      });
+      window.addEventListener("drop", function (event) {
+        event.preventDefault();
+        dragDepth = 0;
+        dropEl.classList.remove("on");
+        var file = event.dataTransfer && event.dataTransfer.files[0];
+        loadFile(file);
+      });
+
+      applyBackground();
+      syncLabels();
+
+      renderer.domElement.addEventListener("webglcontextlost", function (event) {
+        event.preventDefault();
+      });
+      renderer.domElement.addEventListener("webglcontextrestored", function () {
+        if (sessionStorage.getItem("sp1nn0r-restored")) return;
+        sessionStorage.setItem("sp1nn0r-restored", "1");
+        location.reload();
+      });
+      setTimeout(function () {
+        sessionStorage.removeItem("sp1nn0r-restored");
+      }, 2000);
+
+      loadDefaultImage();
+
+      var last = performance.now();
+      function frame(now) {
+        var dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (block) {
+          block.rotation.x += settings.spinX * dt;
+          block.rotation.y += settings.spinY * dt;
+          block.rotation.z += settings.spinZ * dt;
+        }
+        renderer.render(scene, camera);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+  </script>
+</body>
+</html>

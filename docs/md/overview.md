@@ -1,7 +1,23 @@
 # Overview
 
-sp1nn0r is a web app that animates images. A picture becomes a thick silhouette and spins.
+sp1nn0r turns a picture into a thick silhouette and spins it.
 
-The foundation is the image-spinner page. This repo implements that foundation first, then expands.
+Open the app from the landing page, or go to `app/` on the docs site. `just docs` serves http://localhost:8000/app/.
 
-Open the [manual](manual.html) from the docs site. `just docs` serves http://localhost:8000/.
+## Picture
+
+The page starts with `smiley.png`. Pick another image in the panel, or drop a file on the page.
+
+## Block
+
+Thickness sets how deep the silhouette is extruded. Alpha cutoff decides which pixels count as opaque.
+
+The front is the picture. The back is the same picture, mirrored, with one of Mirror, Cardboard, Faded print, or Dark wash. The sides use one color, sampled from the silhouette edge until you lock a color.
+
+## Motion
+
+X, Y, and Z speeds are bipolar: negative is the other direction, zero is still. Presets set those speeds and restore the starting orientation. Moving a slider off a preset shows Custom.
+
+## Panel
+
+Hide the panel with Hide, the H key, or `?ui=0`. Color chips unfold the pickers. Each color also has a hex field. Background paints the page.

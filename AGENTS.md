@@ -18,7 +18,7 @@ Use this language's ordinary layout, the one its own tooling creates. Do not inv
 
 Names, files, and comments should be clear without a chat transcript.
 
-No source tree yet. The next session must use the language's own tool when one is chosen.
+No package manifest and no build step. The site is static files under `docs/`. The app is `docs/app/index.html` plus `smiley.png` beside it. Shared files stay in `docs/css`, `docs/js`, and `docs/vendor`. Graphics libraries are vendored files in `docs/vendor/`.
 
 ## Constraints
 
