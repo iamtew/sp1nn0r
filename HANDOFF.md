@@ -16,7 +16,7 @@ The panel hides with Hide, the H key, or `?ui=0`. Axis speeds are bipolar slider
 
 No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`. Do not implement an item until asked.
 
-App UI and landing UI can ship on their own. Export WebM waits on the open loop question. Transparent WebM waits on Export WebM.
+App UI and landing UI can ship on their own. Export WebM waits on the open loop question. Transparent WebM waits on Export WebM. Export frame rate is a panel picker; default 60.
 
 ## export webm
 
@@ -31,7 +31,7 @@ Already decided:
 - Download WebM only. No MP4.
 - Length is one full loop of the current spin, when that motion returns to the start pose.
 - The panel picks the size: 1280×720, 1920×1080, or custom width and height. Default 1920×1080.
-- 30 fps.
+- Frame rate is the export fps picker. Default 60. See export fps.
 - Opaque export keeps the current background color.
 
 Still open. Do not build export until these are decided:
@@ -60,7 +60,7 @@ Already decided:
 Still open. Do not build this until Export WebM is decided and built:
 
 - Same open loop, Still, and custom-size questions as Export WebM.
-- Transparent export uses the same size picker, default 1920×1080, and 30 fps once those exist.
+- Transparent export uses the same size picker, default 1920×1080, and the same fps picker, default 60, once those exist.
 
 Rejected. Do not bring these back:
 
@@ -110,3 +110,29 @@ Rejected. Do not bring these back:
 - Dropping Open, Manual, or GitHub.
 - Turning the landing into the spinner itself.
 - Restyling the manual as part of this item.
+
+## export fps
+
+Decided. Not built.
+
+Export is not in the tree. `docs/app/index.html` has no fps control. Live motion is `frame`: `requestAnimationFrame`, `block.rotation` from `settings.spinX`, `settings.spinY`, and `settings.spinZ`, then `renderer.render(scene, camera)`. The earlier export notes said 30 fps. That is replaced. Exports are meant to drop into editor projects, so the file's frame rate must be able to match the project.
+
+**Match the project frame rate**
+
+- A Meat Bag picks the export frame rate in the panel, then exports. The WebM uses that rate.
+- Rates: 23.976, 24, 25, 29.97, 30, 59.94, 60. Default 60.
+- Opaque WebM and transparent WebM use this same picker. Live preview stays the existing `frame` loop.
+- The trap is recording at whatever `requestAnimationFrame` happens to run, then labeling the file 60.
+
+**Files:** `docs/app/index.html` (fps picker, and the export path once Export WebM is built). When it ships, `spec/spec.md` and `docs/md/overview.md`. Not `docs/vendor/`. Not `docs/index.html`. Not the image-spinner source outside this repo.
+
+**Tests:** No test suite. With `just docs` already running, load http://localhost:8000/app/, confirm the picker lists 23.976, 24, 25, 29.97, 30, 59.94, and 60, default 60, and that an exported WebM reports the chosen rate.
+
+**Tests** wait on Export WebM. Do not build export from this item while Export WebM is still a question.
+
+Rejected. Do not bring these back:
+
+- Locking export at 30 fps.
+- 48 or 50, unless asked later.
+- A free-typed fps with no named list.
+- Changing the live preview to a fixed fps as part of this item.
