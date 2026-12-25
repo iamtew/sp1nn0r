@@ -1,7 +1,7 @@
 (function () {
   // One entry per docs/md/<id>.md. Add credits only when a license requires a public credit.
   var pages = [
-    { id: "overview", title: "Overview", group: "Start" },
+    { id: "overview", title: "Overview", group: "Start", icon: "ti-file-description" },
   ];
 
   var nav = document.getElementById("nav");
@@ -19,8 +19,13 @@
     }
     var link = document.createElement("a");
     link.href = "#" + page.id;
-    link.textContent = page.title;
     link.dataset.id = page.id;
+    // Keep the page title; the icon sits beside it.
+    var icon = document.createElement("i");
+    icon.className = "ti " + (page.icon || "ti-file-text");
+    icon.setAttribute("aria-hidden", "true");
+    link.appendChild(icon);
+    link.appendChild(document.createTextNode(page.title));
     nav.appendChild(link);
   });
 

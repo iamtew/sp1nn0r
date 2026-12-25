@@ -21,9 +21,36 @@ html, body {
 
 a { color: var(--accent); }
 
+/* Landing only. Manual body keeps the :root reading palette. */
+body.landing {
+  --page-bg: #12100e;
+  --text: #f3ead8;
+  --muted: #a89880;
+  --accent: #c4a15a;
+  --accent-lit: #e0c27a;
+  --hairline: rgba(224, 194, 122, 0.18);
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  background: radial-gradient(120% 80% at 50% 0%, #1c1914 0%, #12100e 55%, #0e0c0a 100%);
+  color: var(--text);
+}
+
+body.landing a { color: var(--accent); }
+
 .landing-copy {
   max-width: 42rem;
   padding: 2.5rem 1.5rem 3rem;
+}
+
+body.landing .landing-copy {
+  width: min(42rem, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2.25rem 1.75rem 2.5rem;
+  background: linear-gradient(180deg, #1c1914 0%, #161410 100%);
+  border: 1px solid var(--hairline);
+  /* Inset top highlight: machined brass, no glow. */
+  box-shadow: inset 0 1px 0 rgba(224, 194, 122, 0.22);
 }
 
 .landing-copy h1 {
@@ -32,7 +59,22 @@ a { color: var(--accent); }
   margin: 0.35rem 0 0.75rem;
 }
 
+body.landing .landing-copy h1 {
+  font-size: clamp(2.75rem, 8vw, 4.25rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin: 0 0 0.85rem;
+  color: var(--accent-lit);
+}
+
 .lede { font-size: 1.05rem; max-width: 36rem; }
+body.landing .lede {
+  font-size: 1.15rem;
+  color: var(--muted);
+  margin: 0;
+}
+
 .eyebrow {
   color: var(--muted);
   letter-spacing: 0.08em;
@@ -43,6 +85,17 @@ a { color: var(--accent); }
 
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin: 1.25rem 0 0.5rem; }
 
+body.landing .actions {
+  align-items: center;
+  margin: 1.75rem 0 0;
+}
+
+body.landing .actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -50,6 +103,43 @@ a { color: var(--accent); }
   background: var(--accent);
   color: var(--page-bg);
   text-decoration: none;
+}
+
+body.landing .button {
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.05rem;
+  background: var(--accent);
+  color: #12100e;
+  font-weight: 650;
+  border: 1px solid var(--accent-lit);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.35);
+}
+
+body.landing .button:hover,
+body.landing .button:focus-visible {
+  background: var(--accent-lit);
+}
+
+body.landing .actions a:not(.button) {
+  color: var(--accent-lit);
+  text-decoration: none;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.35rem;
+}
+
+body.landing .actions a:not(.button):hover,
+body.landing .actions a:not(.button):focus-visible {
+  color: var(--text);
+}
+
+body.landing .ti { flex-shrink: 0; font-size: 1.15em; }
+
+@media (pointer: coarse) {
+  body.landing .button,
+  body.landing .actions a:not(.button) {
+    min-height: 44px;
+  }
 }
 
 .topbar {
@@ -61,8 +151,17 @@ a { color: var(--accent); }
   border-bottom: 1px solid var(--border);
 }
 
+.brand,
+.topbar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
 .brand { color: var(--text); text-decoration: none; font-weight: 600; }
 .topbar-label { color: var(--muted); flex: 1; }
+.brand .ti,
+.topbar-label .ti,
+.nav .ti { flex-shrink: 0; }
 
 .shell { display: flex; min-height: calc(100vh - 3rem); }
 
@@ -75,7 +174,9 @@ a { color: var(--accent); }
 }
 
 .nav a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   padding: 0.25rem 0;
   color: var(--text);
   text-decoration: none;
