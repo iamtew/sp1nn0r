@@ -28,7 +28,7 @@ Presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still. Ch
 
 The app is an editor: the spinning preview sits in the middle, and the controls sit in a sidebar. The sidebar is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Hide. Those controls keep their existing ids.
 
-The settings panel can hide with the Hide button, the H key, or `?ui=0`. Hide and unhide slide the panel; the preview grows and shrinks with it. When it hides, the preview fills the window, and a round cog button sits in the upper left. That button fades after 6 seconds. Hovering it shows it again. It stays clickable while faded, including on a phone. The first time the panel hides, a short hint points at that button.
+The settings panel can hide with the Hide button, the H key, or `?ui=0`. Hide sits at the left of the sidebar, where the cog appears after the panel hides. Hide and unhide slide the panel; the preview grows and shrinks with it. When it hides, the preview fills the window, and a round cog button sits in the upper left. That button fades after 6 seconds. Hovering it shows it again. It stays clickable while faded, including on a phone. The first time the panel hides, a short hint points at that button.
 
 Color chips unfold pickers. Each color also has a hex field. Background paints the page and the clear color.
 
