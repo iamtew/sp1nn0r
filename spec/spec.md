@@ -26,7 +26,9 @@ Presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still. Ch
 
 ## Panel
 
-The app is an editor: the spinning preview sits in the middle, and the controls sit in a sidebar. The sidebar is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Hide. Those controls keep their existing ids.
+The app is an editor: the spinning preview sits in the middle, and the controls sit in a sidebar. The sidebar is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Hide. Those controls keep their existing ids. The sidebar groups them as Picture, Motion, and Surface. Sidebar chrome uses the Forge ramp: copper `#ff6a2a`, magenta `#e11d74`, violet `#6d5efc`. The stage stays the background color.
+
+Thickness and Alpha cutoff sliders fill from the left. X, Y, and Z speed sliders fill from zero: left is reverse, right is forward. Click a slider value to type a number. Double-click a slider track to reset that knob. The Reset buttons stay.
 
 The settings panel can hide with the Hide button, the H key, or `?ui=0`. Hide sits at the left of the sidebar, where the cog appears after the panel hides. Hide and unhide slide the panel; the preview grows and shrinks with it. When it hides, the preview fills the window, and a round cog button sits in the upper left. That button fades after 6 seconds. Hovering it shows it again. It stays clickable while faded, including on a phone. The first time the panel hides, a short hint points at that button.
 
