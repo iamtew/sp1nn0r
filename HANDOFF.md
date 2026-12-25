@@ -18,7 +18,7 @@ Implementation order. Build one item at a time when asked. `ui icons` is not its
 
 No open implementation items. Landing UI, remaining ui icons, Export WebM, Export fps, Transparent WebM, the composer canvas with dock fold, the tabbed inspector, the Picture / Block split, and the Block picture settings are built.
 
-No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`.
+No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`. The manual overview walks a Meat Bag through the composer canvas, tab bar, Fold and Unfold quiet chevrons, Picture, Block picture settings, Motion, Surface, Export, and Transparent WebM.
 
 Work-check fixes on master: manual page loads ignore a stale fetch; Export refuses a second record and freezes the panel for the confirmed loop; transparent alpha check waits for a decoded frame.
 
