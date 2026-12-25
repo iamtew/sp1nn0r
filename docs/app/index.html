@@ -1509,7 +1509,9 @@
 
       function bindVal(field, range) {
         function commit() {
-          var n = snapToStep(Number(field.value), Number(range.min), Number(range.max), Number(range.step));
+          // Number("") and Number("   ") are 0. A blank field is not a typed 0.
+          var raw = String(field.value).trim();
+          var n = raw ? snapToStep(Number(raw), Number(range.min), Number(range.max), Number(range.step)) : null;
           if (n == null) {
             syncLabels();
             return;
