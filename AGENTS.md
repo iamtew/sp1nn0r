@@ -23,3 +23,7 @@ No package manifest and no build step. The site is static files under `docs/`. T
 ## Constraints
 
 Static site on GitHub Pages. The foundation is the image-spinner page; do not edit that source. Graphics libraries stay in the repo, not on a CDN.
+
+## Branches
+
+A new branch for work is fine. When the work is done, converge it back to master, push master, and delete the leftover branch. Do not leave old branches around.
