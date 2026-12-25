@@ -1112,15 +1112,20 @@
     }
 
     function sampleSideColor(image, cutoff) {
+      // Same mask size as the silhouette. A full 2160px scan made every
+      // cutoff tick walk millions of pixels and stall the slider.
+      var srcW = image.naturalWidth || image.width;
+      var srcH = image.naturalHeight || image.height;
+      if (!srcW || !srcH) return "#888888";
+      var scale = Math.min(1, MASK_MAX / Math.max(srcW, srcH));
+      var w = Math.max(1, Math.round(srcW * scale));
+      var h = Math.max(1, Math.round(srcH * scale));
       var canvas = document.createElement("canvas");
-      var w = image.naturalWidth || image.width;
-      var h = image.naturalHeight || image.height;
-      if (!w || !h) return "#888888";
       canvas.width = w;
       canvas.height = h;
       var ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (!ctx) return "#888888";
-      ctx.drawImage(image, 0, 0);
+      ctx.drawImage(image, 0, 0, w, h);
       var data = ctx.getImageData(0, 0, w, h).data;
       var r = 0, g = 0, b = 0, n = 0;
       function alphaAt(x, y) {
