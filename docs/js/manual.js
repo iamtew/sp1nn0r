@@ -52,7 +52,12 @@
     });
   }
 
+  // A later hashchange must win. An older fetch that finishes last would
+  // otherwise paint the wrong page, or an error over a good load.
+  var showGen = 0;
+
   function show() {
+    var gen = ++showGen;
     var id = currentId();
     if ((location.hash || "").replace(/^#/, "") !== id) {
       history.replaceState(null, "", "#" + id);
@@ -73,10 +78,12 @@
         return res.text();
       })
       .then(function (md) {
+        if (gen !== showGen) return;
         article.innerHTML = marked.parse(md);
         rewrite(article);
       })
       .catch(function () {
+        if (gen !== showGen) return;
         article.innerHTML = "<p>Could not load this page. From the repo root run <code>just docs</code> and open <a href=\"http://localhost:8000/manual.html\">localhost:8000</a>. file:// cannot fetch the markdown.</p>";
       });
   }
