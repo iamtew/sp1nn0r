@@ -30,7 +30,7 @@ Export WebM and Transparent WebM are built. Export frame rate is a panel picker;
 
 Built.
 
-The app in `docs/app/index.html` draws the spinning block on a Three.js canvas. Opaque Export lives in the Export tab of `#panel`. One size picker writes width and height. Default 1920×1080. Presets: YouTube 1280×720, 1920×1080, 2560×1440, 3840×2160; Shorts / Reels / TikTok 720×1280, 1080×1920, 1440×2560, 2160×3840; Square 1080×1080; Custom 256 to 3840, even only, odds rejected, not rounded. Fps picker default 60. Still disables Export. Live duration sits next to Export. Confirm repeats that length. Confirm calls `resetOrientation`, then records one full loop at the chosen pixel size and fps. Camera aspect follows the export size. The file is canvas only. Chrome MediaRecorder may omit fps metadata; export writes WebM DefaultDuration for the chosen rate.
+The app in `docs/app/index.html` draws the spinning block on a Three.js canvas. Opaque Export lives in the Export tab of `#panel`. One size picker writes width and height. Default 1920×1080. Presets: YouTube 1280×720, 1920×1080, 2560×1440, 3840×2160; Shorts / Reels / TikTok 720×1280, 1080×1920, 1440×2560, 2160×3840; Square 1080×1080; Custom 256 to 3840, even only, odds rejected, not rounded. Fps picker default 60. Still disables Export. Live duration sits next to Export. Confirm repeats that length. Confirm calls `resetOrientation`, then records one full loop at the chosen pixel size and fps. Camera aspect follows the export size. The file is canvas only. Chrome MediaRecorder may omit fps metadata; export writes WebM DefaultDuration for the chosen rate. If the recorder leaves the Segment size unknown, that marker stays unknown.
 
 Rejected. Do not bring these back:
 
