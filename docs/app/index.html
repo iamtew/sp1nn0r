@@ -1840,6 +1840,7 @@
       }
 
       function loadDefaultImage() {
+        if (exporting) return;
         var gen = ++loadGen;
         var img = new Image();
         img.onload = function () {
@@ -1854,6 +1855,7 @@
       }
 
       function loadFile(file) {
+        if (exporting) return;
         if (!file) return;
         if (file.type && file.type.indexOf("image/") !== 0) return;
         var gen = ++loadGen;
@@ -2348,8 +2350,13 @@
         if (transparent) showAlphaNote("");
 
         var stream = null;
+        // Snapshot the confirmed spin. Live sliders must not rewrite the loop.
+        var spinX = settings.spinX;
+        var spinY = settings.spinY;
+        var spinZ = settings.spinZ;
         exporting = true;
         exportBusy = true;
+        panel.inert = true;
         updateExportUi();
         try {
           resetOrientation();
@@ -2394,7 +2401,7 @@
             var t = i * step;
             if (block) {
               // Pose from origin, not from the live preview clock.
-              block.rotation.set(settings.spinX * t, settings.spinY * t, settings.spinZ * t);
+              block.rotation.set(spinX * t, spinY * t, spinZ * t);
             }
             renderer.render(scene, camera);
             if (canRequest) track.requestFrame();
@@ -2423,6 +2430,7 @@
           if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
           restoreLiveView();
           exportBusy = false;
+          panel.inert = panelIsHidden();
           exportProgress.hidden = true;
           updateExportUi();
         }
