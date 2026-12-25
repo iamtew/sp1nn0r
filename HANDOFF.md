@@ -12,20 +12,20 @@ The panel hides with Hide, the H key, or `?ui=0`. Axis speeds are bipolar slider
 
 ## Next
 
-Proposed order. Do not implement an item until asked.
+Implementation order. Build one item at a time when asked. `ui icons` is not its own step: each UI item ships its Tabler outline icons in the same pass. Vendor Tabler once into `docs/vendor/tabler/` on the first item that needs icons.
 
-Tabler outline icons ship with App editor UI and Landing UI. Vendor once into `docs/vendor/`. Later UI controls, including export, get icons too.
+1. App editor UI. Sidebar, preview in the middle, every current control kept. Reuse `#panel` and the existing control ids. Panel Tabler outline icons in this same pass. This item vendors Tabler if it is not in the tree yet. Do this before export so the new export controls land in the sidebar.
+2. Export WebM, with the Export fps picker in the same pass. Opaque canvas-only WebM. Still disables Export. `resetOrientation`, then one full loop. Live duration next to Export, then a confirm with that length. Size picker default 1920×1080; custom 256 to 3840, even only. Fps default 60. New export controls get Tabler outline icons. Export does not wait on Landing UI.
+3. Transparent WebM. Same Still, loop, origin, duration, confirm, size, and fps rules. If this browser cannot record alpha, say so. The transparent control gets a Tabler outline icon.
+4. Landing UI. Independent of export. The later session picks the modern look. Keep Open, Manual, and GitHub. Landing restyle stays on the landing. Ship Tabler outline icons on those links and on the manual chrome in this same pass. Do not restyle the manual body. This item vendors Tabler if an earlier item has not.
 
-1. App editor UI. Decided. Settles the sidebar that export controls will later join. Reuse `#panel` and the existing control ids. Ship Tabler outline icons on the panel in the same pass.
-2. Landing UI. Decided, independent files. The later session still picks the modern look. Keep Open, Manual, and GitHub. Scope CSS to the landing so the manual stays as it is. Ship Tabler outline icons on those links, and on the manual chrome, in the same pass.
-3. Export WebM, with the Export fps picker in the same pass. Opaque canvas-only WebM. Length is one full loop after `resetOrientation`. Size picker default 1920×1080. Fps default 60. Live duration next to Export, then a confirm with that length. Do not add a dead fps control before export exists. New export controls get Tabler outline icons.
-4. Transparent WebM. Same size, fps, loop, Still, duration, and confirm rules. If this browser cannot record alpha, say so. The transparent control gets a Tabler outline icon.
+Landing UI may move earlier, including before App editor UI. If it ships first, it vendors Tabler. App editor UI still comes before Export WebM. Export fps is not its own step.
 
 No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`.
 
 UI controls use Tabler Icons, outline, from `docs/vendor/`. A new UI feature gets an icon in the same pass. Do not load Tabler from a CDN. See ui icons.
 
-App UI and landing UI can ship on their own, in either order. Export WebM is decided. Transparent WebM waits on Export WebM. Export frame rate is a panel picker; default 60.
+Export WebM is decided. Transparent WebM waits on Export WebM. Export frame rate is a panel picker; default 60.
 
 ## export webm
 
@@ -116,7 +116,7 @@ Decided. Not built.
 
 - A Meat Bag opens the site and can still reach Open, Manual, and GitHub.
 - The later session picks the modern look. Keep those three links and the product name. Do not invent a new product pitch.
-- Ship Tabler outline icons on Open, Manual, and GitHub in this same pass. See ui icons. Manual chrome icons are part of ui icons, not a manual restyle.
+- Ship Tabler outline icons on Open, Manual, and GitHub in this same pass. See ui icons. Manual chrome icons are part of ui icons, not a manual restyle. Landing restyle stays on the landing. Manual chrome still gets those icons.
 
 **Files:** `docs/index.html` and `docs/css/site.css` (landing look and icons). `docs/vendor/` when this item is the first to vendor Tabler Icons. `docs/manual.html` and `docs/js/manual.js` only for the manual chrome icons named in ui icons. Not `docs/app/index.html`. Not `docs/md/` unless a landing style change forces a shared CSS fix.
 
