@@ -20,6 +20,8 @@ The opaque silhouette of the picture is traced from alpha, extruded through a th
 
 Alpha cutoff decides which pixels count as opaque. Thickness is a slider.
 
+Edge softness blurs the silhouette before the cutoff, so the rim is less jagged. Default 0. Outline width draws a rim around the picture in the side color. Default 0. Front brightness and front contrast grade the front picture. Default 1 and 1. Crop or fit places the upload: Fit keeps the whole picture, Crop takes the center square. Default Fit. Each of those controls has a Reset.
+
 ## Motion
 
 Each axis has a bipolar speed. Negative is the other direction. Zero is still.
@@ -28,7 +30,7 @@ Presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still. Ch
 
 ## Panel
 
-The app is a composer: the spinning block sits in a framed canvas, and the controls sit in a dock. The dock is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Fold. Those controls keep their existing ids. The dock groups them as Picture, Block, Motion, Surface, and Export on one tab bar. Open and folded, that bar keeps the same icons, labels, spacing, and brass selected state. Fold and Unfold are the action on that bar. One section body shows at a time. Picture is the first tab and holds only the image upload. Block holds Thickness, Alpha cutoff, and their Resets. The chosen tab is remembered. Image uses `#file` behind a labeled control. Dock chrome is bold brass on warm graphite.
+The app is a composer: the spinning block sits in a framed canvas, and the controls sit in a dock. The dock is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, per-control Reset, and Fold. Those controls keep their existing ids. The dock groups them as Picture, Block, Motion, Surface, and Export on one tab bar. Open and folded, that bar keeps the same icons, labels, spacing, and brass selected state. Fold and Unfold are the action on that bar. One section body shows at a time. Picture is the first tab and holds only the image upload. Block holds Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, and their Resets. The chosen tab is remembered. Image uses `#file` behind a labeled control. Dock chrome is bold brass on warm graphite.
 
 The canvas frame uses the current export width and height. Fit scales that frame to the largest size that sits in the pasteboard stage. Changing Size or Custom width and height reshapes the frame at once. When the pasteboard aspect differs from the export aspect, Fit leaves letterbox or pillarbox bars on the pasteboard. Those bars are view chrome. They are not in the WebM. The frame interior is the Background color. The pasteboard is quiet graphite, with a brass hairline on the frame.
 
@@ -36,7 +38,7 @@ On a desktop screen the dock sits beside the canvas. Fold collapses the dock to 
 
 On a narrow portrait screen the canvas comes first. The inspector is a bottom sheet with the same tab bar. Fold collapses that sheet to the five sections and Unfold. On a short landscape screen the sidebar stays. The page uses the visible viewport height. Fold, Unfold, Reset, chips, sliders, rail icons, and inspector tabs keep a thumb-sized hit target on a coarse pointer.
 
-Thickness and Alpha cutoff sliders fill from the left. X, Y, and Z speed sliders fill from zero: left is reverse, right is forward. Click a slider value to type a number. Double-click a slider track to reset that knob. The Reset buttons stay.
+Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, and Front contrast sliders fill from the left. X, Y, and Z speed sliders fill from zero: left is reverse, right is forward. Click a slider value to type a number. Double-click a slider track to reset that knob. The Reset buttons stay.
 
 Color chips unfold pickers. Each color also has a hex field. Background paints the page, the frame, and the clear color.
 
