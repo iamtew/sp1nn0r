@@ -14,12 +14,16 @@ The panel hides with Hide, the H key, or `?ui=0`. Axis speeds are bipolar slider
 
 Proposed order. Do not implement an item until asked.
 
-1. App editor UI. Decided. Settles the sidebar that export controls will later join. Reuse `#panel` and the existing control ids.
-2. Landing UI. Decided, independent files. The later session still picks the modern look. Keep Open, Manual, and GitHub. Scope CSS to the landing so the manual stays as it is.
-3. Export WebM, with the Export fps picker in the same pass. Opaque canvas-only WebM. Length is one full loop after `resetOrientation`. Size picker default 1920×1080. Fps default 60. Live duration next to Export, then a confirm with that length. Do not add a dead fps control before export exists.
-4. Transparent WebM. Same size, fps, loop, Still, duration, and confirm rules. If this browser cannot record alpha, say so.
+Tabler outline icons ship with App editor UI and Landing UI. Vendor once into `docs/vendor/`. Later UI controls, including export, get icons too.
+
+1. App editor UI. Decided. Settles the sidebar that export controls will later join. Reuse `#panel` and the existing control ids. Ship Tabler outline icons on the panel in the same pass.
+2. Landing UI. Decided, independent files. The later session still picks the modern look. Keep Open, Manual, and GitHub. Scope CSS to the landing so the manual stays as it is. Ship Tabler outline icons on those links, and on the manual chrome, in the same pass.
+3. Export WebM, with the Export fps picker in the same pass. Opaque canvas-only WebM. Length is one full loop after `resetOrientation`. Size picker default 1920×1080. Fps default 60. Live duration next to Export, then a confirm with that length. Do not add a dead fps control before export exists. New export controls get Tabler outline icons.
+4. Transparent WebM. Same size, fps, loop, Still, duration, and confirm rules. If this browser cannot record alpha, say so. The transparent control gets a Tabler outline icon.
 
 No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`.
+
+UI controls use Tabler Icons, outline, from `docs/vendor/`. A new UI feature gets an icon in the same pass. Do not load Tabler from a CDN. See ui icons.
 
 App UI and landing UI can ship on their own, in either order. Export WebM is decided. Transparent WebM waits on Export WebM. Export frame rate is a panel picker; default 60.
 
@@ -42,8 +46,9 @@ Yes, a browser can record that canvas to a video file. The export is an opaque W
 - Opaque export keeps the current background color.
 - Download WebM only. No MP4.
 - Reuse `#panel`, `settings.spinX` / `spinY` / `spinZ`, `resetOrientation`, and the existing speed inputs. The trap is a second set of speed controls, or a duration that does not follow `readSpinFromInputs` and `applyPreset`.
+- Export, the live duration, the confirm, the size picker, and the fps picker get Tabler outline icons. See ui icons.
 
-**Files:** `docs/app/index.html` (export control, live duration, confirm, size picker, and the record path). When it ships, `spec/spec.md` and `docs/md/overview.md`. Not `docs/vendor/`. Not `docs/index.html`. Not the image-spinner source outside this repo.
+**Files:** `docs/app/index.html` (export control, live duration, confirm, size picker, and the record path). When it ships, `spec/spec.md` and `docs/md/overview.md`. Not `docs/vendor/` unless ui icons has not vendored Tabler yet. Not `docs/index.html`. Not the image-spinner source outside this repo.
 
 **Tests:** No test suite. With `just docs` already running, load http://localhost:8000/app/. Confirm Still disables Export. Confirm Spin Y shows a duration of about 9 seconds, Roll about 126 seconds, and that changing a speed updates that duration. Confirm Export asks with that same length, Cancel downloads nothing, and Confirm downloads an opaque WebM of the canvas only, starting from origin, lasting one full loop, at the chosen size and fps. Confirm custom 255 or an odd size is rejected, and 256 and 3840 are allowed.
 
@@ -69,7 +74,7 @@ Already decided:
 - A second export: WebM with a transparent background, so the spinning block can sit on other footage.
 - If this browser cannot record transparent WebM, say so. Do not silently download an opaque file.
 
-Do not build this until Export WebM is built. Transparent export uses the same Still, loop, origin, duration, confirm, size, and fps rules as Export WebM. Size picker default 1920×1080. Fps picker default 60.
+Do not build this until Export WebM is built. Transparent export uses the same Still, loop, origin, duration, confirm, size, and fps rules as Export WebM. Size picker default 1920×1080. Fps picker default 60. The transparent control gets a Tabler outline icon. See ui icons.
 
 Rejected. Do not bring these back:
 
@@ -88,16 +93,18 @@ Decided. Not built.
 - A Meat Bag opens the app and sees the spinning preview in the middle and the controls in a sidebar.
 - Every current control stays. Restyle and regroup them. Do not drop a slider, preset, picker, reset, drop target, or hide path.
 - Reuse `#panel` and the existing control ids. The trap is a second set of inputs that drift from `settings`.
+- Ship Tabler outline icons on the panel in this same pass. See ui icons. The trap is a text-only sidebar that waits for a later icon pass.
 
-**Files:** `docs/app/index.html` (layout, styles, and the same controls). When it ships, `spec/spec.md` and `docs/md/overview.md` (how the panel is laid out). Not `docs/vendor/`. Not `docs/index.html` (that is the landing item). Not the image-spinner source outside this repo.
+**Files:** `docs/app/index.html` (layout, styles, the same controls, and Tabler outline icons). `docs/vendor/` when this item is the first to vendor Tabler Icons. When it ships, `spec/spec.md` and `docs/md/overview.md` (how the panel is laid out). Not `docs/index.html` (that is the landing item). Not the image-spinner source outside this repo.
 
-**Tests:** No test suite. With `just docs` already running, load http://localhost:8000/app/ and confirm the preview is in the middle, the controls are in a sidebar, and Image, Thickness, Rotation, speeds, Back, colors, Alpha cutoff, Hide, H, `?ui=0`, and drop still work.
+**Tests:** No test suite. With `just docs` already running, load http://localhost:8000/app/ and confirm the preview is in the middle, the controls are in a sidebar, Image, Thickness, Rotation, speeds, Back, colors, Alpha cutoff, Hide, H, `?ui=0`, and drop still work, and those controls show Tabler outline icons beside the existing words.
 
 Rejected. Do not bring these back:
 
 - Keeping the floating overlay panel as the main layout.
 - Removing controls to make the sidebar shorter.
 - A docs-site restyle as part of this item.
+- Shipping the sidebar with text-only controls.
 
 ## landing ui
 
@@ -109,16 +116,18 @@ Decided. Not built.
 
 - A Meat Bag opens the site and can still reach Open, Manual, and GitHub.
 - The later session picks the modern look. Keep those three links and the product name. Do not invent a new product pitch.
+- Ship Tabler outline icons on Open, Manual, and GitHub in this same pass. See ui icons. Manual chrome icons are part of ui icons, not a manual restyle.
 
-**Files:** `docs/index.html` and `docs/css/site.css` (landing look). Not `docs/app/index.html`. Not `docs/manual.html` or `docs/md/` unless a landing style change forces a shared CSS fix. Not `docs/js/manual.js`.
+**Files:** `docs/index.html` and `docs/css/site.css` (landing look and icons). `docs/vendor/` when this item is the first to vendor Tabler Icons. `docs/manual.html` and `docs/js/manual.js` only for the manual chrome icons named in ui icons. Not `docs/app/index.html`. Not `docs/md/` unless a landing style change forces a shared CSS fix.
 
-**Tests:** No test suite. With `just docs` already running, load http://localhost:8000/ and confirm Open, Manual, and GitHub still work.
+**Tests:** No test suite. With `just docs` already running, load http://localhost:8000/ and confirm Open, Manual, and GitHub still work and show Tabler outline icons beside those words. Load http://localhost:8000/manual.html and confirm the manual chrome shows Tabler outline icons.
 
 Rejected. Do not bring these back:
 
 - Dropping Open, Manual, or GitHub.
 - Turning the landing into the spinner itself.
 - Restyling the manual as part of this item.
+- Shipping the landing links with text only.
 
 ## export fps
 
@@ -132,8 +141,9 @@ Export is not in the tree. `docs/app/index.html` has no fps control. Live motion
 - Rates: 23.976, 24, 25, 29.97, 30, 59.94, 60. Default 60.
 - Opaque WebM and transparent WebM use this same picker. Live preview stays the existing `frame` loop.
 - The trap is recording at whatever `requestAnimationFrame` happens to run, then labeling the file 60.
+- The fps picker gets a Tabler outline icon. See ui icons.
 
-**Files:** `docs/app/index.html` (fps picker, and the export path once Export WebM is built). When it ships, `spec/spec.md` and `docs/md/overview.md`. Not `docs/vendor/`. Not `docs/index.html`. Not the image-spinner source outside this repo.
+**Files:** `docs/app/index.html` (fps picker, and the export path once Export WebM is built). When it ships, `spec/spec.md` and `docs/md/overview.md`. Not `docs/vendor/` unless ui icons has not vendored Tabler yet. Not `docs/index.html`. Not the image-spinner source outside this repo.
 
 **Tests:** No test suite. With `just docs` already running, load http://localhost:8000/app/, confirm the picker lists 23.976, 24, 25, 29.97, 30, 59.94, and 60, default 60, and that an exported WebM reports the chosen rate.
 
@@ -145,3 +155,35 @@ Rejected. Do not bring these back:
 - 48 or 50, unless asked later.
 - A free-typed fps with no named list.
 - Changing the live preview to a fixed fps as part of this item.
+
+## ui icons
+
+Decided. Not built.
+
+The app panel in `docs/app/index.html` is text: Hide (`#hide`), each Reset (`button.reset`), the control names, color chips (`#side-chip`, `#bg-chip`), and `#drop`. Landing `docs/index.html` is text links Open (`app/`), Manual (`manual.html`), and GitHub. The manual `docs/manual.html` is text: `.brand`, `.topbar-label`, and `#nav`, whose links `docs/js/manual.js` writes from `pages`. No icon set is in `docs/vendor/`. Three.js r188 lives in `docs/vendor/three/` with LICENSE. iro.js 5.5.2 lives in `docs/vendor/iro/` with LICENSE.txt. marked lives in `docs/vendor/marked/`. The site has no package manifest and no build step. Graphics libraries stay in the repo, not on a CDN.
+
+**Tabler outline icons on the UI**
+
+- Vendor Tabler Icons from https://tabler.io/icons into `docs/vendor/tabler/`, with the MIT license beside the copy. This site has no build step, so vendor the official webfont (`@tabler/icons-webfont`): keep Tabler's `dist` CSS and `dist/fonts` layout, and load the outline stylesheet. Pin the version that is vendored. When this ships, Current state names that version the same way it names Three.js r188 and iro.js 5.5.2.
+- Use outline icons, Tabler's default 2px stroke. Filled icons stay unused unless asked later.
+- A Meat Bag sees a Tabler outline icon on as many UI places as the set can mark: app panel labels, Hide, each Reset, color chips, and the drop overlay; landing Open, Manual, and GitHub; manual `.brand`, `.topbar-label`, and `#nav` links. Keep the existing words. The icon sits with the label.
+- App editor UI and Landing UI ship these icons in the same pass. Do not restyle those surfaces first and add icons later. Vendor once. The first of those two items that ships copies Tabler into `docs/vendor/tabler/`.
+- Export WebM, Export fps, and Transparent WebM add panel controls later. Those controls get Tabler outline icons in the same pass.
+- A later UI feature gets a Tabler outline icon in the same pass. Do not wait to be reminded.
+- Reuse `#panel`, the existing control ids, the landing links, and the manual chrome. The trap is a second set of controls, a CDN stylesheet, or icon-only buttons that drop Hide, Reset, Open, Manual, or GitHub.
+- The later session picks which Tabler outline glyph marks each control.
+
+**Files:** `docs/vendor/tabler/` (webfont CSS, fonts, and license). `docs/app/index.html` (panel icons). `docs/index.html` and `docs/css/site.css` (landing icons). `docs/manual.html`, `docs/js/manual.js`, and `docs/css/site.css` (manual chrome icons). When it ships, `spec/spec.md` and `docs/md/overview.md`. Not a CDN. Not filled icons. Not `docs/md/` body copy. Not the image-spinner source outside this repo.
+
+**Tests:** No test suite. With `just docs` already running, load http://localhost:8000/app/, http://localhost:8000/, and http://localhost:8000/manual.html. Confirm Tabler outline icons show on the panel controls, landing links, and manual chrome, the existing words are still there, and the icon files come from `docs/vendor/tabler/`, not a CDN.
+
+Rejected. Do not bring these back:
+
+- Loading Tabler Icons from a CDN.
+- A second icon set, emoji, or custom-drawn icons in place of Tabler.
+- Filled Tabler icons, unless asked later.
+- Shipping App editor UI or Landing UI with text-only controls.
+- Adding a new UI control later with no icon.
+- Dropping the current labels and leaving icon-only buttons.
+- A package manifest or build step to use the icons.
+- Restyling the manual body as part of adding chrome icons.
