@@ -8,11 +8,15 @@
   <style>
     :root {
       --page-bg: #111;
-      --panel-bg: #171717;
-      --border: rgba(212, 216, 220, 0.12);
-      --text: #d4d8dc;
-      --muted: #9aa3ab;
-      --accent: #008080;
+      --panel-bg: #1a1a1f;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f2f0ea;
+      --muted: #9b97a3;
+      --copper: #ff6a2a;
+      --magenta: #e11d74;
+      --violet: #6d5efc;
+      --forge: linear-gradient(90deg, var(--copper), var(--magenta) 52%, var(--violet));
+      --accent: var(--magenta);
       color-scheme: dark;
     }
     html, body {
@@ -33,13 +37,13 @@
     }
     #panel {
       box-sizing: border-box;
-      width: 18.5rem;
+      width: 19.75rem;
       flex-shrink: 0;
       height: 100%;
       min-height: 0;
       overflow: auto;
-      padding: 0.75rem 0.85rem 0.9rem 0.75rem;
-      background: var(--panel-bg);
+      padding: 0.85rem 0.9rem 1rem 0.8rem;
+      background: linear-gradient(180deg, #1c1a22 0%, #1a1a1f 46%, #161412 100%);
       border-right: 1px solid var(--border);
       transition:
         width 0.32s ease,
@@ -69,12 +73,29 @@
     }
     #panel h1 {
       margin: 0;
-      font-size: 0.95rem;
-      font-weight: 600;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
     }
+    #panel h1 .ti { color: var(--copper); }
+    #panel h1 .word {
+      background: var(--forge);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sec {
+      margin: 1rem 0 0.15rem;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .sec:first-of-type { margin-top: 0.15rem; }
     .lbl, #hide, button.reset, .color-row {
       display: inline-flex;
       align-items: center;
@@ -92,16 +113,102 @@
       color: var(--muted);
       font-size: 0.75rem;
     }
-    .ctrl-head span.val {
+    .ctrl-head .val {
       margin-left: auto;
+      width: 5.2ch;
+      padding: 0;
+      border: 0;
+      background: transparent;
       color: var(--text);
+      font: inherit;
       font-variant-numeric: tabular-nums;
+      text-align: right;
     }
-    #panel input[type="range"],
     #panel input[type="file"],
     #panel select {
       width: 100%;
       margin-top: 0.2rem;
+      padding: 0.28rem 0.4rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #0e0e12;
+      color: var(--text);
+      font: inherit;
+    }
+    .slider { display: block; margin-top: 0.3rem; }
+    .slider-track {
+      position: relative;
+      display: block;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #0e0e12;
+      overflow: hidden;
+    }
+    .slider-track:focus-within { border-color: var(--magenta); }
+    .slider-track::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      pointer-events: none;
+    }
+    .slider:not(.bipolar) .slider-track::before {
+      left: 0;
+      width: var(--p, 0%);
+      background: var(--forge);
+    }
+    .slider.bipolar .slider-track::before {
+      left: var(--a, 50%);
+      width: calc(var(--b, 50%) - var(--a, 50%));
+      background: linear-gradient(90deg, var(--g0, var(--magenta)), var(--g1, var(--copper)));
+    }
+    .slider.bipolar .slider-track::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 5px;
+      bottom: 5px;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+    .slider-track input[type="range"] {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: transparent;
+      cursor: ew-resize;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .slider-track input[type="range"]::-webkit-slider-runnable-track {
+      height: 28px;
+      background: transparent;
+    }
+    .slider-track input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: 6px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #0a0a0c;
+    }
+    .slider-track input[type="range"]::-moz-range-track {
+      height: 28px;
+      background: transparent;
+      border: 0;
+    }
+    .slider-track input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #0a0a0c;
     }
     .color-row {
       display: flex;
@@ -114,8 +221,10 @@
       height: 1.7rem;
       padding: 0;
       border: 1px solid var(--border);
+      border-radius: 6px;
       background: transparent;
       flex-shrink: 0;
+      overflow: hidden;
     }
     button.chip .swatch {
       display: block;
@@ -128,7 +237,8 @@
       margin: 0;
       padding: 0.2rem 0.4rem;
       border: 1px solid var(--border);
-      background: #111;
+      border-radius: 6px;
+      background: #0e0e12;
       color: var(--text);
       font: 0.8rem/1.3 ui-monospace, Consolas, monospace;
     }
@@ -140,20 +250,31 @@
       margin-top: 0.15rem;
     }
     button {
-      background: var(--accent);
+      background: var(--forge);
       color: #111;
       border: 0;
+      border-radius: 6px;
       padding: 0.25rem 0.55rem;
       font: inherit;
+      font-weight: 700;
       cursor: pointer;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--magenta);
+      outline-offset: 1px;
     }
     button.reset {
       background: transparent;
       color: var(--muted);
       border: 1px solid var(--border);
+      border-radius: 6px;
       padding: 0.05rem 0.35rem;
       font-size: 0.7rem;
+      font-weight: 600;
     }
+    button.reset:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.28); }
     #menu {
       position: fixed;
       top: 0.75rem;
@@ -166,6 +287,8 @@
       height: 2.25rem;
       padding: 0;
       border-radius: 50%;
+      background: var(--forge);
+      color: #111;
       opacity: 1;
       transition: opacity 0.45s ease;
     }
@@ -183,8 +306,9 @@
       max-width: 16rem;
       margin: 0;
       padding: 0.45rem 0.6rem;
-      background: var(--panel-bg);
+      background: #1a1a1f;
       border: 1px solid var(--border);
+      border-radius: 6px;
       color: var(--text);
       font-size: 0.8rem;
     }
@@ -233,9 +357,10 @@
   <aside id="panel">
     <header>
       <button type="button" id="hide"><i class="ti ti-eye-off" aria-hidden="true"></i> Hide</button>
-      <h1><i class="ti ti-rotate-3d" aria-hidden="true"></i> sp1nn0r</h1>
+      <h1><i class="ti ti-rotate-3d" aria-hidden="true"></i> <span class="word">sp1nn0r</span></h1>
     </header>
 
+    <p class="sec">Picture</p>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-photo" aria-hidden="true"></i> Image</span>
@@ -247,12 +372,30 @@
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-stack-2" aria-hidden="true"></i> Thickness</span>
-        <span class="val" id="thickness-val">0.18</span>
+        <input class="val" id="thickness-val" type="text" inputmode="decimal" spellcheck="false" value="0.18" aria-label="Thickness value">
         <button type="button" class="reset" data-reset="thickness"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
       </div>
-      <input id="thickness" type="range" min="0.04" max="0.55" step="0.01" value="0.18">
+      <div class="slider" data-knob="thickness" title="Double-click to reset">
+        <span class="slider-track">
+          <input id="thickness" type="range" min="0.04" max="0.55" step="0.01" value="0.18">
+        </span>
+      </div>
     </div>
 
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="lbl"><i class="ti ti-alpha" aria-hidden="true"></i> Alpha cutoff</span>
+        <input class="val" id="cutoff-val" type="text" inputmode="numeric" spellcheck="false" value="128" aria-label="Alpha cutoff value">
+        <button type="button" class="reset" data-reset="cutoff"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
+      </div>
+      <div class="slider" data-knob="cutoff" title="Double-click to reset">
+        <span class="slider-track">
+          <input id="cutoff" type="range" min="1" max="254" step="1" value="128">
+        </span>
+      </div>
+    </div>
+
+    <p class="sec">Motion</p>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-rotate" aria-hidden="true"></i> Rotation</span>
@@ -274,28 +417,41 @@
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-axis-x" aria-hidden="true"></i> X speed</span>
-        <span class="val" id="spin-x-val">0.00</span>
+        <input class="val" id="spin-x-val" type="text" inputmode="decimal" spellcheck="false" value="0.00" aria-label="X speed value">
         <button type="button" class="reset" data-reset="spinX"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
       </div>
-      <input id="spin-x" type="range" min="-2.4" max="2.4" step="0.05" value="0">
+      <div class="slider bipolar" data-knob="spinX" title="Double-click to reset">
+        <span class="slider-track">
+          <input id="spin-x" type="range" min="-2.4" max="2.4" step="0.05" value="0">
+        </span>
+      </div>
     </div>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-axis-y" aria-hidden="true"></i> Y speed</span>
-        <span class="val" id="spin-y-val">0.70</span>
+        <input class="val" id="spin-y-val" type="text" inputmode="decimal" spellcheck="false" value="0.70" aria-label="Y speed value">
         <button type="button" class="reset" data-reset="spinY"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
       </div>
-      <input id="spin-y" type="range" min="-2.4" max="2.4" step="0.05" value="0.7">
+      <div class="slider bipolar" data-knob="spinY" title="Double-click to reset">
+        <span class="slider-track">
+          <input id="spin-y" type="range" min="-2.4" max="2.4" step="0.05" value="0.7">
+        </span>
+      </div>
     </div>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-letter-z" aria-hidden="true"></i> Z speed</span>
-        <span class="val" id="spin-z-val">0.00</span>
+        <input class="val" id="spin-z-val" type="text" inputmode="decimal" spellcheck="false" value="0.00" aria-label="Z speed value">
         <button type="button" class="reset" data-reset="spinZ"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
       </div>
-      <input id="spin-z" type="range" min="-2.4" max="2.4" step="0.05" value="0">
+      <div class="slider bipolar" data-knob="spinZ" title="Double-click to reset">
+        <span class="slider-track">
+          <input id="spin-z" type="range" min="-2.4" max="2.4" step="0.05" value="0">
+        </span>
+      </div>
     </div>
 
+    <p class="sec">Surface</p>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-stack-back" aria-hidden="true"></i> Back</span>
@@ -341,15 +497,6 @@
       <div class="picker-fold" id="bg-fold" hidden>
         <div class="picker" id="bg-picker"></div>
       </div>
-    </div>
-
-    <div class="ctrl">
-      <div class="ctrl-head">
-        <span class="lbl"><i class="ti ti-alpha" aria-hidden="true"></i> Alpha cutoff</span>
-        <span class="val" id="cutoff-val">128</span>
-        <button type="button" class="reset" data-reset="cutoff"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
-      </div>
-      <input id="cutoff" type="range" min="1" max="254" step="1" value="128">
     </div>
   </aside>
   <main id="stage"></main>
@@ -554,12 +701,62 @@
       return Number(n).toFixed(2);
     }
 
+    function setVal(el, text) {
+      if (document.activeElement !== el) el.value = text;
+    }
+
+    function paintSlider(input) {
+      var row = input.closest(".slider");
+      if (!row) return;
+      var min = Number(input.min);
+      var max = Number(input.max);
+      var span = max - min || 1;
+      var p = (Number(input.value) - min) / span;
+      if (p < 0) p = 0;
+      if (p > 1) p = 1;
+      if (row.classList.contains("bipolar")) {
+        // Fill grows from the zero tick. Left is reverse, right is forward.
+        var a = Math.min(p, 0.5);
+        var b = Math.max(p, 0.5);
+        row.style.setProperty("--a", (a * 100) + "%");
+        row.style.setProperty("--b", (b * 100) + "%");
+        if (p < 0.5) {
+          row.style.setProperty("--g0", "#6d5efc");
+          row.style.setProperty("--g1", "#e11d74");
+        } else {
+          row.style.setProperty("--g0", "#e11d74");
+          row.style.setProperty("--g1", "#ff6a2a");
+        }
+      } else {
+        row.style.setProperty("--p", (p * 100) + "%");
+      }
+    }
+
+    function paintSliders() {
+      paintSlider(thicknessInput);
+      paintSlider(spinXInput);
+      paintSlider(spinYInput);
+      paintSlider(spinZInput);
+      paintSlider(cutoffInput);
+    }
+
     function syncLabels() {
-      thicknessVal.textContent = fmt(settings.thickness);
-      spinXVal.textContent = fmt(settings.spinX);
-      spinYVal.textContent = fmt(settings.spinY);
-      spinZVal.textContent = fmt(settings.spinZ);
-      cutoffVal.textContent = String(settings.cutoff);
+      setVal(thicknessVal, fmt(settings.thickness));
+      setVal(spinXVal, fmt(settings.spinX));
+      setVal(spinYVal, fmt(settings.spinY));
+      setVal(spinZVal, fmt(settings.spinZ));
+      setVal(cutoffVal, String(settings.cutoff));
+      paintSliders();
+    }
+
+    function snapToStep(n, min, max, step) {
+      if (!isFinite(n)) return null;
+      var places = (String(step).split(".")[1] || "").length;
+      var v = min + Math.round((n - min) / step) * step;
+      v = Number(v.toFixed(places));
+      if (v < min) v = min;
+      if (v > max) v = max;
+      return v;
     }
 
     function nearly(a, b) {
@@ -1305,8 +1502,44 @@
         fileInput.value = "";
       });
 
+      function bindVal(field, range) {
+        function commit() {
+          var n = snapToStep(Number(field.value), Number(range.min), Number(range.max), Number(range.step));
+          if (n == null) {
+            syncLabels();
+            return;
+          }
+          range.value = String(n);
+          range.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        field.addEventListener("change", commit);
+        field.addEventListener("blur", function () { syncLabels(); });
+        field.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit();
+            field.blur();
+          }
+        });
+      }
+      bindVal(thicknessVal, thicknessInput);
+      bindVal(spinXVal, spinXInput);
+      bindVal(spinYVal, spinYInput);
+      bindVal(spinZVal, spinZInput);
+      bindVal(cutoffVal, cutoffInput);
+
+      panel.addEventListener("dblclick", function (event) {
+        if (event.target.closest("input.val")) return;
+        var slider = event.target.closest(".slider");
+        if (!slider) return;
+        var btn = panel.querySelector('button.reset[data-reset="' + slider.getAttribute("data-knob") + '"]');
+        if (!btn) return;
+        event.preventDefault();
+        btn.click();
+      });
+
       panel.addEventListener("click", function (event) {
-        var btn = event.target.closest("[data-reset]");
+        var btn = event.target.closest("button.reset");
         if (!btn) return;
         var which = btn.getAttribute("data-reset");
         if (which === "image") {
