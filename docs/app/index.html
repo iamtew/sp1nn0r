@@ -931,9 +931,13 @@
     }
     (function bindFolds() {
       var saved = readFolds();
+      // Restore every fold before listening. A toggle during restore would
+      // write the still-default open flags of folds not yet restored.
       panel.querySelectorAll("details.fold").forEach(function (fold) {
         var name = fold.getAttribute("data-fold");
         if (saved && typeof saved[name] === "boolean") fold.open = saved[name];
+      });
+      panel.querySelectorAll("details.fold").forEach(function (fold) {
         fold.addEventListener("toggle", writeFolds);
       });
     })();
