@@ -78,14 +78,49 @@
         opacity 0.32s ease,
         border-width 0.32s ease;
     }
-    #panel.shut {
-      width: 0;
-      padding: 0;
-      border-right-width: 0;
-      opacity: 0;
+    /* Dock fold: slim rail stays on screen. Bodies hide; ids stay. */
+    #panel.folded {
+      width: 4.75rem;
+      padding: 0.4rem 0.2rem 0.55rem;
       overflow: hidden;
-      pointer-events: none;
     }
+    #panel.folded header,
+    #panel.folded details.fold { display: none; }
+    #rail {
+      display: none;
+      flex-direction: column;
+      gap: 0.3rem;
+      height: 100%;
+    }
+    #rail[hidden] { display: none; }
+    #panel.folded #rail { display: flex; }
+    #rail button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.12rem;
+      width: 100%;
+      padding: 0.4rem 0.1rem;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    #rail button:hover { border-color: var(--border); }
+    #rail button .ti {
+      color: var(--brass-lit);
+      font-size: 1.15rem;
+    }
+    #rail #menu {
+      margin-top: auto;
+      background: var(--brass);
+      color: #161410;
+    }
+    #rail #menu .ti { color: #161410; }
     #panel.no-motion { transition: none; }
     @media (prefers-reduced-motion: reduce) {
       #panel { transition: none; }
@@ -391,44 +426,6 @@
       color: var(--text);
       border: 1px solid var(--border);
     }
-    #menu {
-      position: fixed;
-      top: max(0.75rem, env(safe-area-inset-top));
-      left: max(0.75rem, env(safe-area-inset-left));
-      z-index: 4;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 2.25rem;
-      height: 2.25rem;
-      padding: 0;
-      border-radius: 50%;
-      background: var(--brass);
-      color: #161410;
-      opacity: 1;
-      transition: opacity 0.45s ease;
-    }
-    #menu .ti { font-size: 1.15rem; }
-    #menu[hidden] { display: none; }
-    /* Fade the paint only. The hit target stays, so a click still opens the panel. */
-    #menu.faded { opacity: 0; }
-    #menu.faded:hover,
-    #menu.faded:focus-visible { opacity: 1; }
-    #menu-hint {
-      position: fixed;
-      top: calc(max(0.75rem, env(safe-area-inset-top)) + 2.35rem);
-      left: max(0.75rem, env(safe-area-inset-left));
-      z-index: 4;
-      max-width: 16rem;
-      margin: 0;
-      padding: 0.45rem 0.6rem;
-      background: #161410;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      font-size: 0.8rem;
-    }
-    #menu-hint[hidden] { display: none; }
     #drop {
       display: none;
       position: fixed;
@@ -452,29 +449,47 @@
       font: 16px sans-serif;
       z-index: 2;
     }
-    /* Portrait phones stack. Short landscape keeps the sidebar: 45% of a
-       375px-tall screen is too small for the controls. */
+    /* Portrait phones: canvas first, inspector as a bottom sheet.
+       Short landscape keeps the sidebar: 45% of a 375px-tall screen is
+       too small for the controls. */
     @media (max-width: 720px) and (orientation: portrait) {
       body { flex-direction: column; }
+      #stage {
+        order: 1;
+        min-height: 12rem;
+        padding: 0.5rem;
+      }
       #panel {
+        order: 2;
         width: 100%;
         height: auto;
-        max-height: 52vh;
-        max-height: min(52dvh, calc(100dvh - 12rem));
+        max-height: 46vh;
+        max-height: min(46dvh, calc(100dvh - 14rem));
         border-right: 0;
-        border-bottom: 1px solid var(--border);
+        border-top: 1px solid var(--border);
       }
-      #panel.shut {
+      #panel.folded {
         width: 100%;
-        max-height: 0;
-        border-bottom-width: 0;
+        max-height: none;
+        padding: 0.3rem 0.4rem;
+        overflow: hidden;
       }
+      #panel.folded #rail {
+        flex-direction: row;
+        height: auto;
+        align-items: stretch;
+      }
+      #rail button {
+        flex: 1;
+        min-width: 0;
+      }
+      #rail #menu { margin-top: 0; }
     }
     @media (pointer: coarse) {
       #hide,
       button.reset,
       button.chip,
-      #menu,
+      #rail button,
       #panel input[type="file"],
       #panel select,
       #panel input.hex,
@@ -487,8 +502,7 @@
       details.fold > summary {
         min-height: 44px;
       }
-      button.chip,
-      #menu {
+      button.chip {
         min-width: 44px;
         width: 44px;
         height: 44px;
@@ -496,9 +510,6 @@
       button.reset,
       #hide {
         padding: 0.35rem 0.65rem;
-      }
-      #menu-hint {
-        top: calc(max(0.75rem, env(safe-area-inset-top)) + 44px + 0.45rem);
       }
       .slider-track { height: 44px; }
       .slider-track input[type="range"]::-webkit-slider-runnable-track { height: 44px; }
@@ -513,18 +524,21 @@
         height: 22px;
       }
     }
-    @media (hover: none) {
-      /* A phone has no hover, so a fully faded cog is easy to miss. */
-      #menu.faded { opacity: 0.4; }
-    }
   </style>
 </head>
 <body>
   <aside id="panel">
     <header>
-      <button type="button" id="hide"><i class="ti ti-eye-off" aria-hidden="true"></i> Hide</button>
+      <button type="button" id="hide" aria-expanded="true"><i class="ti ti-layout-sidebar-left-collapse" aria-hidden="true"></i> Fold</button>
       <h1><i class="ti ti-rotate-3d" aria-hidden="true"></i> <span class="word">sp1nn0r</span></h1>
     </header>
+    <nav id="rail" hidden aria-label="Folded controls">
+      <button type="button" class="rail-sec" data-fold="picture" aria-label="Picture"><i class="ti ti-photo" aria-hidden="true"></i> <span>Picture</span></button>
+      <button type="button" class="rail-sec" data-fold="motion" aria-label="Motion"><i class="ti ti-rotate" aria-hidden="true"></i> <span>Motion</span></button>
+      <button type="button" class="rail-sec" data-fold="surface" aria-label="Surface"><i class="ti ti-palette" aria-hidden="true"></i> <span>Surface</span></button>
+      <button type="button" class="rail-sec" data-fold="export" aria-label="Export"><i class="ti ti-download" aria-hidden="true"></i> <span>Export</span></button>
+      <button type="button" id="menu" aria-label="Unfold controls"><i class="ti ti-layout-sidebar-left-expand" aria-hidden="true"></i> Unfold</button>
+    </nav>
 
     <details class="fold" data-fold="picture" open>
       <summary><i class="ti ti-chevron-right" aria-hidden="true"></i> Picture</summary>
@@ -725,8 +739,6 @@
     </details>
   </aside>
   <main id="stage"><div id="frame"></div></main>
-  <button type="button" id="menu" hidden aria-label="Show controls"><i class="ti ti-settings" aria-hidden="true"></i></button>
-  <p id="menu-hint" hidden>The cog stays in the upper left. It fades after a few seconds; click it to show the controls.</p>
   <div id="drop"><i class="ti ti-drag-drop" aria-hidden="true"></i> Drop a PNG</div>
   <dialog id="export-confirm">
     <p><i class="ti ti-clock" aria-hidden="true"></i> <span id="export-confirm-text"></span></p>
@@ -770,7 +782,9 @@
     var dropEl = document.getElementById("drop");
     var hideBtn = document.getElementById("hide");
     var menuBtn = document.getElementById("menu");
-    var menuHint = document.getElementById("menu-hint");
+    var rail = document.getElementById("rail");
+    var hideIcon = hideBtn.querySelector(".ti");
+    var menuIcon = menuBtn.querySelector(".ti");
     var fileInput = document.getElementById("file");
     var thicknessInput = document.getElementById("thickness");
     var presetInput = document.getElementById("preset");
@@ -839,57 +853,37 @@
       if (note) note.remove();
     }
 
-    function uiHidden() {
-      return new URLSearchParams(location.search).get("ui") === "0";
-    }
-
-    var menuFadeTimer = 0;
-    var MENU_FADE_MS = 6000;
-    var MENU_HINT_KEY = "sp1nn0r-menu-hint";
-
-    function menuHintSeen() {
-      try { return localStorage.getItem(MENU_HINT_KEY) === "1"; }
-      catch (err) { return false; }
-    }
-
-    function markMenuHintSeen() {
-      try { localStorage.setItem(MENU_HINT_KEY, "1"); }
-      catch (err) {}
-    }
-
-    function setMenuShown(show) {
-      menuBtn.hidden = !show;
-      menuBtn.classList.remove("faded");
-      if (menuFadeTimer) {
-        clearTimeout(menuFadeTimer);
-        menuFadeTimer = 0;
-      }
-      if (!show) {
-        menuHint.hidden = true;
-        return;
-      }
-      // First hide only: point at the corner button, then remember that.
-      if (!menuHintSeen()) {
-        menuHint.hidden = false;
-        markMenuHintSeen();
-      } else {
-        menuHint.hidden = true;
-      }
-      menuFadeTimer = setTimeout(function () {
-        menuBtn.classList.add("faded");
-        menuFadeTimer = 0;
-      }, MENU_FADE_MS);
-    }
-
+    var DOCK_KEY = "sp1nn0r-dock";
     var panelAnim = 0;
     var PANEL_MS = 320;
 
-    function panelIsHidden() {
-      return panel.classList.contains("shut");
+    function panelIsFolded() {
+      return panel.classList.contains("folded");
     }
 
     function panelMotionMs() {
       return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : PANEL_MS;
+    }
+
+    function portraitSheet() {
+      return window.matchMedia("(max-width: 720px) and (orientation: portrait)").matches;
+    }
+
+    function syncFoldChrome() {
+      // Sidebar fold on desktop; sheet fold on a portrait phone.
+      var sheet = portraitSheet();
+      hideIcon.className = sheet ? "ti ti-layout-bottombar-collapse" : "ti ti-layout-sidebar-left-collapse";
+      menuIcon.className = sheet ? "ti ti-layout-bottombar-expand" : "ti ti-layout-sidebar-left-expand";
+    }
+
+    function readDockFolded() {
+      try { return localStorage.getItem(DOCK_KEY) === "folded"; }
+      catch (err) { return false; }
+    }
+
+    function writeDock(folded) {
+      try { localStorage.setItem(DOCK_KEY, folded ? "folded" : "open"); }
+      catch (err) {}
     }
 
     function resizeWhilePanelMoves() {
@@ -897,7 +891,7 @@
       var ms = panelMotionMs();
       if (panelAnim) cancelAnimationFrame(panelAnim);
       function tick(now) {
-        // Stage size follows the sliding panel, so the canvas has to keep up.
+        // Stage size follows the sliding dock, so the frame has to keep up.
         window.dispatchEvent(new Event("resize"));
         if (now - start < ms + 40) {
           panelAnim = requestAnimationFrame(tick);
@@ -913,11 +907,12 @@
       panelAnim = requestAnimationFrame(tick);
     }
 
-    function setPanelHidden(hide, instant) {
+    function setDockFolded(folded, instant) {
       if (instant) panel.classList.add("no-motion");
-      panel.classList.toggle("shut", hide);
-      panel.inert = hide;
-      setMenuShown(hide);
+      panel.classList.toggle("folded", folded);
+      hideBtn.setAttribute("aria-expanded", folded ? "false" : "true");
+      rail.hidden = !folded;
+      writeDock(folded);
       if (instant) {
         void panel.offsetWidth;
         panel.classList.remove("no-motion");
@@ -927,8 +922,11 @@
       resizeWhilePanelMoves();
     }
 
-    setPanelHidden(uiHidden(), true);
-    hideBtn.addEventListener("click", function () { setPanelHidden(true); });
+    // Ignore ?ui=0. Start from the remembered dock, open on first visit.
+    syncFoldChrome();
+    setDockFolded(readDockFolded(), true);
+    hideBtn.addEventListener("click", function () { setDockFolded(true); });
+    window.addEventListener("resize", syncFoldChrome);
 
     // Remember which sidebar sections are open. First visit leaves them all open.
     var FOLD_KEY = "sp1nn0r-folds";
@@ -956,13 +954,15 @@
         fold.addEventListener("toggle", writeFolds);
       });
     })();
-    menuBtn.addEventListener("click", function () { setPanelHidden(false); });
-    window.addEventListener("keydown", function (event) {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      // Typing in a value, hex, or picker field must not hide the panel.
-      var tag = event.target && event.target.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (event.key === "h" || event.key === "H") setPanelHidden(!panelIsHidden());
+    menuBtn.addEventListener("click", function () { setDockFolded(false); });
+    rail.addEventListener("click", function (event) {
+      var btn = event.target.closest(".rail-sec");
+      if (!btn) return;
+      var name = btn.getAttribute("data-fold");
+      setDockFolded(false);
+      var fold = panel.querySelector('details.fold[data-fold="' + name + '"]');
+      // Unfold and open that section. Other sections keep their remembered state.
+      if (fold) fold.open = true;
     });
 
     function fmt(n) {
@@ -2519,7 +2519,7 @@
           if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
           restoreLiveView();
           exportBusy = false;
-          panel.inert = panelIsHidden();
+          panel.inert = false;
           exportProgress.hidden = true;
           updateExportUi();
         }
