@@ -2336,6 +2336,8 @@
       }
 
       async function recordWebM(size, fps, duration, transparent) {
+        // A second confirm click can land before the buttons disable.
+        if (exportBusy) return;
         var mime = transparent ? alphaMime() : webmMime();
         if (!mime) {
           throw new Error(transparent ? "This browser cannot record transparent WebM" : "This browser cannot record WebM");
@@ -2461,6 +2463,7 @@
         exportConfirm.close();
       });
       exportGo.addEventListener("click", function () {
+        if (exportBusy) return;
         exportConfirm.close();
         var duration = currentLoopSeconds();
         var size = readExportSize();
