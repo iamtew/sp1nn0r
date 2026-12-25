@@ -568,6 +568,12 @@
     var sourceImage = null;
     var capTexture = null;
     var backTexture = null;
+    var capImage = null;
+    var backImage = null;
+    var backKind = null;
+    var traceImage = null;
+    var traceCutoff = null;
+    var tracedCache = null;
     var block = null;
     var sideColorLocked = false;
     var applyingSide = false;
@@ -1336,20 +1342,34 @@
 
       function applyBackTexture() {
         if (!sourceImage) return;
+        backMat.alphaTest = settings.cutoff / 255;
+        // Thickness and cutoff do not change the back picture. Remake it
+        // only when the image or the back effect changes.
+        if (backTexture && backImage === sourceImage && backKind === settings.back) return;
         var next = makeBackTexture(sourceImage, settings.back);
         if (backTexture) backTexture.dispose();
         backTexture = next;
         backMat.map = backTexture;
-        backMat.alphaTest = settings.cutoff / 255;
         backMat.needsUpdate = true;
+        backImage = sourceImage;
+        backKind = settings.back;
       }
 
       function rebuild() {
         if (!sourceImage) return;
         var traced;
         try {
-          traced = contoursFromImage(sourceImage, settings.cutoff);
+          // Contours depend on the picture and cutoff, not on thickness.
+          if (tracedCache && traceImage === sourceImage && traceCutoff === settings.cutoff) {
+            traced = tracedCache;
+          } else {
+            traced = contoursFromImage(sourceImage, settings.cutoff);
+            tracedCache = traced;
+            traceImage = sourceImage;
+            traceCutoff = settings.cutoff;
+          }
         } catch (err) {
+          tracedCache = null;
           disposeBlock();
           showError(err.message || err);
           return;
@@ -1360,12 +1380,17 @@
           return;
         }
 
-        var nextTexture = new THREE.Texture(sourceImage);
-        nextTexture.magFilter = THREE.NearestFilter;
-        nextTexture.minFilter = THREE.NearestFilter;
-        nextTexture.generateMipmaps = false;
-        nextTexture.colorSpace = THREE.SRGBColorSpace;
-        nextTexture.needsUpdate = true;
+        var nextTexture = capTexture;
+        var madeCap = false;
+        if (!capTexture || capImage !== sourceImage) {
+          nextTexture = new THREE.Texture(sourceImage);
+          nextTexture.magFilter = THREE.NearestFilter;
+          nextTexture.minFilter = THREE.NearestFilter;
+          nextTexture.generateMipmaps = false;
+          nextTexture.colorSpace = THREE.SRGBColorSpace;
+          nextTexture.needsUpdate = true;
+          madeCap = true;
+        }
 
         var geometry;
         try {
@@ -1384,16 +1409,19 @@
           geometry.computeBoundingBox();
           geometry.center();
         } catch (err) {
-          nextTexture.dispose();
+          if (madeCap) nextTexture.dispose();
           if (geometry) geometry.dispose();
           disposeBlock();
           showError(err.message || err);
           return;
         }
 
-        if (capTexture) capTexture.dispose();
-        capTexture = nextTexture;
-        capMat.map = capTexture;
+        if (madeCap) {
+          if (capTexture) capTexture.dispose();
+          capTexture = nextTexture;
+          capImage = sourceImage;
+          capMat.map = capTexture;
+        }
         capMat.alphaTest = settings.cutoff / 255;
         capMat.needsUpdate = true;
         applyBackTexture();
