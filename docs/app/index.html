@@ -1341,6 +1341,11 @@
         camera.updateProjectionMatrix();
       }
       window.addEventListener("resize", resize);
+      // Mobile browser chrome changes the visual viewport without always
+      // firing window resize. Keep the canvas on the visible stage.
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", resize);
+      }
       resize();
 
       function disposeBlock() {
