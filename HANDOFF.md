@@ -6,9 +6,9 @@ sp1nn0r is a web app that animates images. The foundation is the image-spinner p
 
 ## Current state
 
-The image-spinner foundation is in `docs/app/`: Three.js r188, silhouette extrusion of a PNG, default `smiley.png`, hideable settings, iro.js color pickers. Three.js r188 is vendored in `docs/vendor/three/` (`three.module.js`, `three.core.js`, LICENSE). iro.js 5.5.2 is vendored in `docs/vendor/iro/` (`iro.min.js`, LICENSE.txt). Tabler Icons 3.62.0 is vendored in `docs/vendor/tabler/` (`LICENSE`, `dist/tabler-icons-outline.min.css`, `dist/fonts/`). Landing links to the app and the manual. The repo is https://github.com/iamtew/sp1nn0r and Pages is https://iamtew.github.io/sp1nn0r/.
+The image-spinner foundation is in `docs/app/`: Three.js r188, silhouette extrusion of a PNG, default `smiley.png`, hideable settings, iro.js color pickers. Three.js r188 is vendored in `docs/vendor/three/` (`three.module.js`, `three.core.js`, LICENSE). iro.js 5.5.2 is vendored in `docs/vendor/iro/` (`iro.min.js`, LICENSE.txt). Tabler Icons 3.62.0 is vendored in `docs/vendor/tabler/` (`LICENSE`, `dist/tabler-icons-outline.min.css`, `dist/fonts/`). Landing links to the app and the manual. Landing UI and the remaining ui icons shipped on branch `cursor/landing-brass-icons-dffa` (commit `061c844`): the landing is brass, not teal; Open, Manual, and GitHub keep their words and now have Tabler outline icons; manual chrome has icons and the manual body was not restyled. Those landing files are not on this branch. The repo is https://github.com/iamtew/sp1nn0r and Pages is https://iamtew.github.io/sp1nn0r/.
 
-The app is an editor: spinning preview in the middle, controls in sidebar `#panel`. Every former overlay control is still there, with the same ids. The sidebar groups them as Picture, Motion, and Surface. Chrome uses the Forge ramp: copper `#ff6a2a`, magenta `#e11d74`, violet `#6d5efc`. The stage stays the background color so the block stays the light. On a narrow portrait screen the panel stacks above the preview and scrolls. On a short landscape screen the sidebar stays. The page uses `100dvh` and safe-area padding. The canvas follows `visualViewport` resize. Hide, Reset, chips, sliders, and the cog are thumb-sized on a coarse pointer. Thickness and Alpha cutoff fill from the left. X, Y, and Z speed fill from zero. A slider value can be typed. Double-click a track resets that knob. Panel labels, Hide, each Reset, the color chips, and the drop overlay show Tabler outline icons beside the words. Hide sits at the left of the sidebar. The panel hides with Hide, the H key, or `?ui=0`; hide and unhide slide, and the preview fills the window while the panel is shut. A round cog button in the upper left brings the panel back, in the same corner as Hide. It fades after 6 seconds, shows again on hover, and stays clickable while faded. On a device with no hover it fades to a dim mark. The first hide shows a short hint about that button. Axis speeds are bipolar sliders; rotation presets set those sliders and restore origin orientation. Color chips unfold the iro.js pickers; each picker also has a hex field.
+The app is an editor: spinning preview in the middle, controls in sidebar `#panel`. Every former overlay control is still there, with the same ids. The sidebar groups them as Picture, Motion, and Surface. Each group is an independent native details/summary fold, open on first visit, with fold state in `localStorage` key `sp1nn0r-folds`. Chrome is bold brass on warm graphite: brass `#c4a15a`, lit `#e0c27a`, shade `#8a6a32`, ink `#f3ead8`. The stage stays the background color so the block stays the light. On a narrow portrait screen the panel stacks above the preview and scrolls. On a short landscape screen the sidebar stays. The page uses `100dvh` and safe-area padding. The canvas follows `visualViewport` resize. Hide, Reset, chips, sliders, fold headers, and the cog are thumb-sized on a coarse pointer. Thickness and Alpha cutoff fill from the left. X, Y, and Z speed fill from zero. A slider value can be typed. Double-click a track resets that knob. Panel labels, Hide, each Reset, the color chips, the fold headers, and the drop overlay show Tabler outline icons beside the words. Hide sits at the left of the sidebar. The panel hides with Hide, the H key, or `?ui=0`; hide and unhide slide, and the preview fills the window while the panel is shut. A round cog button in the upper left brings the panel back, in the same corner as Hide. It fades after 6 seconds, shows again on hover, and stays clickable while faded. On a device with no hover it fades to a dim mark. The first hide shows a short hint about that button. Axis speeds are bipolar sliders; rotation presets set those sliders and restore origin orientation. Color chips unfold the iro.js pickers; each picker also has a hex field.
 
 ## Next
 
@@ -16,9 +16,8 @@ Implementation order. Build one item at a time when asked. `ui icons` is not its
 
 1. Export WebM, with the Export fps picker in the same pass. Opaque canvas-only WebM. Still disables Export. `resetOrientation`, then one full loop. Live duration next to Export, then a confirm with that length. Size picker default 1920×1080; custom 256 to 3840, even only. Fps default 60. New export controls get Tabler outline icons. Put those controls in the sidebar. Export does not wait on Landing UI.
 2. Transparent WebM. Same Still, loop, origin, duration, confirm, size, and fps rules. If this browser cannot record alpha, say so. The transparent control gets a Tabler outline icon.
-3. Landing UI. Independent of export. The later session picks the modern look. Keep Open, Manual, and GitHub. Landing restyle stays on the landing. Ship Tabler outline icons on those links and on the manual chrome in this same pass. Do not restyle the manual body. Tabler is already vendored.
 
-Landing UI may move earlier. Export fps is not its own step.
+Landing UI and remaining ui icons are built on `cursor/landing-brass-icons-dffa`. Export fps is not its own step.
 
 No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`.
 
@@ -85,7 +84,7 @@ Rejected. Do not bring these back:
 
 Built.
 
-`docs/app/index.html` is an editor: spinning preview in `#stage`, controls in sidebar `#panel`. The panel holds Image (`#file`), Thickness, Rotation (`#preset`), X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Hide (`#hide`). Controls are grouped Picture, Motion, and Surface. Chrome uses the Forge ramp. A narrow portrait screen stacks `#panel` above `#stage`. A short landscape screen keeps the sidebar. The page height is `100dvh`, with safe-area padding on `body`. The canvas also resizes on `visualViewport` resize. On `pointer: coarse`, Hide, Reset, chips, sliders, and `#menu` are at least 44px. `#menu-hint` sits below that 44px cog. Thickness and Alpha cutoff fill from the left. X, Y, and Z speed fill from zero. Slider values are typeable. Double-click a track resets that knob. Hide, the H key, and `?ui=0` still hide the panel. Hide and unhide slide `#panel` with a CSS transition; the canvas resizes during that slide. `?ui=0` starts shut with no animation. When the panel is hidden, `#menu` sits in the upper left as a round icon-only cog, fades after 6 seconds, returns on hover, and stays clickable. On `hover: none` the faded cog stays at opacity 0.4. `#menu-hint` appears on the first hide only (`localStorage` key `sp1nn0r-menu-hint`). Drop still loads an image. iro.js pickers stay on the color chips. Panel labels, Hide, each Reset, the color chips, and the drop overlay show Tabler outline icons beside the words.
+`docs/app/index.html` is an editor: spinning preview in `#stage`, controls in sidebar `#panel`. The panel holds Image (`#file`), Thickness, Rotation (`#preset`), X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Hide (`#hide`). Controls are grouped Picture, Motion, and Surface as independent native details/summary folds. All three start open. Fold state lives in `localStorage` key `sp1nn0r-folds`. Chrome is bold brass on warm graphite. A narrow portrait screen stacks `#panel` above `#stage`. A short landscape screen keeps the sidebar. The page height is `100dvh`, with safe-area padding on `body`. The canvas also resizes on `visualViewport` resize. On `pointer: coarse`, Hide, Reset, chips, sliders, fold headers, and `#menu` are at least 44px. `#menu-hint` sits below that 44px cog. Thickness and Alpha cutoff fill from the left. X, Y, and Z speed fill from zero. Slider values are typeable. Double-click a track resets that knob. Hide, the H key, and `?ui=0` still hide the panel. Hide and unhide slide `#panel` with a CSS transition; the canvas resizes during that slide. `?ui=0` starts shut with no animation. When the panel is hidden, `#menu` sits in the upper left as a round icon-only cog, fades after 6 seconds, returns on hover, and stays clickable. On `hover: none` the faded cog stays at opacity 0.4. `#menu-hint` appears on the first hide only (`localStorage` key `sp1nn0r-menu-hint`). Drop still loads an image. iro.js pickers stay on the color chips. Panel labels, Hide, each Reset, the color chips, the fold headers, and the drop overlay show Tabler outline icons beside the words.
 
 Rejected. Do not bring these back:
 
@@ -93,22 +92,14 @@ Rejected. Do not bring these back:
 - Removing controls to make the sidebar shorter.
 - A docs-site restyle as part of this item.
 - Shipping the sidebar with text-only controls.
+- An exclusive accordion that keeps only one fold open.
+- Painting the stage brass. Chrome only.
 
 ## landing ui
 
-Decided. Not built.
+Built on `cursor/landing-brass-icons-dffa` (commit `061c844`). Not on this app-editor branch.
 
-`docs/index.html` is a short splash: heading sp1nn0r, the lede "A web app that animates images.", and links Open (`app/`), Manual (`manual.html`), and GitHub (`https://github.com/iamtew/sp1nn0r`). Styles are `docs/css/site.css`.
-
-**Modern landing**
-
-- A Meat Bag opens the site and can still reach Open, Manual, and GitHub.
-- The later session picks the modern look. Keep those three links and the product name. Do not invent a new product pitch.
-- Ship Tabler outline icons on Open, Manual, and GitHub in this same pass. See ui icons. Manual chrome icons are part of ui icons, not a manual restyle. Landing restyle stays on the landing. Manual chrome still gets those icons.
-
-**Files:** `docs/index.html` and `docs/css/site.css` (landing look and icons). `docs/manual.html` and `docs/js/manual.js` only for the manual chrome icons named in ui icons. Tabler is already in `docs/vendor/tabler/`. Not `docs/app/index.html`. Not `docs/md/` unless a landing style change forces a shared CSS fix.
-
-**Tests:** No test suite. With `just docs` already running, load http://localhost:8000/ and confirm Open, Manual, and GitHub still work and show Tabler outline icons beside those words. Load http://localhost:8000/manual.html and confirm the manual chrome shows Tabler outline icons.
+`docs/index.html` is a short splash: heading sp1nn0r, the lede "A web app that animates images.", and links Open (`app/`), Manual (`manual.html`), and GitHub (`https://github.com/iamtew/sp1nn0r`). Styles are `docs/css/site.css`. The landing is brass, not teal. Open, Manual, and GitHub keep their words and show Tabler outline icons. Manual chrome (`.brand`, `.topbar-label`, `#nav`) has icons. The manual body was not restyled.
 
 Rejected. Do not bring these back:
 
@@ -146,9 +137,9 @@ Rejected. Do not bring these back:
 
 ## ui icons
 
-Partly built. App panel icons and the Tabler vendor copy shipped with App editor UI. Landing links and manual chrome still need icons.
+Built for the app panel, landing links, and manual chrome. App panel icons shipped with App editor UI. Landing and manual chrome icons shipped with Landing UI on `cursor/landing-brass-icons-dffa`. Export controls still get icons in the Export WebM pass.
 
-The app panel in `docs/app/index.html` already shows Tabler outline icons on Hide (`#hide`), each Reset (`button.reset`), the control names, color chips (`#side-chip`, `#bg-chip`), and `#drop`. Landing `docs/index.html` is still text links Open (`app/`), Manual (`manual.html`), and GitHub. The manual `docs/manual.html` is still text: `.brand`, `.topbar-label`, and `#nav`, whose links `docs/js/manual.js` writes from `pages`. Tabler Icons 3.62.0 lives in `docs/vendor/tabler/` with LICENSE. Three.js r188 lives in `docs/vendor/three/` with LICENSE. iro.js 5.5.2 lives in `docs/vendor/iro/` with LICENSE.txt. marked lives in `docs/vendor/marked/`. The site has no package manifest and no build step. Graphics libraries stay in the repo, not on a CDN.
+The app panel in `docs/app/index.html` already shows Tabler outline icons on Hide (`#hide`), each Reset (`button.reset`), the control names, color chips (`#side-chip`, `#bg-chip`), fold headers, and `#drop`. Landing Open, Manual, and GitHub keep their words and show Tabler outline icons. Manual `.brand`, `.topbar-label`, and `#nav` have icons. Tabler Icons 3.62.0 lives in `docs/vendor/tabler/` with LICENSE. Three.js r188 lives in `docs/vendor/three/` with LICENSE. iro.js 5.5.2 lives in `docs/vendor/iro/` with LICENSE.txt. marked lives in `docs/vendor/marked/`. The site has no package manifest and no build step. Graphics libraries stay in the repo, not on a CDN.
 
 **Tabler outline icons on the UI**
 

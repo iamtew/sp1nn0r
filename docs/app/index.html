@@ -8,15 +8,15 @@
   <style>
     :root {
       --page-bg: #111;
-      --panel-bg: #1a1a1f;
-      --border: rgba(255, 255, 255, 0.1);
-      --text: #f2f0ea;
-      --muted: #9b97a3;
-      --copper: #ff6a2a;
-      --magenta: #e11d74;
-      --violet: #6d5efc;
-      --forge: linear-gradient(90deg, var(--copper), var(--magenta) 52%, var(--violet));
-      --accent: var(--magenta);
+      --panel-bg: #161410;
+      --border: rgba(224, 194, 122, 0.18);
+      --text: #f3ead8;
+      --muted: #a89880;
+      --brass: #c4a15a;
+      --brass-lit: #e0c27a;
+      --brass-shade: #8a6a32;
+      --brass-fill: linear-gradient(90deg, var(--brass-shade), var(--brass) 48%, var(--brass-lit));
+      --accent: var(--brass);
       color-scheme: dark;
     }
     html, body {
@@ -53,8 +53,9 @@
       min-height: 0;
       overflow: auto;
       padding: 0.85rem 0.9rem 1rem 0.8rem;
-      background: linear-gradient(180deg, #1c1a22 0%, #1a1a1f 46%, #161412 100%);
+      background: linear-gradient(180deg, #1c1914 0%, #161410 46%, #12100e 100%);
       border-right: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(224, 194, 122, 0.16);
       transition:
         width 0.32s ease,
         max-height 0.32s ease,
@@ -90,22 +91,40 @@
       align-items: center;
       gap: 0.35rem;
     }
-    #panel h1 .ti { color: var(--copper); }
+    #panel h1 .ti { color: var(--brass-lit); }
     #panel h1 .word {
-      background: var(--forge);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      color: var(--brass-lit);
     }
-    .sec {
-      margin: 1rem 0 0.15rem;
+    /* Independent folds. No shared name, so one shut section does not close the others. */
+    details.fold {
+      margin: 0.7rem 0 0;
+      border-top: 1px solid var(--border);
+      padding-top: 0.35rem;
+    }
+    details.fold:first-of-type {
+      margin-top: 0.15rem;
+      border-top: 0;
+      padding-top: 0;
+    }
+    details.fold > summary {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin: 0 0 0.15rem;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--brass);
+      cursor: pointer;
+      list-style: none;
     }
-    .sec:first-of-type { margin-top: 0.15rem; }
+    details.fold > summary::-webkit-details-marker { display: none; }
+    details.fold > summary .ti { color: var(--brass-lit); }
+    details.fold[open] > summary .ti-chevron-right { transform: rotate(90deg); }
+    @media (prefers-reduced-motion: no-preference) {
+      details.fold > summary .ti-chevron-right { transition: transform 0.16s ease; }
+    }
     .lbl, #hide, button.reset, .color-row {
       display: inline-flex;
       align-items: center;
@@ -141,7 +160,7 @@
       padding: 0.28rem 0.4rem;
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: #0e0e12;
+      background: #100e0c;
       color: var(--text);
       font: inherit;
     }
@@ -152,10 +171,10 @@
       height: 28px;
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: #0e0e12;
+      background: #100e0c;
       overflow: hidden;
     }
-    .slider-track:focus-within { border-color: var(--magenta); }
+    .slider-track:focus-within { border-color: var(--brass-lit); }
     .slider-track::before {
       content: "";
       position: absolute;
@@ -166,12 +185,12 @@
     .slider:not(.bipolar) .slider-track::before {
       left: 0;
       width: var(--p, 0%);
-      background: var(--forge);
+      background: var(--brass-fill);
     }
     .slider.bipolar .slider-track::before {
       left: var(--a, 50%);
       width: calc(var(--b, 50%) - var(--a, 50%));
-      background: linear-gradient(90deg, var(--g0, var(--magenta)), var(--g1, var(--copper)));
+      background: linear-gradient(90deg, var(--g0, var(--brass)), var(--g1, var(--brass-lit)));
     }
     .slider.bipolar .slider-track::after {
       content: "";
@@ -248,7 +267,7 @@
       padding: 0.2rem 0.4rem;
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: #0e0e12;
+      background: #100e0c;
       color: var(--text);
       font: 0.8rem/1.3 ui-monospace, Consolas, monospace;
     }
@@ -260,8 +279,8 @@
       margin-top: 0.15rem;
     }
     button {
-      background: var(--forge);
-      color: #111;
+      background: var(--brass);
+      color: #161410;
       border: 0;
       border-radius: 6px;
       padding: 0.25rem 0.55rem;
@@ -271,8 +290,9 @@
     }
     button:focus-visible,
     select:focus-visible,
-    input:focus-visible {
-      outline: 2px solid var(--magenta);
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--brass-lit);
       outline-offset: 1px;
     }
     button.reset {
@@ -297,8 +317,8 @@
       height: 2.25rem;
       padding: 0;
       border-radius: 50%;
-      background: var(--forge);
-      color: #111;
+      background: var(--brass);
+      color: #161410;
       opacity: 1;
       transition: opacity 0.45s ease;
     }
@@ -316,7 +336,7 @@
       max-width: 16rem;
       margin: 0;
       padding: 0.45rem 0.6rem;
-      background: #1a1a1f;
+      background: #161410;
       border: 1px solid var(--border);
       border-radius: 6px;
       color: var(--text);
@@ -372,7 +392,8 @@
       #panel input[type="file"],
       #panel select,
       #panel input.hex,
-      .ctrl-head .val {
+      .ctrl-head .val,
+      details.fold > summary {
         min-height: 44px;
       }
       button.chip,
@@ -414,7 +435,8 @@
       <h1><i class="ti ti-rotate-3d" aria-hidden="true"></i> <span class="word">sp1nn0r</span></h1>
     </header>
 
-    <p class="sec">Picture</p>
+    <details class="fold" data-fold="picture" open>
+      <summary><i class="ti ti-chevron-right" aria-hidden="true"></i> Picture</summary>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-photo" aria-hidden="true"></i> Image</span>
@@ -448,8 +470,10 @@
         </span>
       </div>
     </div>
+    </details>
 
-    <p class="sec">Motion</p>
+    <details class="fold" data-fold="motion" open>
+      <summary><i class="ti ti-chevron-right" aria-hidden="true"></i> Motion</summary>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-rotate" aria-hidden="true"></i> Rotation</span>
@@ -504,8 +528,10 @@
         </span>
       </div>
     </div>
+    </details>
 
-    <p class="sec">Surface</p>
+    <details class="fold" data-fold="surface" open>
+      <summary><i class="ti ti-chevron-right" aria-hidden="true"></i> Surface</summary>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-stack-back" aria-hidden="true"></i> Back</span>
@@ -552,6 +578,7 @@
         <div class="picker" id="bg-picker"></div>
       </div>
     </div>
+    </details>
   </aside>
   <main id="stage"></main>
   <button type="button" id="menu" hidden aria-label="Show controls"><i class="ti ti-settings" aria-hidden="true"></i></button>
@@ -751,6 +778,29 @@
 
     setPanelHidden(uiHidden(), true);
     hideBtn.addEventListener("click", function () { setPanelHidden(true); });
+
+    // Remember which sidebar sections are open. First visit leaves them all open.
+    var FOLD_KEY = "sp1nn0r-folds";
+    function readFolds() {
+      try { return JSON.parse(localStorage.getItem(FOLD_KEY) || "null"); }
+      catch (err) { return null; }
+    }
+    function writeFolds() {
+      var state = {};
+      panel.querySelectorAll("details.fold").forEach(function (fold) {
+        state[fold.getAttribute("data-fold")] = fold.open;
+      });
+      try { localStorage.setItem(FOLD_KEY, JSON.stringify(state)); }
+      catch (err) {}
+    }
+    (function bindFolds() {
+      var saved = readFolds();
+      panel.querySelectorAll("details.fold").forEach(function (fold) {
+        var name = fold.getAttribute("data-fold");
+        if (saved && typeof saved[name] === "boolean") fold.open = saved[name];
+        fold.addEventListener("toggle", writeFolds);
+      });
+    })();
     menuBtn.addEventListener("click", function () { setPanelHidden(false); });
     window.addEventListener("keydown", function (event) {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -784,11 +834,11 @@
         row.style.setProperty("--a", (a * 100) + "%");
         row.style.setProperty("--b", (b * 100) + "%");
         if (p < 0.5) {
-          row.style.setProperty("--g0", "#6d5efc");
-          row.style.setProperty("--g1", "#e11d74");
+          row.style.setProperty("--g0", "#8a6a32");
+          row.style.setProperty("--g1", "#c4a15a");
         } else {
-          row.style.setProperty("--g0", "#e11d74");
-          row.style.setProperty("--g1", "#ff6a2a");
+          row.style.setProperty("--g0", "#c4a15a");
+          row.style.setProperty("--g1", "#e0c27a");
         }
       } else {
         row.style.setProperty("--p", (p * 100) + "%");

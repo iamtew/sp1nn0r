@@ -4,6 +4,8 @@ sp1nn0r turns a picture into a thick silhouette and spins it.
 
 Open the app from the landing page, or go to `app/` on the docs site. `just docs` serves http://localhost:8000/app/.
 
+The landing is brass. Open, Manual, and GitHub keep their words and show an icon beside each. The manual chrome has icons. The manual body is unchanged.
+
 ## Picture
 
 The page starts with `smiley.png`. Pick another image in the panel, or drop a file on the page.
@@ -20,7 +22,7 @@ X, Y, and Z speeds are bipolar: negative is the other direction, zero is still. 
 
 ## Panel
 
-The spinning preview sits in the middle. The controls sit in a sidebar, grouped as Picture, Motion, and Surface: Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Reset, and Hide. On a narrow portrait screen the controls stack above the preview. On a short landscape screen the sidebar stays.
+The spinning preview sits in the middle. The controls sit in a sidebar, grouped as Picture, Motion, and Surface: Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Reset, and Hide. Each group folds on its own. All three start open. The sidebar remembers which groups you shut. On a narrow portrait screen the controls stack above the preview. On a short landscape screen the sidebar stays.
 
 Thickness and Alpha cutoff fill from the left. X, Y, and Z speed fill from zero. Click a slider value to type a number. Double-click a slider track to reset that knob. Reset still works.
 
