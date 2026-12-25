@@ -22,4 +22,4 @@ X, Y, and Z speeds are bipolar: negative is the other direction, zero is still. 
 
 The spinning preview sits in the middle. The controls sit in a sidebar: Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Reset, and Hide.
 
-Hide the panel with Hide, the H key, or `?ui=0`. The preview then fills the window. A round cog in the upper left brings the panel back. It fades after 6 seconds, shows again on hover, and stays clickable while faded. The first hide shows a short hint about that button. Color chips unfold the pickers. Each color also has a hex field. Background paints the page. Labels and buttons show an icon beside the words.
+Hide the panel with Hide, the H key, or `?ui=0`. The panel slides away and back; the preview fills the window while it is hidden. A round cog in the upper left brings the panel back. It fades after 6 seconds, shows again on hover, and stays clickable while faded. The first hide shows a short hint about that button. Color chips unfold the pickers. Each color also has a hex field. Background paints the page. Labels and buttons show an icon beside the words.
