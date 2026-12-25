@@ -26,10 +26,14 @@ Presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still. Ch
 
 ## Panel
 
-The settings panel can hide with the Hide button, the H key, or `?ui=0`.
+The app is an editor: the spinning preview sits in the middle, and the controls sit in a sidebar. The sidebar is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Hide. Those controls keep their existing ids.
+
+The settings panel can hide with the Hide button, the H key, or `?ui=0`. When it hides, the preview fills the window.
 
 Color chips unfold pickers. Each color also has a hex field. Background paints the page and the clear color.
 
+Panel labels, Hide, each Reset, the color chips, and the drop overlay show Tabler outline icons beside the existing words.
+
 ## Libraries
 
-Three.js and iro.js live in the repo under `docs/vendor/`, with each license beside the copy. The page loads those files. It does not load them from a CDN.
+Three.js, iro.js, and Tabler Icons live in the repo under `docs/vendor/`, with each license beside the copy. The page loads those files. It does not load them from a CDN. Tabler Icons is the official webfont, outline stylesheet, version 3.62.0, in `docs/vendor/tabler/`.

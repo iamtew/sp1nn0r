@@ -20,4 +20,6 @@ X, Y, and Z speeds are bipolar: negative is the other direction, zero is still. 
 
 ## Panel
 
-Hide the panel with Hide, the H key, or `?ui=0`. Color chips unfold the pickers. Each color also has a hex field. Background paints the page.
+The spinning preview sits in the middle. The controls sit in a sidebar: Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Reset, and Hide.
+
+Hide the panel with Hide, the H key, or `?ui=0`. The preview then fills the window. Color chips unfold the pickers. Each color also has a hex field. Background paints the page. Labels and buttons show an icon beside the words.
