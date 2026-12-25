@@ -146,6 +146,8 @@
       margin-bottom: 0.55rem;
       flex-shrink: 0;
     }
+    /* Fold sits on the right of the open inspector, the same side as Unfold. */
+    #panel header #hide { margin-left: auto; }
     #panel h1 {
       margin: 0;
       font-size: 1.05rem;
@@ -598,8 +600,8 @@
 <body>
   <aside id="panel">
     <header>
-      <button type="button" id="hide" aria-expanded="true"><i class="ti ti-layout-sidebar-left-collapse" aria-hidden="true"></i> Fold</button>
       <h1><i class="ti ti-rotate-3d" aria-hidden="true"></i> <span class="word">sp1nn0r</span></h1>
+      <button type="button" id="hide" aria-expanded="true"><i class="ti ti-layout-sidebar-left-collapse" aria-hidden="true"></i> Fold</button>
     </header>
     <nav id="rail" hidden aria-label="Folded controls">
       <button type="button" class="rail-sec" data-fold="picture" aria-label="Picture"><i class="ti ti-photo" aria-hidden="true"></i> <span>Picture</span></button>

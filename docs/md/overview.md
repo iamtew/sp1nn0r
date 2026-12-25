@@ -24,7 +24,7 @@ X, Y, and Z speeds are bipolar: negative is the other direction, zero is still. 
 
 The spinning block sits in a framed canvas. The frame matches the export size. Fit scales that frame into the stage. Changing Size reshapes the frame. Letterbox bars around the frame are only on screen; they are not in the WebM.
 
-The controls sit in a dock. The open dock uses a tab strip for Picture, Motion, Surface, and Export: Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Reset, and Fold. One tab shows at a time. The dock remembers the tab you last used. Fold collapses the dock to a slim rail that stays on screen, with those four sections and Unfold. Clicking a rail section unfolds onto that tab. On a narrow portrait screen the canvas comes first and the controls sit in a bottom sheet with the same tabs. Fold collapses that sheet to a bar. On a short landscape screen the sidebar stays.
+The controls sit in a dock. The open dock uses a tab strip for Picture, Motion, Surface, and Export: Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Reset, and Fold. Fold sits on the right of the open inspector. One tab shows at a time. The dock remembers the tab you last used. Fold collapses the dock to a slim rail that stays on screen, with those four sections and Unfold. Clicking a rail section unfolds onto that tab. On a narrow portrait screen the canvas comes first and the controls sit in a bottom sheet with the same tabs. Fold collapses that sheet to a bar. On a short landscape screen the sidebar stays.
 
 Thickness and Alpha cutoff fill from the left. X, Y, and Z speed fill from zero. Click a slider value to type a number. Double-click a slider track to reset that knob. Reset still works.
 

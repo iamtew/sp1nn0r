@@ -28,7 +28,7 @@ Presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still. Ch
 
 ## Panel
 
-The app is a composer: the spinning block sits in a framed canvas, and the controls sit in a dock. The dock is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Fold. Those controls keep their existing ids. The open dock groups them as Picture, Motion, Surface, and Export on a tab strip. One section body shows at a time. Picture is the first tab. The chosen tab is remembered. Image uses `#file` behind a labeled control. Dock chrome is bold brass on warm graphite.
+The app is a composer: the spinning block sits in a framed canvas, and the controls sit in a dock. The dock is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Fold. Those controls keep their existing ids. Fold sits on the right of the open inspector. The open dock groups them as Picture, Motion, Surface, and Export on a tab strip. One section body shows at a time. Picture is the first tab. The chosen tab is remembered. Image uses `#file` behind a labeled control. Dock chrome is bold brass on warm graphite.
 
 The canvas frame uses the current export width and height. Fit scales that frame to the largest size that sits in the pasteboard stage. Changing Size or Custom width and height reshapes the frame at once. When the pasteboard aspect differs from the export aspect, Fit leaves letterbox or pillarbox bars on the pasteboard. Those bars are view chrome. They are not in the WebM. The frame interior is the Background color. The pasteboard is quiet graphite, with a brass hairline on the frame.
 
