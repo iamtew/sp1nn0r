@@ -165,25 +165,20 @@
     #hide,
     #menu {
       display: inline-flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.1rem;
       flex-shrink: 0;
-      min-width: 3.35rem;
-      padding: 0.38rem 0.28rem 0.32rem;
+      min-width: 2.4rem;
+      padding: 0.38rem 0.28rem;
       background: transparent;
       color: var(--brass-lit);
       border: 1px solid var(--border);
       border-radius: 6px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
     }
     #hide .ti,
     #menu .ti {
       color: var(--brass-lit);
-      font-size: 1.15rem;
+      font-size: 1.25rem;
     }
     #rail #menu { margin-top: auto; width: 100%; }
     #panel.no-motion { transition: none; }
@@ -605,6 +600,10 @@
         width: 44px;
         height: 44px;
       }
+      #hide,
+      #menu {
+        min-width: 44px;
+      }
       button.reset {
         padding: 0.35rem 0.65rem;
       }
@@ -634,7 +633,7 @@
       <button type="button" class="rail-sec" data-fold="motion" aria-label="Motion"><i class="ti ti-rotate" aria-hidden="true"></i> <span>Motion</span></button>
       <button type="button" class="rail-sec" data-fold="surface" aria-label="Surface"><i class="ti ti-palette" aria-hidden="true"></i> <span>Surface</span></button>
       <button type="button" class="rail-sec" data-fold="export" aria-label="Export"><i class="ti ti-download" aria-hidden="true"></i> <span>Export</span></button>
-      <button type="button" id="menu" aria-label="Unfold controls"><i class="ti ti-layout-sidebar-left-expand" aria-hidden="true"></i> Unfold</button>
+      <button type="button" id="menu" aria-label="Unfold"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
     </nav>
 
     <div id="bar">
@@ -645,7 +644,7 @@
         <button type="button" role="tab" id="tab-surface" data-tab="surface" aria-controls="pane-surface" aria-selected="false" tabindex="-1"><i class="ti ti-palette" aria-hidden="true"></i> Surface</button>
         <button type="button" role="tab" id="tab-export" data-tab="export" aria-controls="pane-export" aria-selected="false" tabindex="-1"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
       </nav>
-      <button type="button" id="hide" aria-expanded="true"><i class="ti ti-layout-sidebar-left-collapse" aria-hidden="true"></i> Fold</button>
+      <button type="button" id="hide" aria-label="Fold" aria-expanded="true"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
     </div>
 
     <div class="pane" id="pane-picture" data-fold="picture" role="tabpanel" aria-labelledby="tab-picture">
@@ -1067,8 +1066,8 @@
     function syncFoldChrome() {
       // Sidebar fold on desktop; sheet fold on a portrait phone.
       var sheet = portraitSheet();
-      hideIcon.className = sheet ? "ti ti-layout-bottombar-collapse" : "ti ti-layout-sidebar-left-collapse";
-      menuIcon.className = sheet ? "ti ti-layout-bottombar-expand" : "ti ti-layout-sidebar-left-expand";
+      hideIcon.className = sheet ? "ti ti-chevron-down" : "ti ti-chevron-left";
+      menuIcon.className = sheet ? "ti ti-chevron-up" : "ti ti-chevron-right";
     }
 
     function readDockFolded() {
