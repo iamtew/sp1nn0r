@@ -305,6 +305,74 @@
       font-weight: 600;
     }
     button.reset:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.28); }
+    button:disabled {
+      background: #3a3428;
+      color: #8a7d68;
+      cursor: not-allowed;
+    }
+    .export-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-top: 0.7rem;
+    }
+    #export-duration {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    #export-progress,
+    #export-size-error {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    #export-size-error { color: #e0b4a0; }
+    #export-custom[hidden],
+    #export-progress[hidden],
+    #export-size-error[hidden] { display: none; }
+    #export-custom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+    #export-custom label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+    #panel input.px {
+      width: 100%;
+      margin: 0;
+      padding: 0.28rem 0.4rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #100e0c;
+      color: var(--text);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    #export-confirm {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+      background: #161410;
+      color: var(--text);
+      max-width: 22rem;
+    }
+    #export-confirm::backdrop { background: rgba(0, 0, 0, 0.55); }
+    #export-confirm p { margin: 0 0 0.85rem; }
+    #export-confirm .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.45rem;
+    }
+    #export-cancel {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
     #menu {
       position: fixed;
       top: max(0.75rem, env(safe-area-inset-top));
@@ -392,6 +460,10 @@
       #panel input[type="file"],
       #panel select,
       #panel input.hex,
+      #panel input.px,
+      #export,
+      #export-cancel,
+      #export-go,
       .ctrl-head .val,
       details.fold > summary {
         min-height: 44px;
@@ -579,11 +651,67 @@
       </div>
     </div>
     </details>
+
+    <details class="fold" data-fold="export" open>
+      <summary><i class="ti ti-chevron-right" aria-hidden="true"></i> Export</summary>
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="lbl"><i class="ti ti-aspect-ratio" aria-hidden="true"></i> Size</span>
+      </div>
+      <select id="export-size" aria-label="Export size">
+        <option value="1280x720">YouTube 720p · 1280×720</option>
+        <option value="1920x1080" selected>YouTube 1080p · 1920×1080</option>
+        <option value="2560x1440">YouTube 1440p · 2560×1440</option>
+        <option value="3840x2160">YouTube 2160p · 3840×2160</option>
+        <option value="720x1280">Shorts / Reels / TikTok 720 · 720×1280</option>
+        <option value="1080x1920">Shorts / Reels / TikTok 1080 · 1080×1920</option>
+        <option value="1440x2560">Shorts / Reels / TikTok 1440 · 1440×2560</option>
+        <option value="2160x3840">Shorts / Reels / TikTok 2160 · 2160×3840</option>
+        <option value="1080x1080">Square 1080 · 1080×1080</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+    <div class="ctrl" id="export-custom" hidden>
+      <label><span class="lbl"><i class="ti ti-dimensions" aria-hidden="true"></i> Width</span>
+        <input class="px" id="export-w" type="text" inputmode="numeric" spellcheck="false" value="1920" aria-label="Export width">
+      </label>
+      <label><span class="lbl"><i class="ti ti-dimensions" aria-hidden="true"></i> Height</span>
+        <input class="px" id="export-h" type="text" inputmode="numeric" spellcheck="false" value="1080" aria-label="Export height">
+      </label>
+    </div>
+    <p id="export-size-error" hidden></p>
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="lbl"><i class="ti ti-gauge" aria-hidden="true"></i> Frame rate</span>
+      </div>
+      <select id="export-fps" aria-label="Export frame rate">
+        <option value="23.976">23.976</option>
+        <option value="24">24</option>
+        <option value="25">25</option>
+        <option value="29.97">29.97</option>
+        <option value="30">30</option>
+        <option value="59.94">59.94</option>
+        <option value="60" selected>60</option>
+      </select>
+    </div>
+    <div class="export-row">
+      <button type="button" id="export"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
+      <span class="lbl"><i class="ti ti-clock" aria-hidden="true"></i> <span id="export-duration">8.98 s</span></span>
+    </div>
+    <p id="export-progress" hidden></p>
+    </details>
   </aside>
   <main id="stage"></main>
   <button type="button" id="menu" hidden aria-label="Show controls"><i class="ti ti-settings" aria-hidden="true"></i></button>
   <p id="menu-hint" hidden>The cog stays in the upper left. It fades after a few seconds; click it to show the controls.</p>
   <div id="drop"><i class="ti ti-drag-drop" aria-hidden="true"></i> Drop a PNG</div>
+  <dialog id="export-confirm">
+    <p><i class="ti ti-clock" aria-hidden="true"></i> <span id="export-confirm-text"></span></p>
+    <div class="actions">
+      <button type="button" id="export-cancel">Cancel</button>
+      <button type="button" id="export-go"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
+    </div>
+  </dialog>
   <script src="../vendor/iro/iro.min.js"></script>
   <script type="module">
     import * as THREE from "../vendor/three/three.module.js";
@@ -853,6 +981,134 @@
       paintSlider(cutoffInput);
     }
 
+    var exportSizeInput = document.getElementById("export-size");
+    var exportWInput = document.getElementById("export-w");
+    var exportHInput = document.getElementById("export-h");
+    var exportCustom = document.getElementById("export-custom");
+    var exportFpsInput = document.getElementById("export-fps");
+    var exportBtn = document.getElementById("export");
+    var exportDurationEl = document.getElementById("export-duration");
+    var exportSizeError = document.getElementById("export-size-error");
+    var exportProgress = document.getElementById("export-progress");
+    var exportConfirm = document.getElementById("export-confirm");
+    var exportConfirmText = document.getElementById("export-confirm-text");
+    var exportCancel = document.getElementById("export-cancel");
+    var exportGo = document.getElementById("export-go");
+    var SIZE_MIN = 256;
+    var SIZE_MAX = 3840;
+    var SIZE_PRESETS = {
+      "1280x720": [1280, 720],
+      "1920x1080": [1920, 1080],
+      "2560x1440": [2560, 1440],
+      "3840x2160": [3840, 2160],
+      "720x1280": [720, 1280],
+      "1080x1920": [1080, 1920],
+      "1440x2560": [1440, 2560],
+      "2160x3840": [2160, 3840],
+      "1080x1080": [1080, 1080]
+    };
+    var runExport = null;
+    var exportBusy = false;
+
+    function loopSeconds(sx, sy, sz) {
+      // One loop is the first time every moving axis has turned a whole
+      // number of revolutions. Still has no loop.
+      var axes = [sx, sy, sz].map(function (s) { return Math.abs(s); })
+        .filter(function (s) { return s > 1e-9; });
+      if (!axes.length) return 0;
+      var twoPi = Math.PI * 2;
+      var s0 = axes[0];
+      for (var n = 1; n <= 20000; n++) {
+        var t = twoPi * n / s0;
+        var ok = true;
+        for (var i = 1; i < axes.length; i++) {
+          var revs = axes[i] * t / twoPi;
+          if (Math.abs(revs - Math.round(revs)) > 1e-6) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) return t;
+      }
+      return twoPi / s0;
+    }
+
+    function formatDuration(sec) {
+      if (!(sec > 0)) return "—";
+      return (sec < 10 ? sec.toFixed(2) : sec.toFixed(1)) + " s";
+    }
+
+    function currentLoopSeconds() {
+      return loopSeconds(settings.spinX, settings.spinY, settings.spinZ);
+    }
+
+    function parseSide(text) {
+      var raw = String(text || "").trim();
+      if (!/^[0-9]+$/.test(raw)) return null;
+      return Number(raw);
+    }
+
+    function readExportSize() {
+      var choice = exportSizeInput.value;
+      var w;
+      var h;
+      if (choice === "custom") {
+        w = parseSide(exportWInput.value);
+        h = parseSide(exportHInput.value);
+      } else if (SIZE_PRESETS[choice]) {
+        w = SIZE_PRESETS[choice][0];
+        h = SIZE_PRESETS[choice][1];
+      }
+      if (w == null || h == null) {
+        return { error: "Enter a whole width and height." };
+      }
+      if (w < SIZE_MIN || h < SIZE_MIN || w > SIZE_MAX || h > SIZE_MAX) {
+        return { error: "Width and height must be from 256 to 3840." };
+      }
+      if (w % 2 || h % 2) {
+        return { error: "Width and height must be even." };
+      }
+      return { w: w, h: h };
+    }
+
+    function showSizeError(msg) {
+      if (!msg) {
+        exportSizeError.hidden = true;
+        exportSizeError.textContent = "";
+        return;
+      }
+      exportSizeError.hidden = false;
+      exportSizeError.textContent = msg;
+    }
+
+    function updateExportUi() {
+      if (!exportBtn) return;
+      var still = currentLoopSeconds() === 0;
+      exportBtn.disabled = still || exportBusy;
+      exportDurationEl.textContent = still ? "—" : formatDuration(currentLoopSeconds());
+      exportCustom.hidden = exportSizeInput.value !== "custom";
+    }
+
+    function selfCheckLoop() {
+      function near(a, b) { return Math.abs(a - b) < 0.02; }
+      if (!near(loopSeconds(0, 0.7, 0), 2 * Math.PI / 0.7)) {
+        throw new Error("loop self-check failed");
+      }
+      if (!near(loopSeconds(0, 0.25, 0.7), 40 * Math.PI)) {
+        throw new Error("loop self-check failed");
+      }
+      if (!near(loopSeconds(0.4, 0.7, 0.2), 20 * Math.PI)) {
+        throw new Error("loop self-check failed");
+      }
+      if (loopSeconds(0, 0, 0) !== 0) throw new Error("loop self-check failed");
+    }
+
+    try {
+      selfCheckLoop();
+    } catch (err) {
+      showError(err.message || err);
+    }
+
     function syncLabels() {
       setVal(thicknessVal, fmt(settings.thickness));
       setVal(spinXVal, fmt(settings.spinX));
@@ -860,6 +1116,7 @@
       setVal(spinZVal, fmt(settings.spinZ));
       setVal(cutoffVal, String(settings.cutoff));
       paintSliders();
+      updateExportUi();
     }
 
     function snapToStep(n, min, max, step) {
@@ -1341,7 +1598,7 @@
 
     var renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
     } catch (err) {
       showError("WebGL unavailable");
     }
@@ -1383,7 +1640,12 @@
         side: THREE.FrontSide
       });
 
+      var exporting = false;
+      var livePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+
       function resize() {
+        // Export owns the drawing buffer until the file is done.
+        if (exporting) return;
         var w = stage.clientWidth;
         var h = stage.clientHeight;
         renderer.setSize(w, h, false);
@@ -1843,18 +2105,291 @@
         sessionStorage.removeItem("sp1nn0r-restored");
       }, 2000);
 
+      function waitMs(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+      }
+
+      function webmMime() {
+        if (!window.MediaRecorder) return "";
+        var types = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+        for (var i = 0; i < types.length; i++) {
+          if (MediaRecorder.isTypeSupported(types[i])) return types[i];
+        }
+        return "";
+      }
+
+      function restoreLiveView() {
+        exporting = false;
+        renderer.setPixelRatio(livePixelRatio);
+        resize();
+      }
+
+      function downloadBlob(blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "sp1nn0r.webm";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function readVint(u8, i, keepMarker) {
+        var first = u8[i];
+        var mask = 0x80;
+        var len = 1;
+        while (len <= 8 && !(first & mask)) {
+          mask >>= 1;
+          len++;
+        }
+        var value = keepMarker ? first : (first & (mask - 1));
+        for (var j = 1; j < len; j++) value = value * 256 + u8[i + j];
+        return { value: value, length: len };
+      }
+
+      function writeSize(value, length) {
+        var max = Math.pow(2, 7 * length) - 1;
+        if (value >= max) throw new Error("WebM size overflow");
+        var out = new Uint8Array(length);
+        var n = value;
+        for (var i = length - 1; i >= 0; i--) {
+          out[i] = n & 0xff;
+          n = Math.floor(n / 256);
+        }
+        out[0] |= 1 << (8 - length);
+        return out;
+      }
+
+      function frameDurationNs(fps) {
+        // NTSC rates are 1001-based. Whole rates use 1e9 / fps.
+        if (Math.abs(fps - 23.976) < 0.001) return Math.round(1e9 * 1001 / 24000);
+        if (Math.abs(fps - 29.97) < 0.001) return Math.round(1e9 * 1001 / 30000);
+        if (Math.abs(fps - 59.94) < 0.001) return Math.round(1e9 * 1001 / 60000);
+        return Math.round(1e9 / fps);
+      }
+
+      function stampWebmFps(buffer, fps) {
+        // Chrome MediaRecorder often labels the file 60. Write DefaultDuration
+        // so the WebM reports the fps the Meat Bag picked.
+        var u8 = new Uint8Array(buffer);
+        var i = 0;
+        var segment = null;
+        while (i < u8.length) {
+          var topId = readVint(u8, i, true);
+          var topSize = readVint(u8, i + topId.length, false);
+          var topPayload = i + topId.length + topSize.length;
+          if (topId.value === 0x18538067) {
+            segment = { i: i, idLen: topId.length, sizeLen: topSize.length, size: topSize.value, payload: topPayload };
+            break;
+          }
+          i = topPayload + topSize.value;
+        }
+        if (!segment) return buffer;
+
+        var tracks = null;
+        var seekhead = null;
+        var j = segment.payload;
+        var segEnd = segment.payload + segment.size;
+        while (j < segEnd) {
+          var cid = readVint(u8, j, true);
+          var csize = readVint(u8, j + cid.length, false);
+          var cpayload = j + cid.length + csize.length;
+          if (cid.value === 0x1654ae6b) tracks = { i: j, idLen: cid.length, sizeLen: csize.length, size: csize.value, payload: cpayload };
+          if (cid.value === 0x114d9b74) seekhead = { i: j, idLen: cid.length, sizeLen: csize.length, size: csize.value, payload: cpayload };
+          j = cpayload + csize.value;
+        }
+        if (!tracks) return buffer;
+
+        var teId = readVint(u8, tracks.payload, true);
+        var teSize = readVint(u8, tracks.payload + teId.length, false);
+        if (teId.value !== 0xae) return buffer;
+        var tePayload = tracks.payload + teId.length + teSize.length;
+        var teEnd = tePayload + teSize.value;
+        var k = tePayload;
+        while (k < teEnd) {
+          var eid = readVint(u8, k, true);
+          var esize = readVint(u8, k + eid.length, false);
+          if (eid.value === 0x23e383) return buffer;
+          k = k + eid.length + esize.length + esize.value;
+        }
+
+        var ns = frameDurationNs(fps);
+        var elem = new Uint8Array(12);
+        elem[0] = 0x23; elem[1] = 0xe3; elem[2] = 0x83; elem[3] = 0x88;
+        for (var b = 0; b < 8; b++) elem[11 - b] = Math.floor(ns / Math.pow(2, 8 * b)) & 0xff;
+
+        var insertAt = teEnd;
+        var out = new Uint8Array(u8.length + elem.length);
+        out.set(u8.subarray(0, insertAt), 0);
+        out.set(elem, insertAt);
+        out.set(u8.subarray(insertAt), insertAt + elem.length);
+        var delta = elem.length;
+
+        function bump(idPos, idLen, sizeLen, oldSize) {
+          out.set(writeSize(oldSize + delta, sizeLen), idPos + idLen);
+        }
+        bump(tracks.payload, teId.length, teSize.length, teSize.value);
+        bump(tracks.i, tracks.idLen, tracks.sizeLen, tracks.size);
+        bump(segment.i, segment.idLen, segment.sizeLen, segment.size);
+
+        if (seekhead) {
+          var insertRel = insertAt - segment.payload;
+          var p = seekhead.payload;
+          var seekEnd = seekhead.payload + seekhead.size;
+          while (p < seekEnd) {
+            var sid = readVint(out, p, true);
+            var ssize = readVint(out, p + sid.length, false);
+            var spayload = p + sid.length + ssize.length;
+            if (sid.value === 0x4dbb) {
+              var q = spayload;
+              var qend = spayload + ssize.value;
+              while (q < qend) {
+                var iid = readVint(out, q, true);
+                var isize = readVint(out, q + iid.length, false);
+                var dpos = q + iid.length + isize.length;
+                if (iid.value === 0x53ac) {
+                  var pos = 0;
+                  for (var n = 0; n < isize.value; n++) pos = pos * 256 + out[dpos + n];
+                  if (pos >= insertRel) {
+                    var neu = pos + delta;
+                    for (var m = isize.value - 1; m >= 0; m--) {
+                      out[dpos + m] = neu & 0xff;
+                      neu = Math.floor(neu / 256);
+                    }
+                  }
+                }
+                q = dpos + isize.value;
+              }
+            }
+            p = spayload + ssize.value;
+          }
+        }
+        return out.buffer;
+      }
+
+      async function recordOpaqueWebM(size, fps, duration) {
+        var mime = webmMime();
+        if (!mime) throw new Error("This browser cannot record WebM");
+        if (!renderer.domElement.captureStream) {
+          throw new Error("This browser cannot record the canvas");
+        }
+
+        var stream = null;
+        exporting = true;
+        exportBusy = true;
+        updateExportUi();
+        try {
+          resetOrientation();
+          renderer.setPixelRatio(1);
+          renderer.setSize(size.w, size.h, false);
+          camera.aspect = size.w / Math.max(size.h, 1);
+          camera.updateProjectionMatrix();
+
+          stream = renderer.domElement.captureStream(0);
+          var track = stream.getVideoTracks()[0];
+          var canRequest = track && typeof track.requestFrame === "function";
+          if (!canRequest) {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            stream = renderer.domElement.captureStream(fps);
+            track = stream.getVideoTracks()[0];
+          }
+
+          var chunks = [];
+          var recorder = new MediaRecorder(stream, {
+            mimeType: mime,
+            videoBitsPerSecond: Math.max(2500000, Math.round(size.w * size.h * fps * 0.1))
+          });
+          recorder.ondataavailable = function (event) {
+            if (event.data && event.data.size) chunks.push(event.data);
+          };
+          var stopped = new Promise(function (resolve, reject) {
+            recorder.onstop = resolve;
+            recorder.onerror = function () { reject(new Error("WebM record failed")); };
+          });
+          recorder.start();
+
+          var frames = Math.max(1, Math.round(duration * fps));
+          var step = 1 / fps;
+          var recordStart = performance.now();
+          for (var i = 0; i < frames; i++) {
+            var t = i * step;
+            if (block) {
+              // Pose from origin, not from the live preview clock.
+              block.rotation.set(settings.spinX * t, settings.spinY * t, settings.spinZ * t);
+            }
+            renderer.render(scene, camera);
+            if (canRequest) track.requestFrame();
+            exportProgress.hidden = false;
+            exportProgress.textContent = "Recording " + formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
+            var wait = recordStart + (i + 1) * (1000 / fps) - performance.now();
+            if (wait > 0) await waitMs(wait);
+          }
+          recorder.stop();
+          await stopped;
+          if (!chunks.length) throw new Error("WebM record produced no data");
+          var raw = await new Blob(chunks, { type: "video/webm" }).arrayBuffer();
+          var stamped = stampWebmFps(raw, fps);
+          downloadBlob(new Blob([stamped], { type: "video/webm" }));
+        } finally {
+          if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+          restoreLiveView();
+          exportBusy = false;
+          exportProgress.hidden = true;
+          updateExportUi();
+        }
+      }
+
+      runExport = recordOpaqueWebM;
+
+      exportSizeInput.addEventListener("change", function () {
+        showSizeError("");
+        updateExportUi();
+      });
+      exportWInput.addEventListener("input", function () { showSizeError(""); });
+      exportHInput.addEventListener("input", function () { showSizeError(""); });
+
+      exportBtn.addEventListener("click", function () {
+        if (exportBusy) return;
+        var duration = currentLoopSeconds();
+        if (!(duration > 0)) return;
+        var size = readExportSize();
+        if (size.error) {
+          showSizeError(size.error);
+          return;
+        }
+        showSizeError("");
+        exportConfirmText.textContent = "Export a " + formatDuration(duration) + " WebM?";
+        exportConfirm.showModal();
+      });
+      exportCancel.addEventListener("click", function () {
+        exportConfirm.close();
+      });
+      exportGo.addEventListener("click", function () {
+        exportConfirm.close();
+        var duration = currentLoopSeconds();
+        var size = readExportSize();
+        var fps = Number(exportFpsInput.value);
+        if (!(duration > 0) || size.error || !isFinite(fps)) {
+          if (size.error) showSizeError(size.error);
+          return;
+        }
+        recordOpaqueWebM(size, fps, duration).catch(function (err) {
+          showError(err.message || err);
+        });
+      });
+
+      updateExportUi();
       loadDefaultImage();
 
       var last = performance.now();
       function frame(now) {
         var dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        if (block) {
+        if (!exporting && block) {
           block.rotation.x += settings.spinX * dt;
           block.rotation.y += settings.spinY * dt;
           block.rotation.z += settings.spinZ * dt;
         }
-        renderer.render(scene, camera);
+        if (!exporting) renderer.render(scene, camera);
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);

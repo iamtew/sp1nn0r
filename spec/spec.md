@@ -28,7 +28,7 @@ Presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still. Ch
 
 ## Panel
 
-The app is an editor: the spinning preview sits in the middle, and the controls sit in a sidebar. The sidebar is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Hide. Those controls keep their existing ids. The sidebar groups them as Picture, Motion, and Surface. Each group is an independent fold: a native details/summary section. All three start open on the first visit. Fold state is remembered. Folding a section hides its body and keeps every control. Sidebar chrome is bold brass on warm graphite. The stage stays the background color.
+The app is an editor: the spinning preview sits in the middle, and the controls sit in a sidebar. The sidebar is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Hide. Those controls keep their existing ids. The sidebar groups them as Picture, Motion, Surface, and Export. Each group is an independent fold: a native details/summary section. All four start open on the first visit. Fold state is remembered. Folding a section hides its body and keeps every control. Sidebar chrome is bold brass on warm graphite. The stage stays the background color.
 
 On a narrow portrait screen the panel stacks above the preview and scrolls. On a short landscape screen the sidebar stays. The page uses the visible viewport height. Hide, Reset, chips, sliders, and the cog keep a thumb-sized hit target on a coarse pointer. The faded cog stays dimly visible when the device has no hover.
 
@@ -39,6 +39,16 @@ The settings panel can hide with the Hide button, the H key, or `?ui=0`. Hide si
 Color chips unfold pickers. Each color also has a hex field. Background paints the page and the clear color.
 
 Panel labels, Hide, each Reset, the color chips, the fold headers, and the drop overlay show Tabler outline icons beside the existing words. The cog that restores the panel is icon-only.
+
+## Export
+
+Export writes an opaque WebM of the canvas only. One size picker writes the export width and height. Default is 1920×1080. Presets: YouTube 1280×720, 1920×1080, 2560×1440, 3840×2160; Shorts / Reels / TikTok 720×1280, 1080×1920, 1440×2560, 2160×3840; Square 1080×1080; Custom. Custom width and height each run from 256 to 3840. An odd size is rejected. The size is not rounded.
+
+Frame rate is a named list: 23.976, 24, 25, 29.97, 30, 59.94, 60. Default 60.
+
+A live duration sits next to Export. It follows the current spin. Size and fps do not change that time. Still disables Export. Clicking Export asks to confirm that same length. Cancel downloads nothing. Confirm restores origin orientation, then records one full loop at the chosen pixel size and fps. The camera aspect follows the export size, so a 9:16 file is tall.
+
+Export controls show Tabler outline icons beside the words.
 
 ## Libraries
 
