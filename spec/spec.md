@@ -42,11 +42,13 @@ Panel labels, Hide, each Reset, the color chips, the fold headers, and the drop 
 
 ## Export
 
-Export writes an opaque WebM of the canvas only. One size picker writes the export width and height. Default is 1920×1080. Presets: YouTube 1280×720, 1920×1080, 2560×1440, 3840×2160; Shorts / Reels / TikTok 720×1280, 1080×1920, 1440×2560, 2160×3840; Square 1080×1080; Custom. Custom width and height each run from 256 to 3840. An odd size is rejected. The size is not rounded.
+Export writes an opaque WebM of the canvas only. Transparent WebM writes the same canvas with empty pixels around the block, so the spinning block can sit on other footage. The Background color is not transparency. One size picker writes the export width and height. Default is 1920×1080. Presets: YouTube 1280×720, 1920×1080, 2560×1440, 3840×2160; Shorts / Reels / TikTok 720×1280, 1080×1920, 1440×2560, 2160×3840; Square 1080×1080; Custom. Custom width and height each run from 256 to 3840. An odd size is rejected. The size is not rounded.
 
 Frame rate is a named list: 23.976, 24, 25, 29.97, 30, 59.94, 60. Default 60.
 
-A live duration sits next to Export. It follows the current spin. Size and fps do not change that time. Still disables Export. Clicking Export asks to confirm that same length. Cancel downloads nothing. Confirm restores origin orientation, then records one full loop at the chosen pixel size and fps. The camera aspect follows the export size, so a 9:16 file is tall.
+A live duration sits next to Export. It follows the current spin. Size and fps do not change that time. Still disables Export and Transparent WebM. Clicking either control asks to confirm that same length. Cancel downloads nothing. Confirm restores origin orientation, then records one full loop at the chosen pixel size and fps. The camera aspect follows the export size, so a 9:16 file is tall.
+
+If this browser cannot record transparent WebM, the page says so. The Transparent WebM control stays visible. The page does not download an opaque file in its place.
 
 Export controls show Tabler outline icons beside the words.
 

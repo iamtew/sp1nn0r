@@ -8,21 +8,19 @@ sp1nn0r is a web app that animates images. The foundation is the image-spinner p
 
 The image-spinner foundation is in `docs/app/`: Three.js r188, silhouette extrusion of a PNG, default `smiley.png`, hideable settings, iro.js color pickers. Three.js r188 is vendored in `docs/vendor/three/` (`three.module.js`, `three.core.js`, LICENSE). iro.js 5.5.2 is vendored in `docs/vendor/iro/` (`iro.min.js`, LICENSE.txt). Tabler Icons 3.62.0 is vendored in `docs/vendor/tabler/` (`LICENSE`, `dist/tabler-icons-outline.min.css`, `dist/fonts/`). Landing links to the app and the manual. Landing UI and the remaining ui icons are built: the landing is brass, not teal; Open, Manual, and GitHub keep their words and now have Tabler outline icons; manual chrome has icons and the manual body was not restyled. The repo is https://github.com/iamtew/sp1nn0r and Pages is https://iamtew.github.io/sp1nn0r/.
 
-The app is an editor: spinning preview in the middle, controls in sidebar `#panel`. Every former overlay control is still there, with the same ids. The sidebar groups them as Picture, Motion, Surface, and Export. Each group is an independent native details/summary fold, open on first visit, with fold state in `localStorage` key `sp1nn0r-folds`. Chrome is bold brass on warm graphite: brass `#c4a15a`, lit `#e0c27a`, shade `#8a6a32`, ink `#f3ead8`. The stage stays the background color so the block stays the light. Export writes an opaque canvas-only WebM. One size picker writes width and height, default 1920×1080. Fps default 60. Still disables Export. Live duration sits next to Export. Confirm repeats that length. On a narrow portrait screen the panel stacks above the preview and scrolls. On a short landscape screen the sidebar stays. The page uses `100dvh` and safe-area padding. The canvas follows `visualViewport` resize. Hide, Reset, chips, sliders, fold headers, and the cog are thumb-sized on a coarse pointer. Thickness and Alpha cutoff fill from the left. X, Y, and Z speed fill from zero. A slider value can be typed. Double-click a track resets that knob. Panel labels, Hide, each Reset, the color chips, the fold headers, and the drop overlay show Tabler outline icons beside the words. Hide sits at the left of the sidebar. The panel hides with Hide, the H key, or `?ui=0`; hide and unhide slide, and the preview fills the window while the panel is shut. A round cog button in the upper left brings the panel back, in the same corner as Hide. It fades after 6 seconds, shows again on hover, and stays clickable while faded. On a device with no hover it fades to a dim mark. The first hide shows a short hint about that button. Axis speeds are bipolar sliders; rotation presets set those sliders and restore origin orientation. Color chips unfold the iro.js pickers; each picker also has a hex field.
+The app is an editor: spinning preview in the middle, controls in sidebar `#panel`. Every former overlay control is still there, with the same ids. The sidebar groups them as Picture, Motion, Surface, and Export. Each group is an independent native details/summary fold, open on first visit, with fold state in `localStorage` key `sp1nn0r-folds`. Chrome is bold brass on warm graphite: brass `#c4a15a`, lit `#e0c27a`, shade `#8a6a32`, ink `#f3ead8`. The stage stays the background color so the block stays the light. Export writes an opaque canvas-only WebM. Transparent WebM writes the same loop with empty pixels around the block. One size picker writes width and height, default 1920×1080. Fps default 60. Still disables Export and Transparent WebM. Live duration sits next to Export. Confirm repeats that length. If this browser cannot record alpha, the page says so and keeps the control. On a narrow portrait screen the panel stacks above the preview and scrolls. On a short landscape screen the sidebar stays. The page uses `100dvh` and safe-area padding. The canvas follows `visualViewport` resize. Hide, Reset, chips, sliders, fold headers, and the cog are thumb-sized on a coarse pointer. Thickness and Alpha cutoff fill from the left. X, Y, and Z speed fill from zero. A slider value can be typed. Double-click a track resets that knob. Panel labels, Hide, each Reset, the color chips, the fold headers, and the drop overlay show Tabler outline icons beside the words. Hide sits at the left of the sidebar. The panel hides with Hide, the H key, or `?ui=0`; hide and unhide slide, and the preview fills the window while the panel is shut. A round cog button in the upper left brings the panel back, in the same corner as Hide. It fades after 6 seconds, shows again on hover, and stays clickable while faded. On a device with no hover it fades to a dim mark. The first hide shows a short hint about that button. Axis speeds are bipolar sliders; rotation presets set those sliders and restore origin orientation. Color chips unfold the iro.js pickers; each picker also has a hex field.
 
 ## Next
 
 Implementation order. Build one item at a time when asked. `ui icons` is not its own step: each UI item ships its Tabler outline icons in the same pass. Tabler 3.62.0 is already in `docs/vendor/tabler/`.
 
-1. Transparent WebM. Same Still, loop, origin, duration, confirm, size, and fps rules. If this browser cannot record alpha, say so. The transparent control gets a Tabler outline icon.
-
-Landing UI, remaining ui icons, Export WebM, and Export fps are built.
+No open implementation items. Landing UI, remaining ui icons, Export WebM, Export fps, and Transparent WebM are built.
 
 No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`.
 
 UI controls use Tabler Icons, outline, from `docs/vendor/`. A new UI feature gets an icon in the same pass. Do not load Tabler from a CDN. See ui icons.
 
-Export WebM is built. Transparent WebM waits on Export WebM. Export frame rate is a panel picker; default 60.
+Export WebM and Transparent WebM are built. Export frame rate is a panel picker; default 60.
 
 ## export webm
 
@@ -43,16 +41,9 @@ Rejected. Do not bring these back:
 
 ## transparent webm
 
-Decided. Not built.
+Built.
 
-Transparent WebM is possible in Chromium: VP8/VP9 can carry alpha. Safari and many players will not show that alpha. Today the renderer is created with `alpha: false`, and `applyBackground` always clears with alpha 1, so the canvas has no transparent pixels to record.
-
-Already decided:
-
-- A second export: WebM with a transparent background, so the spinning block can sit on other footage.
-- If this browser cannot record transparent WebM, say so. Do not silently download an opaque file.
-
-Do not build this until Export WebM is built. Transparent export uses the same Still, loop, origin, duration, confirm, size, and fps rules as Export WebM. Size picker default 1920×1080. Fps picker default 60. The transparent control gets a Tabler outline icon. See ui icons.
+`#export-alpha` sits in the Export fold. The renderer uses `alpha: true`. Live preview still clears with the Background color at alpha 1. Transparent export clears with alpha 0; Background is not treated as transparency. Same Still, loop, origin, duration, confirm, size, and fps rules as opaque Export. After record, the page checks a decoded frame for clear pixels. If this browser cannot record alpha, it says so, keeps the control, and does not download an opaque file. The control has a Tabler outline icon.
 
 Rejected. Do not bring these back:
 
@@ -92,7 +83,7 @@ Rejected. Do not bring these back:
 
 Built with Export WebM.
 
-`#export-fps` lists 23.976, 24, 25, 29.97, 30, 59.94, and 60. Default 60. Opaque export records at that rate. Live preview stays the existing `frame` loop.
+`#export-fps` lists 23.976, 24, 25, 29.97, 30, 59.94, and 60. Default 60. Opaque and transparent export record at that rate. Live preview stays the existing `frame` loop.
 
 Rejected. Do not bring these back:
 
@@ -103,9 +94,9 @@ Rejected. Do not bring these back:
 
 ## ui icons
 
-Built for the app panel, landing links, manual chrome, and opaque Export controls. Transparent WebM still gets an icon when that item ships.
+Built for the app panel, landing links, manual chrome, opaque Export, and Transparent WebM.
 
-The app panel in `docs/app/index.html` already shows Tabler outline icons on Hide (`#hide`), each Reset (`button.reset`), the control names, color chips (`#side-chip`, `#bg-chip`), fold headers, Export controls, and `#drop`. Landing Open, Manual, and GitHub keep their words and show Tabler outline icons. Manual `.brand`, `.topbar-label`, and `#nav` have icons. Tabler Icons 3.62.0 lives in `docs/vendor/tabler/` with LICENSE. Three.js r188 lives in `docs/vendor/three/` with LICENSE. iro.js 5.5.2 lives in `docs/vendor/iro/` with LICENSE.txt. marked lives in `docs/vendor/marked/`. The site has no package manifest and no build step. Graphics libraries stay in the repo, not on a CDN.
+The app panel in `docs/app/index.html` already shows Tabler outline icons on Hide (`#hide`), each Reset (`button.reset`), the control names, color chips (`#side-chip`, `#bg-chip`), fold headers, Export controls, Transparent WebM, and `#drop`. Landing Open, Manual, and GitHub keep their words and show Tabler outline icons. Manual `.brand`, `.topbar-label`, and `#nav` have icons. Tabler Icons 3.62.0 lives in `docs/vendor/tabler/` with LICENSE. Three.js r188 lives in `docs/vendor/three/` with LICENSE. iro.js 5.5.2 lives in `docs/vendor/iro/` with LICENSE.txt. marked lives in `docs/vendor/marked/`. The site has no package manifest and no build step. Graphics libraries stay in the repo, not on a CDN.
 
 **Tabler outline icons on the UI**
 

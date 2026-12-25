@@ -321,15 +321,18 @@
       font-variant-numeric: tabular-nums;
     }
     #export-progress,
-    #export-size-error {
+    #export-size-error,
+    #export-alpha-note {
       margin: 0.4rem 0 0;
       color: var(--muted);
       font-size: 0.8rem;
     }
-    #export-size-error { color: #e0b4a0; }
+    #export-size-error,
+    #export-alpha-note { color: #e0b4a0; }
     #export-custom[hidden],
     #export-progress[hidden],
-    #export-size-error[hidden] { display: none; }
+    #export-size-error[hidden],
+    #export-alpha-note[hidden] { display: none; }
     #export-custom {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -462,6 +465,7 @@
       #panel input.hex,
       #panel input.px,
       #export,
+      #export-alpha,
       #export-cancel,
       #export-go,
       .ctrl-head .val,
@@ -698,6 +702,10 @@
       <button type="button" id="export"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
       <span class="lbl"><i class="ti ti-clock" aria-hidden="true"></i> <span id="export-duration">8.98 s</span></span>
     </div>
+    <div class="export-row">
+      <button type="button" id="export-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent WebM</button>
+    </div>
+    <p id="export-alpha-note" hidden></p>
     <p id="export-progress" hidden></p>
     </details>
   </aside>
@@ -987,6 +995,9 @@
     var exportCustom = document.getElementById("export-custom");
     var exportFpsInput = document.getElementById("export-fps");
     var exportBtn = document.getElementById("export");
+    var exportAlphaBtn = document.getElementById("export-alpha");
+    var exportAlphaNote = document.getElementById("export-alpha-note");
+    var pendingExportAlpha = false;
     var exportDurationEl = document.getElementById("export-duration");
     var exportSizeError = document.getElementById("export-size-error");
     var exportProgress = document.getElementById("export-progress");
@@ -1085,6 +1096,7 @@
       if (!exportBtn) return;
       var still = currentLoopSeconds() === 0;
       exportBtn.disabled = still || exportBusy;
+      if (exportAlphaBtn) exportAlphaBtn.disabled = still || exportBusy;
       exportDurationEl.textContent = still ? "—" : formatDuration(currentLoopSeconds());
       exportCustom.hidden = exportSizeInput.value !== "custom";
     }
@@ -1598,7 +1610,7 @@
 
     var renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     } catch (err) {
       showError("WebGL unavailable");
     }
@@ -2121,16 +2133,69 @@
       function restoreLiveView() {
         exporting = false;
         renderer.setPixelRatio(livePixelRatio);
+        applyBackground();
         resize();
       }
 
-      function downloadBlob(blob) {
+      function downloadBlob(blob, name) {
         var url = URL.createObjectURL(blob);
         var a = document.createElement("a");
         a.href = url;
-        a.download = "sp1nn0r.webm";
+        a.download = name || "sp1nn0r.webm";
         a.click();
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function showAlphaNote(msg) {
+        if (!msg) {
+          exportAlphaNote.hidden = true;
+          exportAlphaNote.textContent = "";
+          return;
+        }
+        exportAlphaNote.hidden = false;
+        exportAlphaNote.textContent = msg;
+      }
+
+      function alphaMime() {
+        if (!window.MediaRecorder) return "";
+        // VP8 carried alpha in MediaRecorder first. VP9 is the fallback.
+        var types = ["video/webm;codecs=vp8", "video/webm;codecs=vp9", "video/webm"];
+        for (var i = 0; i < types.length; i++) {
+          if (MediaRecorder.isTypeSupported(types[i])) return types[i];
+        }
+        return "";
+      }
+
+      async function webmHasAlpha(blob) {
+        // Draw one decoded frame. A transparent export must leave clear pixels.
+        var url = URL.createObjectURL(blob);
+        var video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        video.src = url;
+        try {
+          await video.play();
+          await waitMs(80);
+          if (!video.videoWidth || !video.videoHeight) return false;
+          var canvas = document.createElement("canvas");
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) return false;
+          ctx.drawImage(video, 0, 0);
+          var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          for (var i = 3; i < data.length; i += 4) {
+            if (data[i] < 250) return true;
+          }
+          return false;
+        } catch (err) {
+          return false;
+        } finally {
+          video.pause();
+          video.removeAttribute("src");
+          video.load();
+          URL.revokeObjectURL(url);
+        }
       }
 
       function readVint(u8, i, keepMarker) {
@@ -2266,12 +2331,15 @@
         return out.buffer;
       }
 
-      async function recordOpaqueWebM(size, fps, duration) {
-        var mime = webmMime();
-        if (!mime) throw new Error("This browser cannot record WebM");
+      async function recordWebM(size, fps, duration, transparent) {
+        var mime = transparent ? alphaMime() : webmMime();
+        if (!mime) {
+          throw new Error(transparent ? "This browser cannot record transparent WebM" : "This browser cannot record WebM");
+        }
         if (!renderer.domElement.captureStream) {
           throw new Error("This browser cannot record the canvas");
         }
+        if (transparent) showAlphaNote("");
 
         var stream = null;
         exporting = true;
@@ -2283,6 +2351,12 @@
           renderer.setSize(size.w, size.h, false);
           camera.aspect = size.w / Math.max(size.h, 1);
           camera.updateProjectionMatrix();
+          if (transparent) {
+            // Clear to empty pixels. The Background color is not transparency.
+            renderer.setClearColor(0x000000, 0);
+          } else {
+            renderer.setClearColor(settings.bg, 1);
+          }
 
           stream = renderer.domElement.captureStream(0);
           var track = stream.getVideoTracks()[0];
@@ -2328,7 +2402,17 @@
           if (!chunks.length) throw new Error("WebM record produced no data");
           var raw = await new Blob(chunks, { type: "video/webm" }).arrayBuffer();
           var stamped = stampWebmFps(raw, fps);
-          downloadBlob(new Blob([stamped], { type: "video/webm" }));
+          var file = new Blob([stamped], { type: "video/webm" });
+          if (transparent) {
+            var hasAlpha = await webmHasAlpha(file);
+            if (!hasAlpha) {
+              showAlphaNote("This browser cannot record transparent WebM.");
+              return;
+            }
+            downloadBlob(file, "sp1nn0r-transparent.webm");
+          } else {
+            downloadBlob(file, "sp1nn0r.webm");
+          }
         } finally {
           if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
           restoreLiveView();
@@ -2338,7 +2422,7 @@
         }
       }
 
-      runExport = recordOpaqueWebM;
+      runExport = recordWebM;
 
       exportSizeInput.addEventListener("change", function () {
         showSizeError("");
@@ -2347,7 +2431,7 @@
       exportWInput.addEventListener("input", function () { showSizeError(""); });
       exportHInput.addEventListener("input", function () { showSizeError(""); });
 
-      exportBtn.addEventListener("click", function () {
+      function askExport(transparent) {
         if (exportBusy) return;
         var duration = currentLoopSeconds();
         if (!(duration > 0)) return;
@@ -2357,9 +2441,18 @@
           return;
         }
         showSizeError("");
-        exportConfirmText.textContent = "Export a " + formatDuration(duration) + " WebM?";
+        if (transparent && !alphaMime()) {
+          showAlphaNote("This browser cannot record transparent WebM.");
+          return;
+        }
+        pendingExportAlpha = !!transparent;
+        exportConfirmText.textContent = transparent
+          ? "Export a " + formatDuration(duration) + " transparent WebM?"
+          : "Export a " + formatDuration(duration) + " WebM?";
         exportConfirm.showModal();
-      });
+      }
+      exportBtn.addEventListener("click", function () { askExport(false); });
+      exportAlphaBtn.addEventListener("click", function () { askExport(true); });
       exportCancel.addEventListener("click", function () {
         exportConfirm.close();
       });
@@ -2372,7 +2465,7 @@
           if (size.error) showSizeError(size.error);
           return;
         }
-        recordOpaqueWebM(size, fps, duration).catch(function (err) {
+        recordWebM(size, fps, duration, pendingExportAlpha).catch(function (err) {
           showError(err.message || err);
         });
       });

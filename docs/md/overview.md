@@ -31,3 +31,5 @@ Hide sits at the left of the sidebar. Hide the panel with Hide, the H key, or `?
 ## Export
 
 Pick a size and a frame rate, then Export. The size is the file resolution. Default is 1920×1080 at 60 fps. Custom sizes must be even, from 256 to 3840. A duration sits next to Export and follows the spin. Still cannot export. Export asks you to confirm that length, then records one loop from the starting orientation. The file is an opaque WebM of the spinning block only.
+
+Transparent WebM uses the same size, frame rate, duration, and confirm. It records empty pixels around the block. Background is not treated as transparency. If this browser cannot record that alpha, the page says so and keeps the control visible.
