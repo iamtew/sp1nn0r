@@ -8,11 +8,11 @@ The landing is brass. Open, Manual, and GitHub keep their words and show an icon
 
 ## Picture
 
-The page starts with `smiley.png`. Pick another image with the labeled Image control, or drop a file on the page.
+The page starts with `smiley.png`. Pick another image with the labeled Image control on the Picture tab, or drop a file on the page.
 
 ## Block
 
-Thickness sets how deep the silhouette is extruded. Alpha cutoff decides which pixels count as opaque.
+Thickness sets how deep the silhouette is extruded. Alpha cutoff decides which pixels count as opaque. Both sit on the Block tab, with their Resets.
 
 The front is the picture. The back is the same picture, mirrored, with one of Mirror, Cardboard, Faded print, or Dark wash. The sides use one color, sampled from the silhouette edge until you lock a color.
 
@@ -24,7 +24,7 @@ X, Y, and Z speeds are bipolar: negative is the other direction, zero is still. 
 
 The spinning block sits in a framed canvas. The frame matches the export size. Fit scales that frame into the stage. Changing Size reshapes the frame. Letterbox bars around the frame are only on screen; they are not in the WebM.
 
-The controls sit in a dock. Picture, Motion, Surface, and Export share one tab bar, open or folded: Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Reset, and Fold. The tabs keep the same icons, labels, spacing, and brass selected state. Fold and Unfold are the action on that bar. One tab shows at a time. The dock remembers the tab you last used. Fold collapses the dock to a slim rail that stays on screen, with those four sections and Unfold. Clicking a rail section unfolds onto that tab. On a narrow portrait screen the canvas comes first and the controls sit in a bottom sheet with the same tab bar. Fold collapses that sheet to the four sections and Unfold. On a short landscape screen the sidebar stays.
+The controls sit in a dock. Picture, Block, Motion, Surface, and Export share one tab bar, open or folded: Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Reset, and Fold. Picture holds only the image upload. Block holds Thickness, Alpha cutoff, and their Resets. The tabs keep the same icons, labels, spacing, and brass selected state. Fold and Unfold are the action on that bar. One tab shows at a time. The dock remembers the tab you last used. Fold collapses the dock to a slim rail that stays on screen, with those five sections and Unfold. Clicking a rail section unfolds onto that tab. On a narrow portrait screen the canvas comes first and the controls sit in a bottom sheet with the same tab bar. Fold collapses that sheet to the five sections and Unfold. On a short landscape screen the sidebar stays.
 
 Thickness and Alpha cutoff fill from the left. X, Y, and Z speed fill from zero. Click a slider value to type a number. Double-click a slider track to reset that knob. Reset still works.
 
