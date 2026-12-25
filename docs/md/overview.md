@@ -22,14 +22,16 @@ X, Y, and Z speeds are bipolar: negative is the other direction, zero is still. 
 
 ## Panel
 
-The spinning preview sits in the middle. The controls sit in a sidebar, grouped as Picture, Motion, Surface, and Export: Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Reset, and Hide. Each group folds on its own. All four start open. The sidebar remembers which groups you shut. On a narrow portrait screen the controls stack above the preview. On a short landscape screen the sidebar stays.
+The spinning block sits in a framed canvas. The frame matches the export size. Fit scales that frame into the stage. Changing Size reshapes the frame. Letterbox bars around the frame are only on screen; they are not in the WebM.
+
+The controls sit in a dock, grouped as Picture, Motion, Surface, and Export: Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Reset, and Fold. Each group folds on its own. All four start open. The dock remembers which groups you shut. Fold collapses the dock to a slim rail that stays on screen, with those four sections and Unfold. On a narrow portrait screen the canvas comes first and the controls sit in a bottom sheet. Fold collapses that sheet to a bar. On a short landscape screen the sidebar stays.
 
 Thickness and Alpha cutoff fill from the left. X, Y, and Z speed fill from zero. Click a slider value to type a number. Double-click a slider track to reset that knob. Reset still works.
 
-Hide sits at the left of the sidebar. Hide the panel with Hide, the H key, or `?ui=0`. The panel slides away and back; the preview fills the window while it is hidden. A round cog in the upper left brings the panel back. It fades after 6 seconds, shows again on hover, and stays clickable while faded. On a phone it fades to a dim mark so it stays findable. The first hide shows a short hint about that button. Color chips unfold the pickers. Each color also has a hex field. Background paints the page. Labels and buttons show an icon beside the words.
+Color chips unfold the pickers. Each color also has a hex field. Background paints the page and the frame. Labels and buttons show an icon beside the words.
 
 ## Export
 
-Pick a size and a frame rate, then Export. The size is the file resolution. Default is 1920×1080 at 60 fps. Custom sizes must be even, from 256 to 3840. A duration sits next to Export and follows the spin. Still cannot export. Export asks you to confirm that length, then records one loop from the starting orientation. The file is an opaque WebM of the spinning block only.
+Pick a size and a frame rate, then Export. The size is the file resolution, and the live frame uses that same aspect. Default is 1920×1080 at 60 fps. Custom sizes must be even, from 256 to 3840. A duration sits next to Export and follows the spin. Still cannot export. Export asks you to confirm that length, then records one loop from the starting orientation. The file is an opaque WebM of the spinning block only.
 
 Transparent WebM uses the same size, frame rate, duration, and confirm. It records empty pixels around the block. Background is not treated as transparency. If this browser cannot record that alpha, the page says so and keeps the control visible.

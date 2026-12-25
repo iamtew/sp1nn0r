@@ -28,17 +28,19 @@ Presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still. Ch
 
 ## Panel
 
-The app is an editor: the spinning preview sits in the middle, and the controls sit in a sidebar. The sidebar is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Hide. Those controls keep their existing ids. The sidebar groups them as Picture, Motion, Surface, and Export. Each group is an independent fold: a native details/summary section. All four start open on the first visit. Fold state is remembered. Folding a section hides its body and keeps every control. Sidebar chrome is bold brass on warm graphite. The stage stays the background color.
+The app is a composer: the spinning block sits in a framed canvas, and the controls sit in a dock. The dock is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, per-control Reset, and Fold. Those controls keep their existing ids. The dock groups them as Picture, Motion, Surface, and Export. Each group is an independent fold: a native details/summary section. All four start open on the first visit. Fold state is remembered. Folding a section hides its body and keeps every control. Dock chrome is bold brass on warm graphite.
 
-On a narrow portrait screen the panel stacks above the preview and scrolls. On a short landscape screen the sidebar stays. The page uses the visible viewport height. Hide, Reset, chips, sliders, and the cog keep a thumb-sized hit target on a coarse pointer. The faded cog stays dimly visible when the device has no hover.
+The canvas frame uses the current export width and height. Fit scales that frame to the largest size that sits in the pasteboard stage. Changing Size or Custom width and height reshapes the frame at once. When the pasteboard aspect differs from the export aspect, Fit leaves letterbox or pillarbox bars on the pasteboard. Those bars are view chrome. They are not in the WebM. The frame interior is the Background color. The pasteboard is quiet graphite, with a brass hairline on the frame.
+
+On a desktop screen the dock sits beside the canvas. Fold collapses the dock to a slim rail that stays on screen. The rail shows Picture, Motion, Surface, and Export, plus Unfold. Clicking a section on the rail unfolds the dock and opens that section. Other sections keep their remembered open or shut state. Fold state of the dock is remembered. First visit starts with the dock open. `?ui=0` is ignored.
+
+On a narrow portrait screen the canvas comes first. The inspector is a bottom sheet. Fold collapses that sheet to a bar of the four sections and Unfold. On a short landscape screen the sidebar stays. The page uses the visible viewport height. Fold, Unfold, Reset, chips, sliders, rail icons, and fold headers keep a thumb-sized hit target on a coarse pointer.
 
 Thickness and Alpha cutoff sliders fill from the left. X, Y, and Z speed sliders fill from zero: left is reverse, right is forward. Click a slider value to type a number. Double-click a slider track to reset that knob. The Reset buttons stay.
 
-The settings panel can hide with the Hide button, the H key, or `?ui=0`. Hide sits at the left of the sidebar, where the cog appears after the panel hides. Hide and unhide slide the panel; the preview grows and shrinks with it. When it hides, the preview fills the window, and a round cog button sits in the upper left. That button fades after 6 seconds. Hovering it shows it again. On a device with no hover it fades to a dim mark and stays clickable. The first time the panel hides, a short hint points at that button.
+Color chips unfold pickers. Each color also has a hex field. Background paints the page, the frame, and the clear color.
 
-Color chips unfold pickers. Each color also has a hex field. Background paints the page and the clear color.
-
-Panel labels, Hide, each Reset, the color chips, the fold headers, and the drop overlay show Tabler outline icons beside the existing words. The cog that restores the panel is icon-only.
+Panel labels, Fold, Unfold, each Reset, the color chips, the fold headers, the rail sections, and the drop overlay show Tabler outline icons beside the existing words.
 
 ## Export
 
@@ -46,7 +48,7 @@ Export writes an opaque WebM of the canvas only. Transparent WebM writes the sam
 
 Frame rate is a named list: 23.976, 24, 25, 29.97, 30, 59.94, 60. Default 60.
 
-A live duration sits next to Export. It follows the current spin. Size and fps do not change that time. Still disables Export and Transparent WebM. Clicking either control asks to confirm that same length. Cancel downloads nothing. Confirm restores origin orientation, then records one full loop at the chosen pixel size and fps. The camera aspect follows the export size, so a 9:16 file is tall.
+A live duration sits next to Export. It follows the current spin. Size and fps do not change that time. Still disables Export and Transparent WebM. Clicking either control asks to confirm that same length. Cancel downloads nothing. Confirm restores origin orientation, then records one full loop at the chosen pixel size and fps. The camera aspect follows the export size, so a 9:16 file is tall. The live frame already uses that same aspect. Fit letterbox on the pasteboard is not recorded.
 
 If this browser cannot record transparent WebM, the page says so. The Transparent WebM control stays visible. The page does not download an opaque file in its place.
 
