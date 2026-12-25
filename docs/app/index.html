@@ -2178,10 +2178,24 @@
         var video = document.createElement("video");
         video.muted = true;
         video.playsInline = true;
-        video.src = url;
+        video.preload = "auto";
         try {
-          await video.play();
-          await waitMs(80);
+          // Wait until a frame is decoded. play() plus 80ms missed slow loads
+          // and treated a good alpha file as unsupported.
+          await new Promise(function (resolve, reject) {
+            var timer = setTimeout(function () {
+              reject(new Error("alpha check timed out"));
+            }, 4000);
+            video.onloadeddata = function () {
+              clearTimeout(timer);
+              resolve();
+            };
+            video.onerror = function () {
+              clearTimeout(timer);
+              reject(new Error("alpha check failed"));
+            };
+            video.src = url;
+          });
           if (!video.videoWidth || !video.videoHeight) return false;
           var canvas = document.createElement("canvas");
           canvas.width = video.videoWidth;
