@@ -137,6 +137,36 @@
       padding: 0.05rem 0.35rem;
       font-size: 0.7rem;
     }
+    #menu {
+      position: fixed;
+      top: 0.75rem;
+      left: 0.75rem;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+    #menu[hidden] { display: none; }
+    /* Fade the paint only. The hit target stays, so a click still opens the panel. */
+    #menu.faded { opacity: 0; }
+    #menu.faded:hover,
+    #menu.faded:focus-visible { opacity: 1; }
+    #menu-hint {
+      position: fixed;
+      top: 3.1rem;
+      left: 0.75rem;
+      z-index: 4;
+      max-width: 16rem;
+      margin: 0;
+      padding: 0.45rem 0.6rem;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+    #menu-hint[hidden] { display: none; }
     #drop {
       display: none;
       position: fixed;
@@ -147,7 +177,7 @@
       background: rgba(0, 0, 0, 0.45);
       color: var(--text);
       font-size: 1.1rem;
-      z-index: 3;
+      z-index: 5;
     }
     #drop.on { display: flex; }
     #drop .ti { font-size: 1.6rem; }
@@ -296,6 +326,8 @@
     </div>
   </aside>
   <main id="stage"></main>
+  <button type="button" id="menu" hidden><i class="ti ti-menu-2" aria-hidden="true"></i> Menu</button>
+  <p id="menu-hint" hidden>Menu stays in the upper left. It fades after a few seconds; click it to show the controls.</p>
   <div id="drop"><i class="ti ti-drag-drop" aria-hidden="true"></i> Drop a PNG</div>
   <script src="../vendor/iro/iro.min.js"></script>
   <script type="module">
@@ -331,6 +363,8 @@
     var panel = document.getElementById("panel");
     var dropEl = document.getElementById("drop");
     var hideBtn = document.getElementById("hide");
+    var menuBtn = document.getElementById("menu");
+    var menuHint = document.getElementById("menu-hint");
     var fileInput = document.getElementById("file");
     var thicknessInput = document.getElementById("thickness");
     var presetInput = document.getElementById("preset");
@@ -397,14 +431,54 @@
       return new URLSearchParams(location.search).get("ui") === "0";
     }
 
+    var menuFadeTimer = 0;
+    var MENU_FADE_MS = 6000;
+    var MENU_HINT_KEY = "sp1nn0r-menu-hint";
+
+    function menuHintSeen() {
+      try { return localStorage.getItem(MENU_HINT_KEY) === "1"; }
+      catch (err) { return false; }
+    }
+
+    function markMenuHintSeen() {
+      try { localStorage.setItem(MENU_HINT_KEY, "1"); }
+      catch (err) {}
+    }
+
+    function setMenuShown(show) {
+      menuBtn.hidden = !show;
+      menuBtn.classList.remove("faded");
+      if (menuFadeTimer) {
+        clearTimeout(menuFadeTimer);
+        menuFadeTimer = 0;
+      }
+      if (!show) {
+        menuHint.hidden = true;
+        return;
+      }
+      // First hide only: point at the corner button, then remember that.
+      if (!menuHintSeen()) {
+        menuHint.hidden = false;
+        markMenuHintSeen();
+      } else {
+        menuHint.hidden = true;
+      }
+      menuFadeTimer = setTimeout(function () {
+        menuBtn.classList.add("faded");
+        menuFadeTimer = 0;
+      }, MENU_FADE_MS);
+    }
+
     function setPanelHidden(hide) {
       panel.hidden = hide;
+      setMenuShown(hide);
       // Canvas fills #stage, so hiding the sidebar has to resize the preview.
       window.dispatchEvent(new Event("resize"));
     }
 
     setPanelHidden(uiHidden());
     hideBtn.addEventListener("click", function () { setPanelHidden(true); });
+    menuBtn.addEventListener("click", function () { setPanelHidden(false); });
     window.addEventListener("keydown", function (event) {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "h" || event.key === "H") setPanelHidden(!panel.hidden);
