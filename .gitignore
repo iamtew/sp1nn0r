@@ -4,4 +4,5 @@ desktop.ini
 *.log
 .env
 .env.*
-dist/
+# Ignore a local build output folder. Vendored Tabler keeps its official dist/ layout.
+/dist/
