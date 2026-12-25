@@ -102,7 +102,7 @@
     #panel.folded #bar,
     #panel.folded .pane { display: none; }
     /* One tab look for the open strip and the folded rail. Fold and Unfold
-       sit on that bar as the action; the four tabs keep this chrome. */
+       sit on that bar as the action; the five tabs keep this chrome. */
     #bar,
     #rail {
       display: flex;
@@ -124,7 +124,7 @@
     #panel.folded #rail { display: flex; }
     #tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 0.12rem;
       flex: 1;
       min-width: 0;
@@ -563,16 +563,16 @@
         height: auto;
         align-items: stretch;
       }
-      /* Five equal slots, open or folded: four tabs and the fold action. */
+      /* Six equal slots, open or folded: five tabs and the fold action. */
       #bar,
       #panel.folded #rail {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(6, 1fr);
       }
       #tabs {
-        grid-column: 1 / 5;
+        grid-column: 1 / 6;
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
       }
       #rail .rail-sec,
       #rail #menu,
@@ -630,6 +630,7 @@
     </header>
     <nav id="rail" hidden aria-label="Folded controls">
       <button type="button" class="rail-sec" data-fold="picture" aria-label="Picture"><i class="ti ti-photo" aria-hidden="true"></i> <span>Picture</span></button>
+      <button type="button" class="rail-sec" data-fold="block" aria-label="Block"><i class="ti ti-cube" aria-hidden="true"></i> <span>Block</span></button>
       <button type="button" class="rail-sec" data-fold="motion" aria-label="Motion"><i class="ti ti-rotate" aria-hidden="true"></i> <span>Motion</span></button>
       <button type="button" class="rail-sec" data-fold="surface" aria-label="Surface"><i class="ti ti-palette" aria-hidden="true"></i> <span>Surface</span></button>
       <button type="button" class="rail-sec" data-fold="export" aria-label="Export"><i class="ti ti-download" aria-hidden="true"></i> <span>Export</span></button>
@@ -639,6 +640,7 @@
     <div id="bar">
       <nav id="tabs" role="tablist" aria-label="Inspector">
         <button type="button" role="tab" id="tab-picture" data-tab="picture" aria-controls="pane-picture" aria-selected="true"><i class="ti ti-photo" aria-hidden="true"></i> Picture</button>
+        <button type="button" role="tab" id="tab-block" data-tab="block" aria-controls="pane-block" aria-selected="false" tabindex="-1"><i class="ti ti-cube" aria-hidden="true"></i> Block</button>
         <button type="button" role="tab" id="tab-motion" data-tab="motion" aria-controls="pane-motion" aria-selected="false" tabindex="-1"><i class="ti ti-rotate" aria-hidden="true"></i> Motion</button>
         <button type="button" role="tab" id="tab-surface" data-tab="surface" aria-controls="pane-surface" aria-selected="false" tabindex="-1"><i class="ti ti-palette" aria-hidden="true"></i> Surface</button>
         <button type="button" role="tab" id="tab-export" data-tab="export" aria-controls="pane-export" aria-selected="false" tabindex="-1"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
@@ -655,7 +657,9 @@
       <input id="file" type="file" accept="image/png,image/webp,image/gif,image/jpeg,image/*" aria-label="Image">
       <label class="file-pick" for="file"><i class="ti ti-upload" aria-hidden="true"></i> <span id="file-name">smiley.png</span></label>
     </div>
+    </div>
 
+    <div class="pane" id="pane-block" data-fold="block" role="tabpanel" aria-labelledby="tab-block" hidden>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-stack-2" aria-hidden="true"></i> Thickness</span>
@@ -1034,7 +1038,7 @@
 
     // One inspector tab at a time. First visit opens Picture.
     var FOLD_KEY = "sp1nn0r-folds";
-    var TAB_NAMES = ["picture", "motion", "surface", "export"];
+    var TAB_NAMES = ["picture", "block", "motion", "surface", "export"];
     var tabsNav = document.getElementById("tabs");
     function readTab() {
       var saved = null;
