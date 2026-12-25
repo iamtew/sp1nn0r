@@ -144,10 +144,15 @@
       z-index: 4;
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      border-radius: 50%;
       opacity: 1;
       transition: opacity 0.45s ease;
     }
+    #menu .ti { font-size: 1.15rem; }
     #menu[hidden] { display: none; }
     /* Fade the paint only. The hit target stays, so a click still opens the panel. */
     #menu.faded { opacity: 0; }
@@ -326,8 +331,8 @@
     </div>
   </aside>
   <main id="stage"></main>
-  <button type="button" id="menu" hidden><i class="ti ti-menu-2" aria-hidden="true"></i> Menu</button>
-  <p id="menu-hint" hidden>Menu stays in the upper left. It fades after a few seconds; click it to show the controls.</p>
+  <button type="button" id="menu" hidden aria-label="Show controls"><i class="ti ti-settings" aria-hidden="true"></i></button>
+  <p id="menu-hint" hidden>The cog stays in the upper left. It fades after a few seconds; click it to show the controls.</p>
   <div id="drop"><i class="ti ti-drag-drop" aria-hidden="true"></i> Drop a PNG</div>
   <script src="../vendor/iro/iro.min.js"></script>
   <script type="module">
