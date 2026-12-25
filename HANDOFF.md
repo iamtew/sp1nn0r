@@ -12,11 +12,17 @@ The panel hides with Hide, the H key, or `?ui=0`. Axis speeds are bipolar slider
 
 ## Next
 
-- Expand after this foundation, when asked.
+Proposed order. Do not implement an item until asked.
 
-No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`. Do not implement an item until asked.
+1. App editor UI. Decided. Settles the sidebar that export controls will later join. Reuse `#panel` and the existing control ids.
+2. Landing UI. Decided, independent files. The later session still picks the modern look. Keep Open, Manual, and GitHub. Scope CSS to the landing so the manual stays as it is.
+3. Meat Bag decides the Export WebM leftovers: Still, a cap for long loops, and custom width/height bounds.
+4. Export WebM, with the Export fps picker in the same pass. Opaque canvas-only WebM. Length is one full loop. Size picker default 1920×1080. Fps default 60. Do not add a dead fps control before export exists.
+5. Transparent WebM. Same size, fps, and loop rules. If this browser cannot record alpha, say so.
 
-App UI and landing UI can ship on their own. Export WebM waits on the open loop question. Transparent WebM waits on Export WebM. Export frame rate is a panel picker; default 60.
+No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`.
+
+App UI and landing UI can ship on their own, in either order. Export WebM waits on the open loop question. Transparent WebM waits on Export WebM. Export frame rate is a panel picker; default 60.
 
 ## export webm
 
