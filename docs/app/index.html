@@ -41,8 +41,25 @@
       padding: 0.75rem 0.85rem 0.9rem;
       background: var(--panel-bg);
       border-right: 1px solid var(--border);
+      transition:
+        width 0.32s ease,
+        max-height 0.32s ease,
+        padding 0.32s ease,
+        opacity 0.32s ease,
+        border-width 0.32s ease;
     }
-    #panel[hidden] { display: none; }
+    #panel.shut {
+      width: 0;
+      padding: 0;
+      border-right-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #panel.no-motion { transition: none; }
+    @media (prefers-reduced-motion: reduce) {
+      #panel { transition: none; }
+    }
     #panel header {
       display: flex;
       align-items: center;
@@ -203,6 +220,11 @@
         max-height: 45vh;
         border-right: 0;
         border-bottom: 1px solid var(--border);
+      }
+      #panel.shut {
+        width: 100%;
+        max-height: 0;
+        border-bottom-width: 0;
       }
     }
   </style>
@@ -474,19 +496,58 @@
       }, MENU_FADE_MS);
     }
 
-    function setPanelHidden(hide) {
-      panel.hidden = hide;
-      setMenuShown(hide);
-      // Canvas fills #stage, so hiding the sidebar has to resize the preview.
-      window.dispatchEvent(new Event("resize"));
+    var panelAnim = 0;
+    var PANEL_MS = 320;
+
+    function panelIsHidden() {
+      return panel.classList.contains("shut");
     }
 
-    setPanelHidden(uiHidden());
+    function panelMotionMs() {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : PANEL_MS;
+    }
+
+    function resizeWhilePanelMoves() {
+      var start = performance.now();
+      var ms = panelMotionMs();
+      if (panelAnim) cancelAnimationFrame(panelAnim);
+      function tick(now) {
+        // Stage size follows the sliding panel, so the canvas has to keep up.
+        window.dispatchEvent(new Event("resize"));
+        if (now - start < ms + 40) {
+          panelAnim = requestAnimationFrame(tick);
+        } else {
+          panelAnim = 0;
+          window.dispatchEvent(new Event("resize"));
+        }
+      }
+      if (!ms) {
+        window.dispatchEvent(new Event("resize"));
+        return;
+      }
+      panelAnim = requestAnimationFrame(tick);
+    }
+
+    function setPanelHidden(hide, instant) {
+      if (instant) panel.classList.add("no-motion");
+      panel.classList.toggle("shut", hide);
+      panel.inert = hide;
+      setMenuShown(hide);
+      if (instant) {
+        void panel.offsetWidth;
+        panel.classList.remove("no-motion");
+        window.dispatchEvent(new Event("resize"));
+        return;
+      }
+      resizeWhilePanelMoves();
+    }
+
+    setPanelHidden(uiHidden(), true);
     hideBtn.addEventListener("click", function () { setPanelHidden(true); });
     menuBtn.addEventListener("click", function () { setPanelHidden(false); });
     window.addEventListener("keydown", function (event) {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key === "h" || event.key === "H") setPanelHidden(!panel.hidden);
+      if (event.key === "h" || event.key === "H") setPanelHidden(!panelIsHidden());
     });
 
     function fmt(n) {
