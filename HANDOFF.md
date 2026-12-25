@@ -20,6 +20,8 @@ No open implementation items. Landing UI, remaining ui icons, Export WebM, Expor
 
 No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`.
 
+Work-check fixes on master: manual page loads ignore a stale fetch; fold restore finishes before toggle writes; Export refuses a second record and freezes the panel for the confirmed loop; transparent alpha check waits for a decoded frame.
+
 UI controls use Tabler Icons, outline, from `docs/vendor/`. A new UI feature gets an icon in the same pass. Do not load Tabler from a CDN. See ui icons.
 
 Export WebM and Transparent WebM are built. Export frame rate is a panel picker; default 60.
