@@ -29,6 +29,15 @@
       font: 14px/1.4 system-ui, sans-serif;
       overflow: hidden;
     }
+    #panel,
+    #panel .file-pick,
+    #panel select,
+    #panel input,
+    #panel button,
+    #panel .slider-track,
+    #panel .chip,
+    #tabs,
+    .pane { box-sizing: border-box; }
     body {
       display: flex;
       /* viewport-fit=cover draws under the notch; keep the editor in the safe area. */
@@ -62,12 +71,14 @@
     }
     #panel {
       box-sizing: border-box;
-      width: 19.75rem;
+      display: flex;
+      flex-direction: column;
+      width: 20.5rem;
       flex-shrink: 0;
       height: 100%;
       min-height: 0;
-      overflow: auto;
-      padding: 0.85rem 0.9rem 1rem 0.8rem;
+      overflow: hidden;
+      padding: 0.7rem 0.7rem 0.75rem;
       background: linear-gradient(180deg, #1c1914 0%, #161410 46%, #12100e 100%);
       border-right: 1px solid var(--border);
       box-shadow: inset 0 1px 0 rgba(224, 194, 122, 0.16);
@@ -80,12 +91,14 @@
     }
     /* Dock fold: slim rail stays on screen. Bodies hide; ids stay. */
     #panel.folded {
+      display: flex;
       width: 4.75rem;
       padding: 0.4rem 0.2rem 0.55rem;
       overflow: hidden;
     }
     #panel.folded header,
-    #panel.folded details.fold { display: none; }
+    #panel.folded #tabs,
+    #panel.folded .pane { display: none; }
     #rail {
       display: none;
       flex-direction: column;
@@ -130,7 +143,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.55rem;
+      flex-shrink: 0;
     }
     #panel h1 {
       margin: 0;
@@ -145,36 +159,53 @@
     #panel h1 .word {
       color: var(--brass-lit);
     }
-    /* Independent folds. No shared name, so one shut section does not close the others. */
-    details.fold {
-      margin: 0.7rem 0 0;
-      border-top: 1px solid var(--border);
-      padding-top: 0.35rem;
+    /* CapCut-style tabs: one section body at a time. Folded rail stays separate. */
+    #tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.12rem;
+      flex-shrink: 0;
+      margin: 0 0 0.45rem;
+      padding: 0.18rem;
+      background: #100e0c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
     }
-    details.fold:first-of-type {
-      margin-top: 0.15rem;
-      border-top: 0;
-      padding-top: 0;
-    }
-    details.fold > summary {
+    #tabs button {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 0.3rem;
-      margin: 0 0 0.15rem;
-      font-size: 11px;
+      justify-content: center;
+      gap: 0.08rem;
+      min-width: 0;
+      padding: 0.32rem 0.08rem 0.28rem;
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      border-radius: 6px;
+      font-size: 0.62rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    #tabs button .ti {
       color: var(--brass);
-      cursor: pointer;
-      list-style: none;
+      font-size: 1.05rem;
     }
-    details.fold > summary::-webkit-details-marker { display: none; }
-    details.fold > summary .ti { color: var(--brass-lit); }
-    details.fold[open] > summary .ti-chevron-right { transform: rotate(90deg); }
-    @media (prefers-reduced-motion: no-preference) {
-      details.fold > summary .ti-chevron-right { transition: transform 0.16s ease; }
+    #tabs button:hover { color: var(--text); }
+    #tabs button[aria-selected="true"] {
+      background: rgba(196, 161, 90, 0.16);
+      color: var(--brass-lit);
+      box-shadow: inset 0 -2px 0 var(--brass);
     }
+    #tabs button[aria-selected="true"] .ti { color: var(--brass-lit); }
+    .pane {
+      flex: 1;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 0.05rem 0.1rem 0.2rem 0;
+    }
+    .pane[hidden] { display: none; }
     .lbl, #hide, button.reset, .color-row {
       display: inline-flex;
       align-items: center;
@@ -182,8 +213,9 @@
     }
     .ti { flex-shrink: 0; }
     .ctrl {
-      margin: 0.55rem 0 0;
+      margin: 0.42rem 0 0;
     }
+    .pane > .ctrl:first-child { margin-top: 0.15rem; }
     .ctrl-head {
       display: flex;
       align-items: center;
@@ -203,22 +235,59 @@
       font-variant-numeric: tabular-nums;
       text-align: right;
     }
-    #panel input[type="file"],
+    /* Native file control stays #file. The label is the visible chrome. */
+    #file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .file-pick {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      width: 100%;
+      margin-top: 0.22rem;
+      padding: 0.38rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #100e0c;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .file-pick .ti { color: var(--brass-lit); }
+    .file-pick:hover { border-color: var(--brass); }
+    .file-pick #file-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #file:focus-visible + .file-pick,
+    .file-pick:focus-within {
+      outline: 2px solid var(--brass-lit);
+      outline-offset: 1px;
+    }
     #panel select {
       width: 100%;
       margin-top: 0.2rem;
-      padding: 0.28rem 0.4rem;
+      padding: 0.32rem 0.45rem;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: #100e0c;
       color: var(--text);
       font: inherit;
     }
-    .slider { display: block; margin-top: 0.3rem; }
+    .slider { display: block; margin-top: 0.22rem; }
     .slider-track {
       position: relative;
       display: block;
-      height: 28px;
+      height: 26px;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: #100e0c;
@@ -265,20 +334,20 @@
       appearance: none;
     }
     .slider-track input[type="range"]::-webkit-slider-runnable-track {
-      height: 28px;
+      height: 26px;
       background: transparent;
     }
     .slider-track input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       width: 14px;
       height: 14px;
-      margin-top: 6px;
+      margin-top: 5px;
       border-radius: 50%;
       background: #fff;
       border: 2px solid #0a0a0c;
     }
     .slider-track input[type="range"]::-moz-range-track {
-      height: 28px;
+      height: 26px;
       background: transparent;
       border: 0;
     }
@@ -333,7 +402,7 @@
       color: #161410;
       border: 0;
       border-radius: 6px;
-      padding: 0.25rem 0.55rem;
+      padding: 0.28rem 0.6rem;
       font: inherit;
       font-weight: 700;
       cursor: pointer;
@@ -341,7 +410,7 @@
     button:focus-visible,
     select:focus-visible,
     input:focus-visible,
-    summary:focus-visible {
+    .file-pick:focus-visible {
       outline: 2px solid var(--brass-lit);
       outline-offset: 1px;
     }
@@ -364,7 +433,7 @@
       display: flex;
       align-items: center;
       gap: 0.55rem;
-      margin-top: 0.7rem;
+      margin-top: 0.55rem;
     }
     #export-duration {
       color: var(--text);
@@ -462,14 +531,14 @@
       #panel {
         order: 2;
         width: 100%;
-        height: auto;
-        max-height: 46vh;
-        max-height: min(46dvh, calc(100dvh - 14rem));
+        height: min(50dvh, calc(100dvh - 13.5rem));
+        max-height: min(50dvh, calc(100dvh - 13.5rem));
         border-right: 0;
         border-top: 1px solid var(--border);
       }
       #panel.folded {
         width: 100%;
+        height: auto;
         max-height: none;
         padding: 0.3rem 0.4rem;
         overflow: hidden;
@@ -490,7 +559,8 @@
       button.reset,
       button.chip,
       #rail button,
-      #panel input[type="file"],
+      #tabs button,
+      .file-pick,
       #panel select,
       #panel input.hex,
       #panel input.px,
@@ -498,8 +568,7 @@
       #export-alpha,
       #export-cancel,
       #export-go,
-      .ctrl-head .val,
-      details.fold > summary {
+      .ctrl-head .val {
         min-height: 44px;
       }
       button.chip {
@@ -540,14 +609,21 @@
       <button type="button" id="menu" aria-label="Unfold controls"><i class="ti ti-layout-sidebar-left-expand" aria-hidden="true"></i> Unfold</button>
     </nav>
 
-    <details class="fold" data-fold="picture" open>
-      <summary><i class="ti ti-chevron-right" aria-hidden="true"></i> Picture</summary>
+    <nav id="tabs" role="tablist" aria-label="Inspector">
+      <button type="button" role="tab" id="tab-picture" data-tab="picture" aria-controls="pane-picture" aria-selected="true"><i class="ti ti-photo" aria-hidden="true"></i> Picture</button>
+      <button type="button" role="tab" id="tab-motion" data-tab="motion" aria-controls="pane-motion" aria-selected="false" tabindex="-1"><i class="ti ti-rotate" aria-hidden="true"></i> Motion</button>
+      <button type="button" role="tab" id="tab-surface" data-tab="surface" aria-controls="pane-surface" aria-selected="false" tabindex="-1"><i class="ti ti-palette" aria-hidden="true"></i> Surface</button>
+      <button type="button" role="tab" id="tab-export" data-tab="export" aria-controls="pane-export" aria-selected="false" tabindex="-1"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
+    </nav>
+
+    <div class="pane" id="pane-picture" data-fold="picture" role="tabpanel" aria-labelledby="tab-picture">
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-photo" aria-hidden="true"></i> Image</span>
         <button type="button" class="reset" data-reset="image"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
       </div>
       <input id="file" type="file" accept="image/png,image/webp,image/gif,image/jpeg,image/*" aria-label="Image">
+      <label class="file-pick" for="file"><i class="ti ti-upload" aria-hidden="true"></i> <span id="file-name">smiley.png</span></label>
     </div>
 
     <div class="ctrl">
@@ -575,10 +651,9 @@
         </span>
       </div>
     </div>
-    </details>
+    </div>
 
-    <details class="fold" data-fold="motion" open>
-      <summary><i class="ti ti-chevron-right" aria-hidden="true"></i> Motion</summary>
+    <div class="pane" id="pane-motion" data-fold="motion" role="tabpanel" aria-labelledby="tab-motion" hidden>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-rotate" aria-hidden="true"></i> Rotation</span>
@@ -633,10 +708,9 @@
         </span>
       </div>
     </div>
-    </details>
+    </div>
 
-    <details class="fold" data-fold="surface" open>
-      <summary><i class="ti ti-chevron-right" aria-hidden="true"></i> Surface</summary>
+    <div class="pane" id="pane-surface" data-fold="surface" role="tabpanel" aria-labelledby="tab-surface" hidden>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-stack-back" aria-hidden="true"></i> Back</span>
@@ -683,10 +757,9 @@
         <div class="picker" id="bg-picker"></div>
       </div>
     </div>
-    </details>
+    </div>
 
-    <details class="fold" data-fold="export" open>
-      <summary><i class="ti ti-chevron-right" aria-hidden="true"></i> Export</summary>
+    <div class="pane" id="pane-export" data-fold="export" role="tabpanel" aria-labelledby="tab-export" hidden>
     <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-aspect-ratio" aria-hidden="true"></i> Size</span>
@@ -736,7 +809,7 @@
     </div>
     <p id="export-alpha-note" hidden></p>
     <p id="export-progress" hidden></p>
-    </details>
+    </div>
   </aside>
   <main id="stage"><div id="frame"></div></main>
   <div id="drop"><i class="ti ti-drag-drop" aria-hidden="true"></i> Drop a PNG</div>
@@ -786,6 +859,7 @@
     var hideIcon = hideBtn.querySelector(".ti");
     var menuIcon = menuBtn.querySelector(".ti");
     var fileInput = document.getElementById("file");
+    var fileNameEl = document.getElementById("file-name");
     var thicknessInput = document.getElementById("thickness");
     var presetInput = document.getElementById("preset");
     var spinXInput = document.getElementById("spin-x");
@@ -928,41 +1002,69 @@
     hideBtn.addEventListener("click", function () { setDockFolded(true); });
     window.addEventListener("resize", syncFoldChrome);
 
-    // Remember which sidebar sections are open. First visit leaves them all open.
+    // One inspector tab at a time. First visit opens Picture.
     var FOLD_KEY = "sp1nn0r-folds";
-    function readFolds() {
-      try { return JSON.parse(localStorage.getItem(FOLD_KEY) || "null"); }
-      catch (err) { return null; }
+    var TAB_NAMES = ["picture", "motion", "surface", "export"];
+    var tabsNav = document.getElementById("tabs");
+    function readTab() {
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem(FOLD_KEY) || "null"); }
+      catch (err) { saved = null; }
+      if (saved && typeof saved.tab === "string" && TAB_NAMES.indexOf(saved.tab) >= 0) {
+        return saved.tab;
+      }
+      // Older visits stored which folds were open. Use the first of those.
+      if (saved && typeof saved === "object") {
+        for (var i = 0; i < TAB_NAMES.length; i++) {
+          if (saved[TAB_NAMES[i]] === true) return TAB_NAMES[i];
+        }
+      }
+      return "picture";
     }
-    function writeFolds() {
-      var state = {};
-      panel.querySelectorAll("details.fold").forEach(function (fold) {
-        state[fold.getAttribute("data-fold")] = fold.open;
+    function showTab(name, persist) {
+      if (TAB_NAMES.indexOf(name) < 0) name = "picture";
+      tabsNav.querySelectorAll("[data-tab]").forEach(function (btn) {
+        var on = btn.getAttribute("data-tab") === name;
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+        btn.tabIndex = on ? 0 : -1;
       });
-      try { localStorage.setItem(FOLD_KEY, JSON.stringify(state)); }
+      panel.querySelectorAll(".pane").forEach(function (pane) {
+        pane.hidden = pane.getAttribute("data-fold") !== name;
+      });
+      if (persist === false) return;
+      try { localStorage.setItem(FOLD_KEY, JSON.stringify({ tab: name })); }
       catch (err) {}
     }
-    (function bindFolds() {
-      var saved = readFolds();
-      // Restore every fold before listening. A toggle during restore would
-      // write the still-default open flags of folds not yet restored.
-      panel.querySelectorAll("details.fold").forEach(function (fold) {
-        var name = fold.getAttribute("data-fold");
-        if (saved && typeof saved[name] === "boolean") fold.open = saved[name];
-      });
-      panel.querySelectorAll("details.fold").forEach(function (fold) {
-        fold.addEventListener("toggle", writeFolds);
-      });
-    })();
+    showTab(readTab(), false);
+    tabsNav.addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-tab]");
+      if (!btn) return;
+      showTab(btn.getAttribute("data-tab"));
+    });
+    tabsNav.addEventListener("keydown", function (event) {
+      var current = tabsNav.querySelector('[aria-selected="true"]');
+      var i = TAB_NAMES.indexOf(current ? current.getAttribute("data-tab") : "picture");
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        var step = event.key === "ArrowRight" ? 1 : -1;
+        var next = TAB_NAMES[(i + step + TAB_NAMES.length) % TAB_NAMES.length];
+        showTab(next);
+        document.getElementById("tab-" + next).focus();
+      } else if (event.key === "Home" || event.key === "End") {
+        event.preventDefault();
+        var edge = event.key === "Home" ? TAB_NAMES[0] : TAB_NAMES[TAB_NAMES.length - 1];
+        showTab(edge);
+        document.getElementById("tab-" + edge).focus();
+      }
+    });
     menuBtn.addEventListener("click", function () { setDockFolded(false); });
     rail.addEventListener("click", function (event) {
       var btn = event.target.closest(".rail-sec");
       if (!btn) return;
       var name = btn.getAttribute("data-fold");
       setDockFolded(false);
-      var fold = panel.querySelector('details.fold[data-fold="' + name + '"]');
-      // Unfold and open that section. Other sections keep their remembered state.
-      if (fold) fold.open = true;
+      // Unfold onto that section. The other tabs stay one click away.
+      showTab(name);
     });
 
     function fmt(n) {
@@ -1998,7 +2100,9 @@
         rebuild();
       });
       fileInput.addEventListener("change", function () {
-        loadFile(fileInput.files && fileInput.files[0]);
+        var file = fileInput.files && fileInput.files[0];
+        if (file && fileNameEl) fileNameEl.textContent = file.name;
+        loadFile(file);
         fileInput.value = "";
       });
 
@@ -2046,6 +2150,7 @@
         var which = btn.getAttribute("data-reset");
         if (which === "image") {
           fileInput.value = "";
+          if (fileNameEl) fileNameEl.textContent = "smiley.png";
           sideColorLocked = false;
           loadDefaultImage();
         } else if (which === "thickness") {
