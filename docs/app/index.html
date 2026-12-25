@@ -44,6 +44,21 @@
       min-width: 0;
       min-height: 0;
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* Pasteboard around the export frame. Graphite, not brass, so the
+         block stays the light. Letterbox bars here are view chrome only. */
+      background: #0c0b09;
+      padding: 0.75rem;
+    }
+    #frame {
+      position: relative;
+      box-sizing: border-box;
+      overflow: hidden;
+      background: var(--page-bg);
+      outline: 1px solid var(--brass);
+      flex-shrink: 0;
     }
     #panel {
       box-sizing: border-box;
@@ -709,7 +724,7 @@
     <p id="export-progress" hidden></p>
     </details>
   </aside>
-  <main id="stage"></main>
+  <main id="stage"><div id="frame"></div></main>
   <button type="button" id="menu" hidden aria-label="Show controls"><i class="ti ti-settings" aria-hidden="true"></i></button>
   <p id="menu-hint" hidden>The cog stays in the upper left. It fades after a few seconds; click it to show the controls.</p>
   <div id="drop"><i class="ti ti-drag-drop" aria-hidden="true"></i> Drop a PNG</div>
@@ -1084,6 +1099,50 @@
         return { error: "Width and height must be even." };
       }
       return { w: w, h: h };
+    }
+
+    // Last valid export size. An unfinished Custom field keeps this aspect
+    // so the live frame does not jump while a Meat Bag is still typing.
+    var lastGoodSize = { w: 1920, h: 1080 };
+
+    function liveExportSize() {
+      var size = readExportSize();
+      if (!size.error) lastGoodSize = { w: size.w, h: size.h };
+      return lastGoodSize;
+    }
+
+    function fitFrameSize(innerW, innerH, aspect) {
+      // Fit: largest rectangle of this aspect that sits inside the pasteboard.
+      var w = Math.max(1, innerW);
+      var h = Math.max(1, innerH);
+      var a = aspect > 0 ? aspect : 16 / 9;
+      if (w / h > a) {
+        h = h;
+        w = h * a;
+      } else {
+        w = w;
+        h = w / a;
+      }
+      return { w: Math.max(1, Math.floor(w)), h: Math.max(1, Math.floor(h)) };
+    }
+
+    function selfCheckFit() {
+      var wide = fitFrameSize(1600, 900, 16 / 9);
+      if (wide.w !== 1600 || wide.h !== 900) throw new Error("fit self-check failed");
+      var tallStage = fitFrameSize(900, 1600, 16 / 9);
+      if (tallStage.w !== 900 || tallStage.h !== Math.floor(900 * 9 / 16)) {
+        throw new Error("fit self-check failed");
+      }
+      var tallExport = fitFrameSize(1600, 900, 9 / 16);
+      if (tallExport.h !== 900 || tallExport.w !== Math.floor(900 * 9 / 16)) {
+        throw new Error("fit self-check failed");
+      }
+    }
+
+    try {
+      selfCheckFit();
+    } catch (err) {
+      showError(err.message || err);
     }
 
     function showSizeError(msg) {
@@ -1628,7 +1687,8 @@
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.setClearColor(settings.bg, 1);
       var stage = document.getElementById("stage");
-      stage.appendChild(renderer.domElement);
+      var frameEl = document.getElementById("frame");
+      frameEl.appendChild(renderer.domElement);
 
       var scene = new THREE.Scene();
       var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 20);
@@ -1659,13 +1719,27 @@
       var exporting = false;
       var livePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
 
+      function stageInner() {
+        var cs = getComputedStyle(stage);
+        var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+        var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+        return {
+          w: Math.max(1, stage.clientWidth - padX),
+          h: Math.max(1, stage.clientHeight - padY)
+        };
+      }
+
       function resize() {
         // Export owns the drawing buffer until the file is done.
         if (exporting) return;
-        var w = stage.clientWidth;
-        var h = stage.clientHeight;
-        renderer.setSize(w, h, false);
-        camera.aspect = w / Math.max(h, 1);
+        var inner = stageInner();
+        var size = liveExportSize();
+        var fitted = fitFrameSize(inner.w, inner.h, size.w / size.h);
+        frameEl.style.width = fitted.w + "px";
+        frameEl.style.height = fitted.h + "px";
+        // Live buffer follows the fitted frame, not the export pixel count.
+        renderer.setSize(fitted.w, fitted.h, false);
+        camera.aspect = size.w / Math.max(size.h, 1);
         camera.updateProjectionMatrix();
       }
       window.addEventListener("resize", resize);
@@ -1827,6 +1901,7 @@
 
       function applyBackground() {
         document.body.style.background = settings.bg;
+        frameEl.style.background = settings.bg;
         renderer.setClearColor(settings.bg, 1);
       }
 
@@ -2455,9 +2530,16 @@
       exportSizeInput.addEventListener("change", function () {
         showSizeError("");
         updateExportUi();
+        window.dispatchEvent(new Event("resize"));
       });
-      exportWInput.addEventListener("input", function () { showSizeError(""); });
-      exportHInput.addEventListener("input", function () { showSizeError(""); });
+      exportWInput.addEventListener("input", function () {
+        showSizeError("");
+        window.dispatchEvent(new Event("resize"));
+      });
+      exportHInput.addEventListener("input", function () {
+        showSizeError("");
+        window.dispatchEvent(new Event("resize"));
+      });
 
       function askExport(transparent) {
         if (exportBusy) return;
