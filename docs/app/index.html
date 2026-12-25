@@ -102,7 +102,7 @@
     #panel.folded #bar,
     #panel.folded .pane { display: none; }
     /* One tab look for the open strip and the folded rail. Fold and Unfold
-       sit on that bar as the action; the five tabs keep this chrome. */
+       sit on that bar as quiet chevrons; the five tabs keep this chrome. */
     #bar,
     #rail {
       display: flex;
@@ -162,6 +162,7 @@
     }
     #tabs button[aria-selected="true"] .ti,
     #rail .rail-sec[aria-current="true"] .ti { color: var(--brass-lit); }
+    /* Quiet chevron on the bar: no brass fill, no border. Hit target stays. */
     #hide,
     #menu {
       display: inline-flex;
@@ -171,15 +172,19 @@
       min-width: 2.4rem;
       padding: 0.38rem 0.28rem;
       background: transparent;
-      color: var(--brass-lit);
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      color: var(--brass);
+      border: 0;
+      border-radius: 0;
     }
     #hide .ti,
     #menu .ti {
-      color: var(--brass-lit);
+      color: var(--brass);
       font-size: 1.25rem;
     }
+    #hide:hover,
+    #menu:hover,
+    #hide:hover .ti,
+    #menu:hover .ti { color: var(--brass-lit); }
     #rail #menu { margin-top: auto; width: 100%; }
     #panel.no-motion { transition: none; }
     @media (prefers-reduced-motion: reduce) {
