@@ -366,7 +366,7 @@
         <span class="lbl"><i class="ti ti-photo" aria-hidden="true"></i> Image</span>
         <button type="button" class="reset" data-reset="image"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
       </div>
-      <input id="file" type="file" accept="image/png,image/webp,image/gif,image/jpeg,image/*">
+      <input id="file" type="file" accept="image/png,image/webp,image/gif,image/jpeg,image/*" aria-label="Image">
     </div>
 
     <div class="ctrl">
@@ -401,7 +401,7 @@
         <span class="lbl"><i class="ti ti-rotate" aria-hidden="true"></i> Rotation</span>
         <button type="button" class="reset" data-reset="preset"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
       </div>
-      <select id="preset">
+      <select id="preset" aria-label="Rotation">
         <option value="y" selected>Spin Y</option>
         <option value="x">Spin X</option>
         <option value="z">Spin Z</option>
@@ -457,7 +457,7 @@
         <span class="lbl"><i class="ti ti-stack-back" aria-hidden="true"></i> Back</span>
         <button type="button" class="reset" data-reset="back"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
       </div>
-      <select id="back">
+      <select id="back" aria-label="Back">
         <option value="mirror" selected>Mirror</option>
         <option value="cardboard">Cardboard</option>
         <option value="faded">Faded print</option>
