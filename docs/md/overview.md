@@ -4,11 +4,11 @@ sp1nn0r turns a picture into a thick silhouette and spins it.
 
 Open the app from the landing page, or go to `app/` on the docs site. `just docs` serves http://localhost:8000/app/ with python3. If python3 is missing, run `python -m http.server 8000 --directory docs`.
 
-The landing is brass. Open, Manual, and GitHub keep their words and show an icon beside each. The manual chrome has icons.
+The landing is gold. Open, Manual, and GitHub keep their words and show an icon beside each. Gold sparkle sits on the landing and the app chrome. Sparkle stays on the page. It is not in the exported clip or still. If you ask for reduced motion, the gold look stays and the sparkle holds still. The manual chrome has icons.
 
 ## Canvas
 
-The spinning block sits in a framed canvas on a graphite stage. The frame matches the export size. The stage scales that frame to the largest size that fits. Changing Size reshapes the frame. Letterbox bars around the frame stay on screen; they are not recorded. The inside of the frame uses the Background fill.
+The spinning block sits in a framed canvas on a graphite stage. The frame matches the export size. The stage scales that frame to the largest size that fits. Changing Size reshapes the frame. Letterbox bars around the frame stay on screen; they are not recorded. The inside of the frame uses the Background fill. Gold sparkle stays on the chrome around that frame.
 
 ## Controls
 
