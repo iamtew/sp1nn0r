@@ -130,3 +130,125 @@ Rejected. Do not bring these back:
 - Dropping the current labels and leaving icon-only buttons.
 - A package manifest or build step to use the icons.
 - Restyling the manual body as part of adding chrome icons.
+
+Open questions from market-gap research, in research rank. Rank is not a backlog. Meat Bag has not decided any of these. Do not implement until asked. Leave the Rejected lists on `## export webm` and `## transparent webm` as they are.
+
+## mp4 export
+
+Open. Meat Bag has not decided.
+
+Today `docs/app/index.html` records with `MediaRecorder` through `webmMime`, `alphaMime`, and `recordWebM`. `#export` writes an opaque WebM. `#export-alpha` writes Transparent WebM. `webmMime` and `alphaMime` call `MediaRecorder.isTypeSupported` for WebM types only. `spec/spec.md` Export writes WebM.
+
+Open: whether a Meat Bag can also download MP4 from this page. Browser MP4 recording is not universal. Whether the page would have to test `isTypeSupported` is part of that open question.
+
+This conflicts with the built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opaque export." That conflict is open. Do not reverse that rejection until Meat Bag decides.
+
+## gif export
+
+Open. Meat Bag has not decided.
+
+Today export is WebM only: `#export` and `#export-alpha` in `docs/app/index.html`. `#file` accepts `image/png,image/webp,image/gif,image/jpeg,image/*` as a source picture. That GIF is an upload, not an export.
+
+Open: whether a Meat Bag can download a GIF of the spin. GIF alpha is 1-bit, so soft silhouette edges would look worse than Transparent WebM. That quality gap is part of the open question.
+
+This conflicts with the built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opaque export." That conflict is open. Do not reverse that rejection until Meat Bag decides.
+
+## still png
+
+Open. Meat Bag has not decided.
+
+Today Still is a Rotation preset (`#preset` value `still`, `PRESETS.still`). `loopSeconds` returns 0 when every axis is still. `updateExportUi` disables `#export` and `#export-alpha` when `currentLoopSeconds()` is 0. `askExport` returns when duration is not greater than 0. There is no still download. `spec/spec.md` says Still disables Export and Transparent WebM.
+
+Open: whether a Meat Bag can download a still PNG of the current frame, including a transparent still.
+
+The built `## export webm` Rejected line "Exporting while Still, including a one-frame or timed still clip" stays. That line is about recording a clip while Still. A still PNG download is a different open question. Do not reverse the clip rejection.
+
+## svg upload
+
+Open. Meat Bag has not decided.
+
+Today `#file` accepts `image/png,image/webp,image/gif,image/jpeg,image/*`. `loadFile` loads the file as an `Image` from a blob URL. `rebuild` traces the raster with `contoursFromImage` from alpha, cutoff, and softness, then builds `THREE.ExtrudeGeometry`. `#drop` says "Drop a PNG". Default picture is `smiley.png`. `spec/spec.md` traces the opaque silhouette from alpha.
+
+Open: whether a Meat Bag can upload SVG and extrude from paths instead of a traced raster silhouette.
+
+## camera pose
+
+Open. Meat Bag has not decided.
+
+Today the camera is `THREE.PerspectiveCamera(40, 1, 0.1, 20)` at `camera.position.set(0, 0, 2.6)`. `rebuild` then sets `camera.position.z` from the block bounds. `recordWebM` sets `camera.aspect` from the export size. There is no orbit, tilt, or zoom control. Live `#frame` uses the current export aspect. Phone portrait is canvas first.
+
+Open: whether a Meat Bag can zoom, tilt, or drag to pose the view, including to fill a 9:16 frame and check the widest point of the turn.
+
+## bevel
+
+Open. Meat Bag has not decided.
+
+Today Outline width (`#outline`) is a 2D rim: `composeOutline` draws around the picture in the side color. The mesh is `THREE.ExtrudeGeometry` with `bevelEnabled: false`. Sides use `THREE.MeshLambertMaterial`. Front and back use `THREE.MeshBasicMaterial`. `spec/spec.md` says Outline width draws a rim around the picture in the side color.
+
+Open: whether the extrusion should have a bevel or rounded rim. Outline width is not that bevel.
+
+## second picture on the back
+
+Open. Meat Bag has not decided.
+
+Today Back is `#back` with Mirror, Cardboard, Faded print, or Dark wash. `applyBackTexture` and `makeBackTexture` paint the same prepared picture (`sourceImage`) with `settings.back`. `spec/spec.md` says Back is the same picture, mirrored, with one of those four.
+
+Open: whether a Meat Bag can put a second, different picture on the back. That would change the current same-picture model.
+
+## remember setup
+
+Open. Meat Bag has not decided.
+
+Today `localStorage` keeps the chosen tab in `FOLD_KEY` (`sp1nn0r-folds`) and dock fold in `DOCK_KEY` (`sp1nn0r-dock`). Reload loads default `smiley.png` through `loadDefaultImage` and `DEFAULTS`. Picture bytes and knobs are not saved.
+
+Open: whether a reload should keep the picture and knobs on this device. Image bytes may exceed `localStorage`. That storage limit is part of the open question.
+
+## studio cues
+
+Open. Meat Bag has not decided.
+
+Today the scene has `THREE.AmbientLight` and one `THREE.DirectionalLight` (`key` at `(1.4, 1.8, 2.2)`). `applyBackground` paints `settings.bg` on the page, `#frame`, and the clear color. Transparent export clears with alpha 0; Background is not transparency. There is no contact shadow and no floor.
+
+Open: whether opaque exports should show a contact shadow, a floor, or a light-direction control. Transparent overlays often want the shadow off. That pairing is part of the open question.
+
+## metal or gloss materials
+
+Open. Meat Bag has not decided.
+
+Today front and back stay unlit (`THREE.MeshBasicMaterial`) so the picture keeps its colours. Sides are one `THREE.MeshLambertMaterial` colour (`settings.side`, `#side-chip`). `spec/spec.md` keeps the picture on the front.
+
+Open: whether optional metal or gloss materials belong on this picture-on-a-block tool. The unlit front is a current product difference.
+
+## intro then loop
+
+Open. Meat Bag has not decided.
+
+Today Motion is bipolar X/Y/Z speed and Rotation presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still (`#preset`, `PRESETS`). `recordWebM` records one full loop from `resetOrientation`. Still disables Export.
+
+Open: whether a Meat Bag can play an intro or one-shot motion, then a loop. Current Export records one full spin loop and refuses Still. How an intro would sit with that loop is part of the open question.
+
+## png sequence
+
+Open. Meat Bag has not decided.
+
+Today export downloads one WebM through `downloadBlob`. Transparent WebM checks a decoded frame for clear pixels (`webmHasAlpha`). There is no frame download.
+
+Open: whether a Meat Bag can download a PNG sequence or frames for an editor when WebM alpha fails in a given browser or NLE.
+
+This conflicts with the built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opaque export" and the built `## transparent webm` Rejected line "A PNG sequence fallback." Those conflicts are open. Do not reverse those rejections until Meat Bag decides.
+
+## background image or gradient
+
+Open. Meat Bag has not decided.
+
+Today Background is a solid colour: `#bg-chip`, `#bg-hex`, `settings.bg`, `applyBackground`. `spec/spec.md` says Background paints the page, the frame, and the clear color. Transparent WebM does not treat Background as transparency.
+
+Open: whether Surface can use a background image or gradient besides that solid colour.
+
+## typed word as the block
+
+Open. Meat Bag has not decided.
+
+Today a picture becomes a silhouette: `#file`, drop, default `smiley.png`, `contoursFromImage`. `spec/spec.md` says a picture becomes a thick silhouette and spins.
+
+Open: whether a typed word can become the block. That is different from a picture becoming a silhouette.
