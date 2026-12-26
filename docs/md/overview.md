@@ -38,7 +38,7 @@ The front is the picture. The back is the same picture, mirrored, until you chan
 
 ## Motion
 
-Intro: None, Coin flip, Float, or Rock. A chosen intro plays once, then the current spin. None keeps the spin loop.
+Intro: None, Coin flip, Float, or Rock. A chosen intro plays once from origin, then the current spin. None keeps the spin loop.
 
 Rotation presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still. Choosing a preset sets the X, Y, and Z speeds and restores the starting orientation. Moving a slider off a preset shows Custom.
 
