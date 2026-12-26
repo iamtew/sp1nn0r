@@ -5555,6 +5555,8 @@
       }
       if (projectCreateBtn) {
         projectCreateBtn.addEventListener("click", function () {
+          // The Projects dialog sits outside #panel, so inert does not freeze it.
+          if (restoringSetup) return;
           var name = cleanProjectName(projectNameInput && projectNameInput.value);
           if (!name) {
             showProjectNote("Enter a project name.");
@@ -5573,6 +5575,7 @@
       }
       if (projectSaveBtn) {
         projectSaveBtn.addEventListener("click", function () {
+          if (restoringSetup) return;
           var typed = cleanProjectName(projectNameInput && projectNameInput.value);
           if (currentProjectId) {
             var name = typed || currentProjectName;
@@ -5612,6 +5615,7 @@
             return;
           }
           if (renameId) {
+            if (restoringSetup) return;
             var next = cleanProjectName(window.prompt("Rename project", btn.getAttribute("data-name") || ""));
             if (!next) return;
             idbGet(PROJECT_STORE, renameId).then(function (row) {
@@ -5636,6 +5640,7 @@
             return;
           }
           if (deleteId) {
+            if (restoringSetup) return;
             if (!window.confirm("Delete this project from this browser?")) return;
             idbDel(PROJECT_STORE, deleteId).then(function () {
               if (currentProjectId === deleteId) {
