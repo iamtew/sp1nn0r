@@ -2081,13 +2081,21 @@
     }
 
     function saveCurrentFiles() {
-      var pic = pictureBlob
-        ? idbPut(FILE_STORE, "current-picture", pictureBlob)
-        : idbDel(FILE_STORE, "current-picture");
-      var bg = bgBlob
-        ? idbPut(FILE_STORE, "current-bg", bgBlob)
-        : idbDel(FILE_STORE, "current-bg");
-      return Promise.all([pic, bg]);
+      // One transaction so a failed background write cannot leave a new
+      // picture beside the previous background, or the other way around.
+      return openProjectDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(FILE_STORE, "readwrite");
+          var os = tx.objectStore(FILE_STORE);
+          if (pictureBlob) os.put(pictureBlob, "current-picture");
+          else os.delete("current-picture");
+          if (bgBlob) os.put(bgBlob, "current-bg");
+          else os.delete("current-bg");
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { reject(tx.error || new Error("IndexedDB write failed")); };
+          tx.onabort = function () { reject(tx.error || new Error("IndexedDB write failed")); };
+        });
+      });
     }
 
     function saveCurrent() {
