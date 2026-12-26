@@ -5456,8 +5456,15 @@
         });
       }
 
+      var projectLoadGen = 0;
+
       function loadNamedProject(id) {
+        // A second Load must win. An older decode that finishes last would
+        // otherwise paint the previous project over the one just chosen.
+        var gen = ++projectLoadGen;
+        panel.inert = true;
         return idbGet(PROJECT_STORE, id).then(function (row) {
+          if (gen !== projectLoadGen) return;
           if (!row) throw new Error("That project is gone.");
           restoringSetup = true;
           var setup = row.setup || {};
@@ -5474,12 +5481,21 @@
             !sideColorLocked
           );
         }).then(function () {
+          if (gen !== projectLoadGen) return;
           restoringSetup = false;
           return flushSave();
         }).then(function () {
+          if (gen !== projectLoadGen) return;
           if (projectNameInput) projectNameInput.value = currentProjectName;
           showProjectNote("Loaded " + currentProjectName + ".");
           return paintProjectList();
+        }).catch(function (err) {
+          if (gen !== projectLoadGen) return;
+          restoringSetup = false;
+          if (!exportBusy) panel.inert = false;
+          throw err;
+        }).finally(function () {
+          if (gen === projectLoadGen && !exportBusy) panel.inert = false;
         });
       }
 
@@ -5548,7 +5564,6 @@
           var deleteId = btn.getAttribute("data-delete");
           if (loadId) {
             loadNamedProject(loadId).catch(function (err) {
-              restoringSetup = false;
               showProjectNote(err.message || "Could not load that project.");
             });
             return;
