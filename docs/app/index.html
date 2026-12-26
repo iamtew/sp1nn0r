@@ -2860,8 +2860,8 @@
             bgImage = img;
             bgImageUrl = url;
             if (bgFileNameEl) bgFileNameEl.textContent = file.name;
-            settings.bgMode = "image";
-            syncBgModeUi();
+            // Keep a Fill choice made while this file was decoding.
+            if (settings.bgMode === "image") syncBgModeUi();
             applyBackground();
             // A prior bad background file must not linger after a good one.
             clearBgImageError();
