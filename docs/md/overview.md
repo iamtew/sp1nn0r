@@ -12,7 +12,7 @@ The spinning block sits in a framed canvas on a graphite stage. The frame matche
 
 ## Controls
 
-The controls sit in a dock. Picture, Block, Motion, Surface, and Export share one tab bar. One tab shows at a time. The dock remembers the tab you last used. First visit opens Picture, with the dock open. Projects sits in the dock header.
+The controls sit in a dock. Picture, Block, Motion, Surface, and Export share one tab bar. One tab shows at a time. The dock remembers the tab you last used. First visit opens Picture, with the dock open. Projects sits in the dock header. Labels, values, Reset, sliders, inputs, and buttons keep enough padding and spacing to use.
 
 Fold and Unfold are quiet chevrons on that bar. On a desktop, Fold points left and Unfold points right. On a narrow portrait screen, Fold points down and Unfold points up.
 
