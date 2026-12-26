@@ -1464,6 +1464,10 @@
         };
         req.onsuccess = function () { resolve(req.result); };
         req.onerror = function () { reject(req.error || new Error("IndexedDB unavailable")); };
+      }).catch(function (err) {
+        // A failed open must not stick. The next save or list can try again.
+        projectDbPromise = null;
+        throw err;
       });
       return projectDbPromise;
     }
