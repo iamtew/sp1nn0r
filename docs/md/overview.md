@@ -36,9 +36,9 @@ Projects stay in this browser. Clearing site data or a cache wipe deletes them. 
 
 These sit on the Block tab, with their Resets.
 
-Thickness sets how deep the silhouette is extruded. Alpha cutoff decides which pixels count as opaque. Edge softness blurs the silhouette before the cutoff, so the rim is less jagged. Smoothness sets how fine the silhouette trace is. Default 0 keeps the current chunky outline, with a mask no larger than 256 pixels on the longest side. Higher smoothness uses a finer mask, up to 1024 pixels on the longest side, so the silhouette edge is smoother. A large upload still gets a coarser outline than a small one. Outline width draws a rim around the picture in the side color. Front brightness and Front contrast grade the front picture. Crop or fit places the upload: Fit keeps the whole picture, Crop takes the center square.
+Thickness sets how deep the silhouette is extruded. Alpha cutoff decides which pixels count as opaque. Edge softness blurs the silhouette before the cutoff, so the rim is less jagged. Smoothness sets how fine the silhouette trace is. Default 0 keeps the current chunky outline, with a mask no larger than 256 pixels on the longest side. Higher smoothness uses a finer mask, up to 1024 pixels on the longest side, so the silhouette edge is smoother. A large upload still gets a coarser outline than a small one. Outline width draws a rim around the picture. Outline color paints that rim. Until you pick a color, the rim follows the side color. Front brightness and Front contrast grade the front picture. Crop or fit places the upload: Fit keeps the whole picture, Crop takes the center square.
 
-Defaults: Thickness 0.18, Alpha cutoff 128, Edge softness 0, Smoothness 0, Outline width 0, Front brightness 1, Front contrast 1, Fit.
+Defaults: Thickness 0.18, Alpha cutoff 128, Edge softness 0, Smoothness 0, Outline width 0, Outline color follows the side color, Front brightness 1, Front contrast 1, Fit.
 
 The front is the picture. The back is the same picture, mirrored, until you change Back on the Surface tab. The sides use one color, sampled from the silhouette edge until you lock a color on the Surface tab.
 
