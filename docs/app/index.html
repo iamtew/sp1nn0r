@@ -2947,7 +2947,13 @@
       }
 
       function loadFile(file) {
-        if (exporting) return;
+        if (exporting) {
+          showError("Wait until the export finishes before dropping a picture.");
+          return;
+        }
+        // Confirm is modal for the panel. A drop must not swap the picture
+        // under a length that was confirmed for the old spin.
+        if (exportConfirm.open) return;
         if (!file) return;
         if (file.type && file.type.indexOf("image/") !== 0) return;
         var gen = ++loadGen;
