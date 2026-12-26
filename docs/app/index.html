@@ -283,6 +283,11 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .hint {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
     #file:focus-visible + .file-pick,
     #bg-file:focus-visible + .file-pick,
     .file-pick:focus-within {
@@ -714,6 +719,7 @@
       </div>
       <input id="file" type="file" accept="image/png,image/webp,image/gif,image/jpeg,image/*" aria-label="Image">
       <label class="file-pick" for="file"><i class="ti ti-upload" aria-hidden="true"></i> <span id="file-name">smiley.png</span></label>
+      <p class="hint">The block is traced from clear pixels. A picture with no clear pixels becomes a rectangle. An animated GIF becomes one still, the first frame.</p>
     </div>
     </div>
 
@@ -1043,7 +1049,7 @@
     </div>
   </aside>
   <main id="stage"><div id="frame"></div><div id="export-write" hidden><p id="export-write-text"></p><button type="button" id="export-stop"><i class="ti ti-x" aria-hidden="true"></i> Cancel</button></div></main>
-  <div id="drop"><i class="ti ti-drag-drop" aria-hidden="true"></i> Drop a PNG</div>
+  <div id="drop"><i class="ti ti-drag-drop" aria-hidden="true"></i> Drop an image</div>
   <dialog id="export-confirm">
     <p><i class="ti ti-clock" aria-hidden="true"></i> <span id="export-confirm-text"></span></p>
     <div class="actions">

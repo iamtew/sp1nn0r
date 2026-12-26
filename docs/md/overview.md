@@ -24,7 +24,7 @@ Labels and buttons show an icon beside the words. Fold and Unfold are quiet chev
 
 ## Picture
 
-The page starts with `smiley.png`. Pick another image with the labeled Image control on the Picture tab, or drop a file on the page. Reset on that tab restores `smiley.png`.
+The page starts with `smiley.png`. Pick another image with the labeled Image control on the Picture tab, or drop a file on the page. Reset on that tab restores `smiley.png`. The block is traced from clear pixels. A picture with no clear pixels, such as a JPEG photo, becomes a rectangle. An animated GIF becomes one still, the first frame.
 
 ## Block
 

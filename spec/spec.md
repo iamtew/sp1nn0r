@@ -6,13 +6,13 @@ sp1nn0r is a web app that animates images. The foundation is the image-spinner p
 
 The app is a static page at `docs/app/`. It needs no package manifest and no build step. GitHub Pages serves the site from `docs/`.
 
-The default picture is `smiley.png` next to the app page. A person can replace it with the file picker or by dropping an image on the page.
+The default picture is `smiley.png` next to the app page. A person can replace it with the file picker or by dropping an image on the page. The picker and the drop overlay accept an image, including JPEG, WebP, and GIF.
 
 The landing is brass, not teal. Open, Manual, and GitHub keep their words and show Tabler outline icons. Manual chrome has icons. The manual body was not restyled.
 
 ## Block
 
-The opaque silhouette of the picture is traced from alpha, extruded through a thickness, and drawn as a block.
+The opaque silhouette of the picture is traced from alpha, extruded through a thickness, and drawn as a block. A picture with no clear pixels becomes a rectangle. An animated GIF becomes one still, the first frame.
 
 - Front: the picture.
 - Back: the same picture, mirrored, with one of Mirror, Cardboard, Faded print, or Dark wash.
