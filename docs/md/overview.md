@@ -16,7 +16,7 @@ The controls sit in a dock. Picture, Block, Motion, Surface, and Export share on
 
 Fold and Unfold are quiet chevrons on that bar. On a desktop, Fold points left and Unfold points right. On a narrow portrait screen, Fold points down and Unfold points up.
 
-Fold collapses the dock to a slim rail that stays on screen, with Picture, Block, Motion, Surface, Export, and Unfold. Clicking a rail section unfolds onto that tab. On a narrow portrait screen the canvas comes first and the controls sit in a bottom sheet with the same tab bar. Fold collapses that sheet to the five sections and Unfold. On a short landscape screen the sidebar stays.
+Fold collapses the dock to a slim rail that stays on screen, with Picture, Block, Motion, Surface, Export, and Unfold. Clicking a rail section unfolds onto that tab. On a narrow portrait screen the canvas comes first and the controls sit in a bottom sheet with the same tab bar. Fold collapses that sheet to the five sections and Unfold. On a short landscape screen the sidebar stays. On a portrait Export sheet, GIF, PNG sequence, and Still PNG may sit below the first screen. The first screen says those formats are below. Scroll to reach them.
 
 Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, and Front contrast fill from the left. X, Y, and Z speed fill from zero. Click a slider value to type a number. Double-click a slider track to reset that knob. Reset still works.
 

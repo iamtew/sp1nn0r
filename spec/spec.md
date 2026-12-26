@@ -38,7 +38,7 @@ The canvas frame uses the current export width and height. Fit scales that frame
 
 On a desktop screen the dock sits beside the canvas. Fold collapses the dock to a slim rail that stays on screen. The rail is that same tab bar: Picture, Block, Motion, Surface, and Export, plus Unfold. Clicking a section on the rail unfolds the dock onto that tab. Fold state of the dock is remembered. First visit starts with the dock open. `?ui=0` is ignored.
 
-On a narrow portrait screen the canvas comes first. The inspector is a bottom sheet with the same tab bar. Fold collapses that sheet to the five sections and Unfold. On a short landscape screen the sidebar stays. The page uses the visible viewport height. Fold, Unfold, Reset, chips, sliders, rail icons, and inspector tabs keep a thumb-sized hit target on a coarse pointer.
+On a narrow portrait screen the canvas comes first. The inspector is a bottom sheet with the same tab bar. Fold collapses that sheet to the five sections and Unfold. On a short landscape screen the sidebar stays. The page uses the visible viewport height. Fold, Unfold, Reset, chips, sliders, rail icons, and inspector tabs keep a thumb-sized hit target on a coarse pointer. On that portrait Export sheet, GIF, PNG sequence, and Still PNG may sit below the first screen. The first screen says those formats are below. Scrolling reaches them.
 
 Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, and Front contrast sliders fill from the left. X, Y, and Z speed sliders fill from zero: left is reverse, right is forward. Click a slider value to type a number. Double-click a slider track to reset that knob. The Reset buttons stay.
 
