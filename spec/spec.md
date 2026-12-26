@@ -60,9 +60,9 @@ If this browser cannot record transparent WebM, the page says so. The Transparen
 
 If this browser cannot record MP4, the page says so. The MP4 control stays visible. MP4 cannot carry alpha. Transparent export stays WebM. The page does not download an opaque MP4 as a transparent file.
 
-GIF and Transparent GIF use the same size, frame rate, duration, and confirm. The page says GIF edges are hard because GIF alpha is 1-bit.
+GIF and Transparent GIF use the same size, frame rate, duration, and confirm. The page says GIF edges are hard because GIF alpha is 1-bit. A long loop or a 4K size warns before confirm. Cancel during the write stops it and downloads nothing. The loop is not capped. 4K is not refused.
 
-PNG sequence and Transparent PNG sequence use the same size, frame rate, duration, and confirm. The download is a zip of numbered PNG frames. Transparent frames keep alpha. The Background fill is not transparency.
+PNG sequence and Transparent PNG sequence use the same size, frame rate, duration, and confirm. The download is a zip of numbered PNG frames. Transparent frames keep alpha. The Background fill is not transparency. A long loop or a 4K size warns before confirm. Cancel during the write stops it and downloads nothing. The loop is not capped. 4K is not refused.
 
 Export controls show Tabler outline icons beside the words.
 

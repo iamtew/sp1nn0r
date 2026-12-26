@@ -556,6 +556,26 @@
       font: 16px sans-serif;
       z-index: 2;
     }
+    /* Stage cancel stays clickable while the panel is inert during a GIF or PNG write. */
+    #export-write {
+      position: absolute;
+      left: 0.75rem;
+      bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      z-index: 3;
+    }
+    #export-write[hidden] { display: none; }
+    #export-write p {
+      margin: 0;
+      color: var(--text);
+    }
+    #export-stop {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
     /* Portrait phones: canvas first, inspector as a bottom sheet.
        Short landscape keeps the sidebar: 45% of a 375px-tall screen is
        too small for the controls. */
@@ -630,6 +650,7 @@
       #export-still-alpha,
       #export-cancel,
       #export-go,
+      #export-stop,
       .ctrl-head .val {
         min-height: 44px;
       }
@@ -1021,7 +1042,7 @@
     <p id="export-progress" hidden></p>
     </div>
   </aside>
-  <main id="stage"><div id="frame"></div></main>
+  <main id="stage"><div id="frame"></div><div id="export-write" hidden><p id="export-write-text"></p><button type="button" id="export-stop"><i class="ti ti-x" aria-hidden="true"></i> Cancel</button></div></main>
   <div id="drop"><i class="ti ti-drag-drop" aria-hidden="true"></i> Drop a PNG</div>
   <dialog id="export-confirm">
     <p><i class="ti ti-clock" aria-hidden="true"></i> <span id="export-confirm-text"></span></p>
@@ -1418,6 +1439,10 @@
     var exportDurationEl = document.getElementById("export-duration");
     var exportSizeError = document.getElementById("export-size-error");
     var exportProgress = document.getElementById("export-progress");
+    var exportWrite = document.getElementById("export-write");
+    var exportWriteText = document.getElementById("export-write-text");
+    var exportStop = document.getElementById("export-stop");
+    var exportCancelled = false;
     var exportConfirm = document.getElementById("export-confirm");
     var exportConfirmText = document.getElementById("export-confirm-text");
     var exportCancel = document.getElementById("export-cancel");
@@ -3343,6 +3368,22 @@
         resize();
       }
 
+      function showWriteCancel(on) {
+        if (!exportWrite) return;
+        exportWrite.hidden = !on;
+        if (!on && exportWriteText) exportWriteText.textContent = "";
+      }
+
+      function writeIsLarge(size, frames) {
+        // 4K frames and long loops can freeze the tab. Warn; do not cap or refuse.
+        return size.w >= 2160 || size.h >= 2160 || frames >= 600;
+      }
+
+      function largeWriteText(size, frames) {
+        if (!writeIsLarge(size, frames)) return "";
+        return " This write is large: " + frames + " frames at " + size.w + "×" + size.h + ". Cancel stops the write.";
+      }
+
       function downloadBlob(blob, name) {
         var url = URL.createObjectURL(blob);
         var a = document.createElement("a");
@@ -4271,7 +4312,9 @@
         var introSec = introSeconds(introName);
         exporting = true;
         exportBusy = true;
+        exportCancelled = false;
         panel.inert = true;
+        showWriteCancel(true);
         updateExportUi();
         try {
           resetOrientation();
@@ -4293,6 +4336,10 @@
           var step = duration / frames;
           var gif = GIFEncoder();
           for (var i = 0; i < frames; i++) {
+            if (exportCancelled) {
+              showGifNote("Export cancelled.");
+              return;
+            }
             var t = i * step;
             if (block) {
               // Pose from origin, not from the live preview clock.
@@ -4331,7 +4378,12 @@
             }
             exportProgress.hidden = false;
             exportProgress.textContent = "Encoding " + formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
+            if (exportWriteText) exportWriteText.textContent = exportProgress.textContent;
             await waitMs(0);
+          }
+          if (exportCancelled) {
+            showGifNote("Export cancelled.");
+            return;
           }
           gif.finish();
           var bytes = gif.bytes();
@@ -4352,6 +4404,7 @@
           exportBusy = false;
           panel.inert = false;
           exportProgress.hidden = true;
+          showWriteCancel(false);
           updateExportUi();
         }
       }
@@ -4376,7 +4429,9 @@
         var introSec = introSeconds(introName);
         exporting = true;
         exportBusy = true;
+        exportCancelled = false;
         panel.inert = true;
+        showWriteCancel(true);
         updateExportUi();
         try {
           resetOrientation();
@@ -4394,6 +4449,10 @@
           var step = 1 / fps;
           var files = [];
           for (var i = 0; i < frames; i++) {
+            if (exportCancelled) {
+              showPngSeqNote("Export cancelled.");
+              return;
+            }
             var t = i * step;
             if (block) {
               // Pose from origin, not from the live preview clock.
@@ -4419,9 +4478,15 @@
             });
             exportProgress.hidden = false;
             exportProgress.textContent = "Writing " + formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
+            if (exportWriteText) exportWriteText.textContent = exportProgress.textContent;
             await waitMs(0);
           }
+          if (exportCancelled) {
+            showPngSeqNote("Export cancelled.");
+            return;
+          }
           if (!files.length) throw new Error("PNG sequence produced no frames");
+          if (exportWriteText) exportWriteText.textContent = "Writing zip";
           var zipBytes = zipStore(files);
           downloadBlob(
             new Blob([zipBytes], { type: "application/zip" }),
@@ -4432,6 +4497,7 @@
           exportBusy = false;
           panel.inert = false;
           exportProgress.hidden = true;
+          showWriteCancel(false);
           updateExportUi();
         }
       }
@@ -4537,7 +4603,14 @@
         pendingExportMp4 = !!mp4;
         pendingExportGif = !!gif;
         pendingExportPngSeq = !!pngseq;
-        exportConfirmText.textContent = pngseq
+        var fps = Number(exportFpsInput.value);
+        var frames = pngseq
+          ? Math.max(1, Math.round(duration * fps))
+          : gif
+            ? Math.max(1, Math.round(duration * 100 / gifDelayCs(fps)))
+            : 0;
+        var warn = (gif || pngseq) ? largeWriteText(size, frames) : "";
+        exportConfirmText.textContent = (pngseq
           ? (transparent
             ? "Export a " + formatDuration(duration) + " transparent PNG sequence?"
             : "Export a " + formatDuration(duration) + " PNG sequence?")
@@ -4549,7 +4622,7 @@
               ? "Export a " + formatDuration(duration) + " transparent WebM?"
               : mp4
                 ? "Export a " + formatDuration(duration) + " MP4?"
-                : "Export a " + formatDuration(duration) + " WebM?";
+                : "Export a " + formatDuration(duration) + " WebM?") + warn;
         exportConfirm.showModal();
       }
       exportBtn.addEventListener("click", function () { askExport(false); });
@@ -4564,6 +4637,11 @@
       exportCancel.addEventListener("click", function () {
         exportConfirm.close();
       });
+      if (exportStop) {
+        exportStop.addEventListener("click", function () {
+          exportCancelled = true;
+        });
+      }
       exportGo.addEventListener("click", function () {
         if (exportBusy) return;
         exportConfirm.close();

@@ -58,9 +58,9 @@ Pick a size and a frame rate, then Export. The size is the file resolution, and 
 
 MP4 uses the same size, frame rate, duration, and confirm. It is an opaque file. If this browser cannot record MP4, the page says so and keeps the control visible. MP4 cannot carry alpha. Transparent export stays WebM.
 
-GIF uses the same size, frame rate, duration, and confirm. It is an opaque GIF of the spinning block. Transparent GIF does the same with empty pixels around the block. GIF edges are hard because GIF alpha is 1-bit. GIF delay is hundredths of a second, so the file uses the nearest delay GIF can store and still lasts the confirmed length. Background is not treated as transparency, including a gradient or image.
+GIF uses the same size, frame rate, duration, and confirm. It is an opaque GIF of the spinning block. Transparent GIF does the same with empty pixels around the block. GIF edges are hard because GIF alpha is 1-bit. GIF delay is hundredths of a second, so the file uses the nearest delay GIF can store and still lasts the confirmed length. Background is not treated as transparency, including a gradient or image. A long loop or a 4K size warns before confirm. Cancel during the write stops it.
 
-PNG sequence uses the same size, frame rate, duration, and confirm. It downloads a zip of numbered PNG frames of the spinning block. Transparent PNG sequence does the same with empty pixels around the block. Those frames keep alpha. Background is not treated as transparency, including a gradient or image. Use this when a browser or editor cannot take transparent WebM.
+PNG sequence uses the same size, frame rate, duration, and confirm. It downloads a zip of numbered PNG frames of the spinning block. Transparent PNG sequence does the same with empty pixels around the block. Those frames keep alpha. Background is not treated as transparency, including a gradient or image. Use this when a browser or editor cannot take transparent WebM. A long loop or a 4K size warns before confirm. Cancel during the write stops it.
 
 Transparent WebM uses the same size, frame rate, duration, and confirm. It records empty pixels around the block. Background is not treated as transparency, including a gradient or image. If this browser cannot record that alpha, the page says so and keeps the control visible.
 
