@@ -454,17 +454,20 @@
     }
     #export-progress,
     #export-size-error,
-    #export-alpha-note {
+    #export-alpha-note,
+    #export-still-note {
       margin: 0.4rem 0 0;
       color: var(--muted);
       font-size: 0.8rem;
     }
     #export-size-error,
-    #export-alpha-note { color: #e0b4a0; }
+    #export-alpha-note,
+    #export-still-note { color: #e0b4a0; }
     #export-custom[hidden],
     #export-progress[hidden],
     #export-size-error[hidden],
-    #export-alpha-note[hidden] { display: none; }
+    #export-alpha-note[hidden],
+    #export-still-note[hidden] { display: none; }
     #export-custom {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -595,6 +598,8 @@
       #panel input.px,
       #export,
       #export-alpha,
+      #export-still,
+      #export-still-alpha,
       #export-cancel,
       #export-go,
       .ctrl-head .val {
@@ -909,6 +914,13 @@
       <button type="button" id="export-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent WebM</button>
     </div>
     <p id="export-alpha-note" hidden></p>
+    <div class="export-row">
+      <button type="button" id="export-still"><i class="ti ti-photo-down" aria-hidden="true"></i> Still PNG</button>
+    </div>
+    <div class="export-row">
+      <button type="button" id="export-still-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent PNG</button>
+    </div>
+    <p id="export-still-note" hidden></p>
     <p id="export-progress" hidden></p>
     </div>
   </aside>
@@ -1251,7 +1263,10 @@
     var exportFpsInput = document.getElementById("export-fps");
     var exportBtn = document.getElementById("export");
     var exportAlphaBtn = document.getElementById("export-alpha");
+    var exportStillBtn = document.getElementById("export-still");
+    var exportStillAlphaBtn = document.getElementById("export-still-alpha");
     var exportAlphaNote = document.getElementById("export-alpha-note");
+    var exportStillNote = document.getElementById("export-still-note");
     var pendingExportAlpha = false;
     var exportDurationEl = document.getElementById("export-duration");
     var exportSizeError = document.getElementById("export-size-error");
@@ -1396,6 +1411,9 @@
       var still = currentLoopSeconds() === 0;
       exportBtn.disabled = still || exportBusy;
       if (exportAlphaBtn) exportAlphaBtn.disabled = still || exportBusy;
+      // Still PNG is the current frame, including when the spin is Still.
+      if (exportStillBtn) exportStillBtn.disabled = exportBusy;
+      if (exportStillAlphaBtn) exportStillAlphaBtn.disabled = exportBusy;
       exportDurationEl.textContent = still ? "—" : formatDuration(currentLoopSeconds());
       exportCustom.hidden = exportSizeInput.value !== "custom";
     }
@@ -2723,6 +2741,41 @@
         exportAlphaNote.textContent = msg;
       }
 
+      function showStillNote(msg) {
+        if (!exportStillNote) return;
+        if (!msg) {
+          exportStillNote.hidden = true;
+          exportStillNote.textContent = "";
+          return;
+        }
+        exportStillNote.hidden = false;
+        exportStillNote.textContent = msg;
+      }
+
+      function canvasHasAlpha(canvas) {
+        // A transparent still must leave clear pixels around the block.
+        var copy = document.createElement("canvas");
+        copy.width = canvas.width;
+        copy.height = canvas.height;
+        var ctx = copy.getContext("2d");
+        if (!ctx) return false;
+        ctx.drawImage(canvas, 0, 0);
+        var data = ctx.getImageData(0, 0, copy.width, copy.height).data;
+        for (var i = 3; i < data.length; i += 4) {
+          if (data[i] < 250) return true;
+        }
+        return false;
+      }
+
+      function canvasToPng(canvas) {
+        return new Promise(function (resolve, reject) {
+          canvas.toBlob(function (blob) {
+            if (!blob) reject(new Error("PNG export failed"));
+            else resolve(blob);
+          }, "image/png");
+        });
+      }
+
       function alphaMime() {
         if (!window.MediaRecorder) return "";
         // VP8 carried alpha in MediaRecorder first. VP9 is the fallback.
@@ -3091,6 +3144,57 @@
 
       runExport = recordWebM;
 
+      async function saveStillPng(size, transparent) {
+        // A second click can land before the buttons disable.
+        if (exportBusy) return;
+        if (transparent) showStillNote("");
+
+        exporting = true;
+        exportBusy = true;
+        panel.inert = true;
+        updateExportUi();
+        try {
+          // Current pose on screen. Do not resetOrientation: that is the
+          // WebM loop rule, and a still is the frame the Meat Bag sees.
+          renderer.setPixelRatio(1);
+          renderer.setSize(size.w, size.h, false);
+          camera.aspect = size.w / Math.max(size.h, 1);
+          camera.updateProjectionMatrix();
+          if (transparent) {
+            // Clear to empty pixels. The Background color is not transparency.
+            renderer.setClearColor(0x000000, 0);
+          } else {
+            renderer.setClearColor(settings.bg, 1);
+          }
+          renderer.render(scene, camera);
+          var canvas = renderer.domElement;
+          if (transparent && !canvasHasAlpha(canvas)) {
+            showStillNote("This browser cannot write a transparent PNG.");
+            return;
+          }
+          var blob = await canvasToPng(canvas);
+          downloadBlob(blob, transparent ? "sp1nn0r-transparent.png" : "sp1nn0r.png");
+        } finally {
+          restoreLiveView();
+          exportBusy = false;
+          panel.inert = false;
+          updateExportUi();
+        }
+      }
+
+      function askStill(transparent) {
+        if (exportBusy) return;
+        var size = readExportSize();
+        if (size.error) {
+          showSizeError(size.error);
+          return;
+        }
+        showSizeError("");
+        saveStillPng(size, transparent).catch(function (err) {
+          showError(err.message || err);
+        });
+      }
+
       exportSizeInput.addEventListener("change", function () {
         showSizeError("");
         updateExportUi();
@@ -3127,6 +3231,8 @@
       }
       exportBtn.addEventListener("click", function () { askExport(false); });
       exportAlphaBtn.addEventListener("click", function () { askExport(true); });
+      exportStillBtn.addEventListener("click", function () { askStill(false); });
+      exportStillAlphaBtn.addEventListener("click", function () { askStill(true); });
       exportCancel.addEventListener("click", function () {
         exportConfirm.close();
       });
