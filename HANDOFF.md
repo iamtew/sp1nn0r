@@ -16,7 +16,16 @@ The app is a composer: spinning block in a framed canvas, controls in dock `#pan
 
 Implementation order. Build one item at a time when asked. `ui icons` is not its own step: each UI item ships its Tabler outline icons in the same pass. Tabler 3.62.0 is already in `docs/vendor/tabler/`.
 
-No open implementation items. Landing UI, remaining ui icons, Export WebM, Export fps, Transparent WebM, the composer canvas with dock fold, the tabbed inspector, the Picture / Block split, and the Block picture settings are built.
+Decided, not built, in this order:
+
+1. still png
+2. background image or gradient
+3. intro then loop
+4. mp4 export
+5. gif export
+6. png sequence
+
+Open items stay open and unbuilt. Landing UI, remaining ui icons, Export WebM, Export fps, Transparent WebM, the composer canvas with dock fold, the tabbed inspector, the Picture / Block split, and the Block picture settings are built.
 
 No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`. The manual overview walks a Meat Bag through the composer canvas, tab bar, Fold and Unfold quiet chevrons, Picture, Block picture settings, Motion, Surface, Export, and Transparent WebM.
 
