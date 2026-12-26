@@ -3374,42 +3374,51 @@
       }
 
       function loadBgFile(file) {
-        if (exporting) return;
-        if (!file) return;
-        if (file.type && file.type.indexOf("image/") !== 0) return;
+        if (exporting) return Promise.resolve(false);
+        if (!file) return Promise.resolve(false);
+        if (file.type && file.type.indexOf("image/") !== 0) return Promise.resolve(false);
         var gen = ++bgLoadGen;
         var url = URL.createObjectURL(file);
-        var img = new Image();
-        img.onload = function () {
-          if (gen !== bgLoadGen) {
-            URL.revokeObjectURL(url);
-            return;
-          }
-          applyWhenLive(function () {
+        return new Promise(function (resolve) {
+          var img = new Image();
+          img.onload = function () {
             if (gen !== bgLoadGen) {
               URL.revokeObjectURL(url);
+              resolve(false);
               return;
             }
-            if (bgImageUrl) URL.revokeObjectURL(bgImageUrl);
-            bgImage = img;
-            bgImageUrl = url;
-            if (bgFileNameEl) bgFileNameEl.textContent = file.name;
-            bgBlob = file;
-            bgName = file.name;
-            // Keep a Fill choice made while this file was decoding.
-            if (settings.bgMode === "image") syncBgModeUi();
-            applyBackground();
-            // A prior bad background file must not linger after a good one.
-            clearBgImageError();
-            scheduleSave();
-          });
-        };
-        img.onerror = function () {
-          URL.revokeObjectURL(url);
-          if (gen !== bgLoadGen) return;
-          showError("Could not read that background image");
-        };
-        img.src = url;
+            applyWhenLive(function () {
+              if (gen !== bgLoadGen) {
+                URL.revokeObjectURL(url);
+                resolve(false);
+                return;
+              }
+              if (bgImageUrl) URL.revokeObjectURL(bgImageUrl);
+              bgImage = img;
+              bgImageUrl = url;
+              if (bgFileNameEl) bgFileNameEl.textContent = file.name;
+              bgBlob = file;
+              bgName = file.name;
+              // Keep a Fill choice made while this file was decoding.
+              if (settings.bgMode === "image") syncBgModeUi();
+              applyBackground();
+              // A prior bad background file must not linger after a good one.
+              clearBgImageError();
+              scheduleSave();
+              resolve(true);
+            });
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            if (gen !== bgLoadGen) {
+              resolve(false);
+              return;
+            }
+            showError("Could not read that background image");
+            resolve(false);
+          };
+          img.src = url;
+        });
       }
 
       function useImage(image, resampleSide) {
@@ -5350,20 +5359,25 @@
           ? loadPictureBlob(picBlob, picName, resampleSide)
           : loadDefaultImage(resampleSide);
         return pic.then(function () {
+          var bgReady;
           if (nextBgBlob) {
             bgBlob = nextBgBlob;
             bgName = nextBgName || "background";
-            loadBgFile(blobAsFile(nextBgBlob, bgName));
+            // Restore must not clear restoringSetup before this decode lands.
+            bgReady = loadBgFile(blobAsFile(nextBgBlob, bgName));
           } else {
             clearBgImage();
             syncBgModeUi();
             applyBackground();
+            bgReady = Promise.resolve();
           }
-          if (block) {
-            applyBackTexture();
-            rebuild();
-          }
-          applyBackground();
+          return bgReady.then(function () {
+            if (block) {
+              applyBackTexture();
+              rebuild();
+            }
+            applyBackground();
+          });
         });
       }
 
