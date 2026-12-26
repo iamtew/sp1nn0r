@@ -34,7 +34,6 @@ The app in `docs/app/index.html` draws the spinning block on a Three.js canvas. 
 
 Rejected. Do not bring these back:
 
-- MP4, GIF, or a PNG sequence as the opaque export.
 - Record until Stop, or a fixed length that ignores the loop.
 - Capturing the settings panel in the video.
 - Exporting while Still, including a one-frame or timed still clip.
@@ -51,7 +50,6 @@ Built.
 
 Rejected. Do not bring these back:
 
-- A PNG sequence fallback.
 - Hiding the transparent control instead of saying the browser cannot record it.
 - Treating the current Background color as transparency.
 
@@ -131,37 +129,37 @@ Rejected. Do not bring these back:
 - A package manifest or build step to use the icons.
 - Restyling the manual body as part of adding chrome icons.
 
-Open questions from market-gap research, in research rank. Rank is not a backlog. Meat Bag has not decided any of these. Do not implement until asked. Leave the Rejected lists on `## export webm` and `## transparent webm` as they are.
+Questions from market-gap research, in research rank. Rank is not a backlog. Meat Bag decided six of these: MP4 export, GIF export, still PNG, PNG sequence, intro then loop, and background image or gradient. Those six are Decided. Not built. Do not implement until asked. The other questions stay Open. Meat Bag has not decided those. The Rejected lists on `## export webm` and `## transparent webm` drop only the MP4, GIF, and PNG sequence lines those decisions override. Unrelated rejections stay, including recording a clip while Still.
 
 ## mp4 export
 
-Open. Meat Bag has not decided.
+Decided. Not built.
 
 Today `docs/app/index.html` records with `MediaRecorder` through `webmMime`, `alphaMime`, and `recordWebM`. `#export` writes an opaque WebM. `#export-alpha` writes Transparent WebM. `webmMime` and `alphaMime` call `MediaRecorder.isTypeSupported` for WebM types only. `spec/spec.md` Export writes WebM.
 
-Open: whether a Meat Bag can also download MP4 from this page. Browser MP4 recording is not universal. Whether the page would have to test `isTypeSupported` is part of that open question.
+Decided: a Meat Bag can also download MP4 from this page. Browser MP4 recording is not universal. The page tests `isTypeSupported`. If this browser cannot record MP4, keep the control and say this browser cannot record MP4. Do not hide it.
 
-This conflicts with the built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opaque export." That conflict is open. Do not reverse that rejection until Meat Bag decides.
+The built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opaque export" is reversed for MP4. Remaining Export rejections stay, including recording a clip while Still. Do not hide the MP4 control when this browser cannot record MP4.
 
 ## gif export
 
-Open. Meat Bag has not decided.
+Decided. Not built.
 
 Today export is WebM only: `#export` and `#export-alpha` in `docs/app/index.html`. `#file` accepts `image/png,image/webp,image/gif,image/jpeg,image/*` as a source picture. That GIF is an upload, not an export.
 
-Open: whether a Meat Bag can download a GIF of the spin. GIF alpha is 1-bit, so soft silhouette edges would look worse than Transparent WebM. That quality gap is part of the open question.
+Decided: a Meat Bag can download a GIF of the spin. Ship both opaque GIF and transparent GIF, and say the edges are hard because GIF alpha is 1-bit.
 
-This conflicts with the built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opaque export." That conflict is open. Do not reverse that rejection until Meat Bag decides.
+The built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opaque export" is reversed for GIF. Remaining Export rejections stay, including recording a clip while Still. Do not ship only opaque GIF or only transparent GIF. Do not hide the 1-bit edge fact.
 
 ## still png
 
-Open. Meat Bag has not decided.
+Decided. Not built.
 
 Today Still is a Rotation preset (`#preset` value `still`, `PRESETS.still`). `loopSeconds` returns 0 when every axis is still. `updateExportUi` disables `#export` and `#export-alpha` when `currentLoopSeconds()` is 0. `askExport` returns when duration is not greater than 0. There is no still download. `spec/spec.md` says Still disables Export and Transparent WebM.
 
-Open: whether a Meat Bag can download a still PNG of the current frame, including a transparent still.
+Decided: a Meat Bag can download a still PNG of the current frame, including a transparent still.
 
-The built `## export webm` Rejected line "Exporting while Still, including a one-frame or timed still clip" stays. That line is about recording a clip while Still. A still PNG download is a different open question. Do not reverse the clip rejection.
+The built `## export webm` Rejected line "Exporting while Still, including a one-frame or timed still clip" stays. That line is about recording a clip while Still. A still PNG download is a different decision. Do not reverse the clip rejection.
 
 ## svg upload
 
@@ -221,29 +219,33 @@ Open: whether optional metal or gloss materials belong on this picture-on-a-bloc
 
 ## intro then loop
 
-Open. Meat Bag has not decided.
+Decided. Not built.
 
 Today Motion is bipolar X/Y/Z speed and Rotation presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still (`#preset`, `PRESETS`). `recordWebM` records one full loop from `resetOrientation`. Still disables Export.
 
-Open: whether a Meat Bag can play an intro or one-shot motion, then a loop. Current Export records one full spin loop and refuses Still. How an intro would sit with that loop is part of the open question.
+Decided: a Meat Bag can play coin flip, float, and rock, then the current spin loop. Current Export records one full spin loop and refuses Still. The intro sits before that loop.
+
+The built `## export webm` Rejected line "Exporting while Still, including a one-frame or timed still clip" stays. Do not record a clip while Still. Do not replace the current spin loop with the intro.
 
 ## png sequence
 
-Open. Meat Bag has not decided.
+Decided. Not built.
 
 Today export downloads one WebM through `downloadBlob`. Transparent WebM checks a decoded frame for clear pixels (`webmHasAlpha`). There is no frame download.
 
-Open: whether a Meat Bag can download a PNG sequence or frames for an editor when WebM alpha fails in a given browser or NLE.
+Decided: a Meat Bag can download a PNG sequence or frames for an editor when WebM alpha fails in a given browser or NLE.
 
-This conflicts with the built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opaque export" and the built `## transparent webm` Rejected line "A PNG sequence fallback." Those conflicts are open. Do not reverse those rejections until Meat Bag decides.
+The built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opaque export" and the built `## transparent webm` Rejected line "A PNG sequence fallback" are reversed. Remaining rejections stay: hiding the transparent control instead of saying the browser cannot record it, and treating the current Background color as transparency. Recording a clip while Still stays rejected.
 
 ## background image or gradient
 
-Open. Meat Bag has not decided.
+Decided. Not built.
 
 Today Background is a solid colour: `#bg-chip`, `#bg-hex`, `settings.bg`, `applyBackground`. `spec/spec.md` says Background paints the page, the frame, and the clear color. Transparent WebM does not treat Background as transparency.
 
-Open: whether Surface can use a background image or gradient besides that solid colour.
+Decided: Surface can use a background image or gradient besides that solid colour. Transparent export still does not treat Background as transparency.
+
+The built `## transparent webm` Rejected line "Treating the current Background color as transparency" stays. Do not treat a background image or gradient as transparency.
 
 ## typed word as the block
 
