@@ -32,7 +32,7 @@ Intro is None, Coin flip, Float, or Rock. Default None. A chosen intro plays onc
 
 ## Panel
 
-The app is a composer: the spinning block sits in a framed canvas, and the controls sit in a dock. The dock is `#panel`. It holds Image, Thickness, Intro, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, per-control Reset, and Fold. Those controls keep their existing ids. The dock groups them as Picture, Block, Motion, Surface, and Export on one tab bar. Open and folded, that bar keeps the same icons, labels, spacing, and gold selected state. Fold and Unfold are quiet chevrons on that bar, with accessible names Fold and Unfold. They sit on the bar with no button fill and no heavy border. One section body shows at a time. Picture is the first tab and holds only the image upload. Block holds Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, and their Resets. The chosen tab is remembered. Image uses `#file` behind a labeled control. Dock chrome is rich gold on warm graphite. Gold sparkle sits on that chrome.
+The app is a composer: the spinning block sits in a framed canvas, and the controls sit in a dock. The dock is `#panel`. It holds Image, Thickness, Intro, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, per-control Reset, Fold, and Projects. Those controls keep their existing ids. The dock groups them as Picture, Block, Motion, Surface, and Export on one tab bar. Open and folded, that bar keeps the same icons, labels, spacing, and gold selected state. Fold and Unfold are quiet chevrons on that bar, with accessible names Fold and Unfold. They sit on the bar with no button fill and no heavy border. One section body shows at a time. Picture is the first tab and holds only the image upload. Block holds Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, and their Resets. The chosen tab is remembered. Image uses `#file` behind a labeled control. Dock chrome is rich gold on warm graphite. Gold sparkle sits on that chrome. Projects sits in the dock header and opens the project management view.
 
 The canvas frame uses the current export width and height. Fit scales that frame to the largest size that sits in the pasteboard stage. Changing Size or Custom width and height reshapes the frame at once. When the pasteboard aspect differs from the export aspect, Fit leaves letterbox or pillarbox bars on the pasteboard. Those bars are view chrome. They are not recorded. The frame interior is the Background fill. The pasteboard is quiet graphite, with a gold hairline on the frame. Sparkle stays off the live frame.
 
@@ -45,6 +45,12 @@ Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, and Fro
 Color chips unfold pickers. Each color also has a hex field. Background paints the page, the frame, and the clear color. Fill is Color, Gradient, or Image. Color is the solid Background colour. Gradient runs from that colour to a second colour, Top to bottom, Left to right, or Diagonal. Image covers the frame. A Background image or gradient is not transparency.
 
 Panel labels, each Reset, the color chips, the inspector tabs, the rail sections, and the drop overlay show Tabler outline icons beside the existing words. Fold and Unfold are Tabler outline chevrons.
+
+## Projects
+
+A reload keeps the current setup on this device: the picture, the knobs, the Background fill, and the export size and frame rate. Small settings live in localStorage. Pictures are often too big for localStorage, so project files live in IndexedDB.
+
+Projects opens a management view. A person can create, save, load, rename, and delete named projects. The view says the projects stay in this browser, and that clearing site data or a cache wipe deletes them. The view also says small settings can live in localStorage, and that pictures are often too big for localStorage, so project files are stored in IndexedDB. There is no account and no server. New controls show Tabler outline icons beside the words.
 
 ## Export
 

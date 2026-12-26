@@ -12,7 +12,7 @@ The spinning block sits in a framed canvas on a graphite stage. The frame matche
 
 ## Controls
 
-The controls sit in a dock. Picture, Block, Motion, Surface, and Export share one tab bar. One tab shows at a time. The dock remembers the tab you last used. First visit opens Picture, with the dock open.
+The controls sit in a dock. Picture, Block, Motion, Surface, and Export share one tab bar. One tab shows at a time. The dock remembers the tab you last used. First visit opens Picture, with the dock open. Projects sits in the dock header.
 
 Fold and Unfold are quiet chevrons on that bar. On a desktop, Fold points left and Unfold points right. On a narrow portrait screen, Fold points down and Unfold points up.
 
@@ -24,7 +24,13 @@ Labels and buttons show an icon beside the words. Fold and Unfold are quiet chev
 
 ## Picture
 
-The page starts with `smiley.png`. Pick another image with the labeled Image control on the Picture tab, or drop a file on the page. Reset on that tab restores `smiley.png`. The block is traced from clear pixels. A picture with no clear pixels, such as a JPEG photo, becomes a rectangle. An animated GIF becomes one still, the first frame.
+The page starts with `smiley.png`. Pick another image with the labeled Image control on the Picture tab, or drop a file on the page. Reset on that tab restores `smiley.png`. The block is traced from clear pixels. A picture with no clear pixels, such as a JPEG photo, becomes a rectangle. An animated GIF becomes one still, the first frame. A reload keeps the picture and the knobs you last used.
+
+## Projects
+
+Projects sits in the dock header. It opens a view to create, save, load, rename, and delete named projects. The current setup is kept across reload even before you name a project.
+
+Projects stay in this browser. Clearing site data or a cache wipe deletes them. Small settings can live in localStorage. Pictures are often too big for localStorage, so project files are stored in IndexedDB. There is no account and no server.
 
 ## Block
 
