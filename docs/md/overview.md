@@ -8,7 +8,7 @@ The landing is brass. Open, Manual, and GitHub keep their words and show an icon
 
 ## Canvas
 
-The spinning block sits in a framed canvas on a graphite stage. The frame matches the export size. The stage scales that frame to the largest size that fits. Changing Size reshapes the frame. Letterbox bars around the frame stay on screen; they are not in the WebM. The inside of the frame uses the Background fill.
+The spinning block sits in a framed canvas on a graphite stage. The frame matches the export size. The stage scales that frame to the largest size that fits. Changing Size reshapes the frame. Letterbox bars around the frame stay on screen; they are not recorded. The inside of the frame uses the Background fill.
 
 ## Controls
 
