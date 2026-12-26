@@ -8,7 +8,7 @@ The landing is brass. Open, Manual, and GitHub keep their words and show an icon
 
 ## Canvas
 
-The spinning block sits in a framed canvas on a graphite stage. The frame matches the export size. The stage scales that frame to the largest size that fits. Changing Size reshapes the frame. Letterbox bars around the frame stay on screen; they are not in the WebM. The inside of the frame uses the Background color.
+The spinning block sits in a framed canvas on a graphite stage. The frame matches the export size. The stage scales that frame to the largest size that fits. Changing Size reshapes the frame. Letterbox bars around the frame stay on screen; they are not in the WebM. The inside of the frame uses the Background fill.
 
 ## Controls
 
@@ -46,7 +46,7 @@ X, Y, and Z speeds are bipolar: negative is the other direction, zero is still.
 
 Back, Side color, and Background sit on the Surface tab.
 
-Back is one of Mirror, Cardboard, Faded print, or Dark wash. Side color starts sampled from the silhouette edge; pick a chip or type a hex value to lock a color. Background paints the page and the frame. Color chips unfold the pickers. Each color also has a hex field.
+Back is one of Mirror, Cardboard, Faded print, or Dark wash. Side color starts sampled from the silhouette edge; pick a chip or type a hex value to lock a color. Background paints the page and the frame. Fill is Color, Gradient, or Image. Color is the solid Background colour. Gradient runs from that colour to a second colour; pick Top to bottom, Left to right, or Diagonal. Image covers the frame. Color chips unfold the pickers. Each color also has a hex field.
 
 ## Export
 
@@ -54,6 +54,6 @@ Size, Frame rate, Export, Transparent WebM, Still PNG, and Transparent PNG sit o
 
 Pick a size and a frame rate, then Export. The size is the file resolution, and the live frame uses that same aspect. Default is 1920×1080 at 60 fps. Custom sizes must be even, from 256 to 3840. A duration sits next to Export and follows the spin. Still cannot export a video. Export asks you to confirm that length, then records one loop from the starting orientation. The file is an opaque WebM of the spinning block only.
 
-Transparent WebM uses the same size, frame rate, duration, and confirm. It records empty pixels around the block. Background is not treated as transparency. If this browser cannot record that alpha, the page says so and keeps the control visible.
+Transparent WebM uses the same size, frame rate, duration, and confirm. It records empty pixels around the block. Background is not treated as transparency, including a gradient or image. If this browser cannot record that alpha, the page says so and keeps the control visible.
 
-Still PNG downloads the current frame as a PNG at the chosen size. Transparent PNG does the same with empty pixels around the block. Both stay available while Still. Frame rate does not change a still.
+Still PNG downloads the current frame as a PNG at the chosen size. Transparent PNG does the same with empty pixels around the block. Background is not treated as transparency, including a gradient or image. Both stay available while Still. Frame rate does not change a still.

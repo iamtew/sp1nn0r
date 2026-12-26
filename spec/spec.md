@@ -32,7 +32,7 @@ Presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still. Ch
 
 The app is a composer: the spinning block sits in a framed canvas, and the controls sit in a dock. The dock is `#panel`. It holds Image, Thickness, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, per-control Reset, and Fold. Those controls keep their existing ids. The dock groups them as Picture, Block, Motion, Surface, and Export on one tab bar. Open and folded, that bar keeps the same icons, labels, spacing, and brass selected state. Fold and Unfold are quiet chevrons on that bar, with accessible names Fold and Unfold. They sit on the bar with no button fill and no heavy border. One section body shows at a time. Picture is the first tab and holds only the image upload. Block holds Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, and their Resets. The chosen tab is remembered. Image uses `#file` behind a labeled control. Dock chrome is bold brass on warm graphite.
 
-The canvas frame uses the current export width and height. Fit scales that frame to the largest size that sits in the pasteboard stage. Changing Size or Custom width and height reshapes the frame at once. When the pasteboard aspect differs from the export aspect, Fit leaves letterbox or pillarbox bars on the pasteboard. Those bars are view chrome. They are not in the WebM. The frame interior is the Background color. The pasteboard is quiet graphite, with a brass hairline on the frame.
+The canvas frame uses the current export width and height. Fit scales that frame to the largest size that sits in the pasteboard stage. Changing Size or Custom width and height reshapes the frame at once. When the pasteboard aspect differs from the export aspect, Fit leaves letterbox or pillarbox bars on the pasteboard. Those bars are view chrome. They are not in the WebM. The frame interior is the Background fill. The pasteboard is quiet graphite, with a brass hairline on the frame.
 
 On a desktop screen the dock sits beside the canvas. Fold collapses the dock to a slim rail that stays on screen. The rail is that same tab bar: Picture, Block, Motion, Surface, and Export, plus Unfold. Clicking a section on the rail unfolds the dock onto that tab. Fold state of the dock is remembered. First visit starts with the dock open. `?ui=0` is ignored.
 
@@ -40,19 +40,19 @@ On a narrow portrait screen the canvas comes first. The inspector is a bottom sh
 
 Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, and Front contrast sliders fill from the left. X, Y, and Z speed sliders fill from zero: left is reverse, right is forward. Click a slider value to type a number. Double-click a slider track to reset that knob. The Reset buttons stay.
 
-Color chips unfold pickers. Each color also has a hex field. Background paints the page, the frame, and the clear color.
+Color chips unfold pickers. Each color also has a hex field. Background paints the page, the frame, and the clear color. Fill is Color, Gradient, or Image. Color is the solid Background colour. Gradient runs from that colour to a second colour, Top to bottom, Left to right, or Diagonal. Image covers the frame. A Background image or gradient is not transparency.
 
 Panel labels, each Reset, the color chips, the inspector tabs, the rail sections, and the drop overlay show Tabler outline icons beside the existing words. Fold and Unfold are Tabler outline chevrons.
 
 ## Export
 
-Export writes an opaque WebM of the canvas only. Transparent WebM writes the same canvas with empty pixels around the block, so the spinning block can sit on other footage. The Background color is not transparency. One size picker writes the export width and height. Default is 1920×1080. Presets: YouTube 1280×720, 1920×1080, 2560×1440, 3840×2160; Shorts / Reels / TikTok 720×1280, 1080×1920, 1440×2560, 2160×3840; Square 1080×1080; Custom. Custom width and height each run from 256 to 3840. An odd size is rejected. The size is not rounded.
+Export writes an opaque WebM of the canvas only. Transparent WebM writes the same canvas with empty pixels around the block, so the spinning block can sit on other footage. The Background fill is not transparency. One size picker writes the export width and height. Default is 1920×1080. Presets: YouTube 1280×720, 1920×1080, 2560×1440, 3840×2160; Shorts / Reels / TikTok 720×1280, 1080×1920, 1440×2560, 2160×3840; Square 1080×1080; Custom. Custom width and height each run from 256 to 3840. An odd size is rejected. The size is not rounded.
 
 Frame rate is a named list: 23.976, 24, 25, 29.97, 30, 59.94, 60. Default 60.
 
 A live duration sits next to Export. It follows the current spin. Size and fps do not change that time. Still disables Export and Transparent WebM. Clicking either control asks to confirm that same length. Cancel downloads nothing. Confirm restores origin orientation, then records one full loop at the chosen pixel size and fps. The camera aspect follows the export size, so a 9:16 file is tall. The live frame already uses that same aspect. Fit letterbox on the pasteboard is not recorded.
 
-Still PNG writes the current frame as a PNG at the chosen pixel size. Transparent PNG writes that same frame with empty pixels around the block. The Background color is not transparency. Still PNG and Transparent PNG stay available while Still. They do not record a clip. Frame rate does not change a still. The pose is the frame on screen.
+Still PNG writes the current frame as a PNG at the chosen pixel size. Transparent PNG writes that same frame with empty pixels around the block. The Background fill is not transparency. Still PNG and Transparent PNG stay available while Still. They do not record a clip. Frame rate does not change a still. The pose is the frame on screen.
 
 If this browser cannot record transparent WebM, the page says so. The Transparent WebM control stays visible. The page does not download an opaque file in its place.
 
