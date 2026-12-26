@@ -4125,6 +4125,8 @@
 
       function askExport(transparent, mp4, gif, pngseq) {
         if (exportBusy) return;
+        // Size errors never reach recordWebM, so clear a leftover MP4 note here.
+        if (mp4) showMp4Note("");
         var duration = currentExportSeconds();
         if (!(duration > 0)) return;
         var size = readExportSize();
