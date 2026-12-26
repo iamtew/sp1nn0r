@@ -146,8 +146,9 @@
     }
 
     function applyMotion() {
+      // A second change event must not stack another tick on the ticker.
+      app.ticker.remove(tick);
       if (reducedMotion()) {
-        app.ticker.remove(tick);
         app.ticker.stop();
         paintStatic();
       } else {
