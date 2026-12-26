@@ -1,6 +1,6 @@
 # Overview
 
-sp1nn0r turns a picture into a thick silhouette and spins it.
+Spimage turns a picture into a thick silhouette and spins it.
 
 Open the app from the landing page, or go to `app/` on the docs site. `just docs` serves http://localhost:8000/app/ with python3. If python3 is missing, run `python -m http.server 8000 --directory docs`.
 
