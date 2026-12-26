@@ -1518,7 +1518,9 @@
 
     function restartIntro() {
       motionClock = 0;
-      if (introSeconds() > 0) resetOrientation();
+      // None and a new intro both start from origin. Coin flip writes
+      // rotation.x, so leaving the mid-flip pose would keep the block on its side.
+      resetOrientation();
     }
 
     function parseSide(text) {
@@ -3088,6 +3090,7 @@
           settings.intro = DEFAULTS.intro;
           introInput.value = settings.intro;
           motionClock = 0;
+          resetOrientation();
           updateExportUi();
         } else if (which === "spinX") {
           settings.spinX = DEFAULTS.spinX;

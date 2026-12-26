@@ -28,7 +28,7 @@ Each axis has a bipolar speed. Negative is the other direction. Zero is still.
 
 Presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still. Choosing a preset sets the three speeds and restores origin orientation. Moving a speed slider that no longer matches a preset shows Custom.
 
-Intro is None, Coin flip, Float, or Rock. Default None. A chosen intro plays once from origin, then the current spin loop. None keeps the current loop. The intro does not replace that loop.
+Intro is None, Coin flip, Float, or Rock. Default None. A chosen intro plays once from origin, then the current spin loop. None keeps the current loop. Choosing None, or Reset on Intro, restores origin so a mid-flip pose does not stay on screen. The intro does not replace that loop.
 
 ## Panel
 
