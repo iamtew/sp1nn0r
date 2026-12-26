@@ -551,6 +551,8 @@
     }
     #export-confirm,
     #projects {
+      /* Dialogs sit outside #panel, so they need their own border-box. */
+      box-sizing: border-box;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 1rem 1.1rem;
@@ -568,40 +570,46 @@
       gap: 0.45rem;
     }
     #projects {
-      max-width: 24rem;
+      max-width: min(26rem, calc(100% - 1.5rem));
       width: calc(100% - 1.5rem);
-      max-height: min(36rem, 86dvh);
+      max-height: min(38rem, 88dvh);
       overflow: auto;
+      padding: 1.3rem 1.4rem 1.35rem;
     }
+    #projects button,
+    #project-list li { box-sizing: border-box; }
     #projects h2 {
-      margin: 0 0 0.55rem;
+      margin: 0 0 0.9rem;
       font-size: 1.05rem;
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.4rem;
     }
     #projects h2 .ti { color: var(--brass-lit); }
     #project-warn,
     #project-store,
     #project-note,
     #project-current {
-      margin: 0 0 0.5rem;
+      margin: 0 0 0.8rem;
       color: var(--muted);
       font-size: 0.8rem;
+      line-height: 1.5;
     }
     #project-warn { color: #e0b4a0; }
     #project-name-row {
       display: flex;
       flex-direction: column;
-      gap: 0.15rem;
-      margin: 0.35rem 0 0.5rem;
+      gap: 0.4rem;
+      margin: 0.7rem 0 0.85rem;
       color: var(--muted);
       font-size: 0.75rem;
     }
     #project-name {
+      box-sizing: border-box;
       width: 100%;
+      max-width: 100%;
       margin: 0;
-      padding: 0.32rem 0.45rem;
+      padding: 0.5rem 0.7rem;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: #120f08;
@@ -611,28 +619,32 @@
     #project-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
-      margin: 0 0 0.65rem;
+      gap: 0.6rem;
+      margin: 0.1rem 0 0.95rem;
     }
     #project-actions button,
     #project-list button,
     #projects .actions button {
       display: inline-flex;
       align-items: center;
-      gap: 0.28rem;
+      gap: 0.35rem;
+    }
+    #projects .actions {
+      margin-top: 0.25rem;
+      gap: 0.6rem;
     }
     #project-list {
       list-style: none;
-      margin: 0 0 0.75rem;
+      margin: 0 0 0.95rem;
       padding: 0;
     }
     #project-list li {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.35rem;
-      margin: 0 0 0.4rem;
-      padding: 0.4rem 0.45rem;
+      gap: 0.5rem;
+      margin: 0 0 0.55rem;
+      padding: 0.6rem 0.7rem;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: #120f08;
@@ -645,7 +657,7 @@
     }
     #project-list .project-name[aria-current="true"] { color: var(--brass-lit); }
     #project-empty {
-      margin: 0 0 0.75rem;
+      margin: 0 0 0.95rem;
       color: var(--muted);
       font-size: 0.8rem;
     }
