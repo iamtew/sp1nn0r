@@ -2820,6 +2820,19 @@
         if (bgFileNameEl) bgFileNameEl.textContent = "Choose image";
       }
 
+      function applyWhenLive(fn) {
+        // Decode can finish after a still or clip starts. Keep that export
+        // on the frame that was on screen, then apply the new picture.
+        if (!exporting) {
+          fn();
+          return;
+        }
+        requestAnimationFrame(function wait() {
+          if (exporting) requestAnimationFrame(wait);
+          else fn();
+        });
+      }
+
       function loadBgFile(file) {
         if (exporting) return;
         if (!file) return;
@@ -2832,13 +2845,19 @@
             URL.revokeObjectURL(url);
             return;
           }
-          if (bgImageUrl) URL.revokeObjectURL(bgImageUrl);
-          bgImage = img;
-          bgImageUrl = url;
-          if (bgFileNameEl) bgFileNameEl.textContent = file.name;
-          settings.bgMode = "image";
-          syncBgModeUi();
-          applyBackground();
+          applyWhenLive(function () {
+            if (gen !== bgLoadGen) {
+              URL.revokeObjectURL(url);
+              return;
+            }
+            if (bgImageUrl) URL.revokeObjectURL(bgImageUrl);
+            bgImage = img;
+            bgImageUrl = url;
+            if (bgFileNameEl) bgFileNameEl.textContent = file.name;
+            settings.bgMode = "image";
+            syncBgModeUi();
+            applyBackground();
+          });
         };
         img.onerror = function () {
           URL.revokeObjectURL(url);
@@ -2869,7 +2888,10 @@
         var img = new Image();
         img.onload = function () {
           if (gen !== loadGen) return;
-          useImage(img, true);
+          applyWhenLive(function () {
+            if (gen !== loadGen) return;
+            useImage(img, true);
+          });
         };
         img.onerror = function () {
           if (gen !== loadGen) return;
@@ -2888,7 +2910,10 @@
         img.onload = function () {
           URL.revokeObjectURL(url);
           if (gen !== loadGen) return;
-          useImage(img, true);
+          applyWhenLive(function () {
+            if (gen !== loadGen) return;
+            useImage(img, true);
+          });
         };
         img.onerror = function () {
           URL.revokeObjectURL(url);
