@@ -12,7 +12,7 @@ The landing is brass, not teal. Open, Manual, and GitHub keep their words and sh
 
 ## Block
 
-The opaque silhouette of the picture is traced from alpha, extruded through a thickness, and drawn as a block. A picture with no clear pixels becomes a rectangle. An animated GIF becomes one still, the first frame.
+The opaque silhouette of the picture is traced from alpha, extruded through a thickness, and drawn as a block. The trace uses a mask no larger than 256 pixels on the longest side. A large upload gets a coarser outline. A picture with no clear pixels becomes a rectangle. An animated GIF becomes one still, the first frame.
 
 - Front: the picture.
 - Back: the same picture, mirrored, with one of Mirror, Cardboard, Faded print, or Dark wash.

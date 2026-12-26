@@ -30,7 +30,7 @@ The page starts with `smiley.png`. Pick another image with the labeled Image con
 
 These sit on the Block tab, with their Resets.
 
-Thickness sets how deep the silhouette is extruded. Alpha cutoff decides which pixels count as opaque. Edge softness blurs the silhouette before the cutoff, so the rim is less jagged. Outline width draws a rim around the picture in the side color. Front brightness and Front contrast grade the front picture. Crop or fit places the upload: Fit keeps the whole picture, Crop takes the center square.
+Thickness sets how deep the silhouette is extruded. Alpha cutoff decides which pixels count as opaque. Edge softness blurs the silhouette before the cutoff, so the rim is less jagged. The silhouette trace is capped at 256 pixels on the longest side, so a large upload gets a coarser outline. Outline width draws a rim around the picture in the side color. Front brightness and Front contrast grade the front picture. Crop or fit places the upload: Fit keeps the whole picture, Crop takes the center square.
 
 Defaults: Thickness 0.18, Alpha cutoff 128, Edge softness 0, Outline width 0, Front brightness 1, Front contrast 1, Fit.
 
