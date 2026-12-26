@@ -4131,6 +4131,8 @@
         if (mp4) showMp4Note("");
         // Size errors never reach recordGif, so clear a leftover GIF note here.
         if (gif) showGifNote("");
+        // Size errors never reach recordPngSeq, so clear a leftover PNG sequence note here.
+        if (pngseq) showPngSeqNote("");
         var size = readExportSize();
         if (size.error) {
           showSizeError(size.error);
