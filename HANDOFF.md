@@ -22,7 +22,7 @@ Open items stay open and unbuilt. Landing UI, remaining ui icons, Export WebM, E
 
 No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`. The manual overview walks a Meat Bag through the composer canvas, tab bar, Fold and Unfold quiet chevrons, Picture, Block picture settings, Motion, Intro, Surface, Background Fill, Export, Transparent WebM, MP4, GIF, Transparent GIF, PNG sequence, Transparent PNG sequence, Still PNG, and Transparent PNG.
 
-Work-check fixes on master: manual page loads ignore a stale fetch; Export refuses a second record and freezes the panel for the confirmed loop; transparent alpha check waits for a decoded frame; Still PNG clears a leftover fail note; a picture load waits until a still finishes; Background fill clears a leftover image fail note; Fill stays put when a background file finishes decoding late.
+Work-check fixes on master: manual page loads ignore a stale fetch; Export refuses a second record and freezes the panel for the confirmed loop; transparent alpha check waits for a decoded frame; Still PNG clears a leftover fail note; a picture load waits until a still finishes; Background fill clears a leftover image fail note; Fill stays put when a background file finishes decoding late; overview says a chosen intro plays once from origin.
 
 UI controls use Tabler Icons, outline, from `docs/vendor/`. A new UI feature gets an icon in the same pass. Do not load Tabler from a CDN. See ui icons.
 
