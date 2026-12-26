@@ -248,8 +248,9 @@
       font-variant-numeric: tabular-nums;
       text-align: right;
     }
-    /* Native file control stays #file. The label is the visible chrome. */
-    #file {
+    /* Native file control stays #file. Background image uses #bg-file the same way. */
+    #file,
+    #bg-file {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -275,17 +276,24 @@
     }
     .file-pick .ti { color: var(--brass-lit); }
     .file-pick:hover { border-color: var(--brass); }
-    .file-pick #file-name {
+    .file-pick #file-name,
+    .file-pick #bg-file-name {
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     #file:focus-visible + .file-pick,
+    #bg-file:focus-visible + .file-pick,
     .file-pick:focus-within {
       outline: 2px solid var(--brass-lit);
       outline-offset: 1px;
     }
+    #bg-grad[hidden],
+    #bg-image[hidden] { display: none; }
+    #bg-fill-head,
+    #bg-grad,
+    #bg-image { margin-top: 0.45rem; }
     #panel select {
       width: 100%;
       margin-top: 0.2rem;
@@ -595,6 +603,7 @@
       .file-pick,
       #panel select,
       #panel input.hex,
+      #bg2-chip,
       #panel input.px,
       #export,
       #export-alpha,
@@ -862,6 +871,41 @@
       <div class="picker-fold" id="bg-fold" hidden>
         <div class="picker" id="bg-picker"></div>
       </div>
+      <div class="ctrl-head" id="bg-fill-head">
+        <span class="lbl"><i class="ti ti-layers-intersect" aria-hidden="true"></i> Fill</span>
+      </div>
+      <select id="bg-mode" aria-label="Background fill">
+        <option value="color" selected>Color</option>
+        <option value="gradient">Gradient</option>
+        <option value="image">Image</option>
+      </select>
+      <div id="bg-grad" hidden>
+        <div class="ctrl-head">
+          <span class="lbl"><i class="ti ti-gradienter" aria-hidden="true"></i> Gradient end</span>
+        </div>
+        <div class="color-row">
+          <i class="ti ti-color-swatch" aria-hidden="true"></i>
+          <button type="button" class="chip" id="bg2-chip" aria-expanded="false" aria-controls="bg2-fold" title="Show gradient end color picker">
+            <span class="swatch" id="bg2-swatch"></span>
+          </button>
+          <input id="bg2-hex" class="hex" type="text" maxlength="7" spellcheck="false" value="#c4a15a" aria-label="Gradient end color hex">
+        </div>
+        <div class="picker-fold" id="bg2-fold" hidden>
+          <div class="picker" id="bg2-picker"></div>
+        </div>
+        <div class="ctrl-head">
+          <span class="lbl"><i class="ti ti-gradienter" aria-hidden="true"></i> Direction</span>
+        </div>
+        <select id="bg-dir" aria-label="Gradient direction">
+          <option value="top" selected>Top to bottom</option>
+          <option value="left">Left to right</option>
+          <option value="diag">Diagonal</option>
+        </select>
+      </div>
+      <div id="bg-image" hidden>
+        <input id="bg-file" type="file" accept="image/png,image/webp,image/gif,image/jpeg,image/*" aria-label="Background image">
+        <label class="file-pick" for="bg-file"><i class="ti ti-photo-up" aria-hidden="true"></i> <span id="bg-file-name">Choose image</span></label>
+      </div>
     </div>
     </div>
 
@@ -951,6 +995,9 @@
       preset: "y",
       back: "mirror",
       bg: "#111111",
+      bgMode: "color",
+      bg2: "#c4a15a",
+      bgDir: "top",
       cutoff: 128,
       softness: 0,
       outline: 0,
@@ -1009,6 +1056,9 @@
       back: DEFAULTS.back,
       side: "#2ec8d4",
       bg: DEFAULTS.bg,
+      bgMode: DEFAULTS.bgMode,
+      bg2: DEFAULTS.bg2,
+      bgDir: DEFAULTS.bgDir,
       cutoff: DEFAULTS.cutoff,
       softness: DEFAULTS.softness,
       outline: DEFAULTS.outline,
@@ -1037,14 +1087,25 @@
     var loadGen = 0;
     var sidePicker = null;
     var bgPicker = null;
+    var bg2Picker = null;
     var sideHexInput = document.getElementById("side-hex");
     var bgHexInput = document.getElementById("bg-hex");
+    var bg2HexInput = document.getElementById("bg2-hex");
     var sideSwatch = document.getElementById("side-swatch");
     var bgSwatch = document.getElementById("bg-swatch");
+    var bg2Swatch = document.getElementById("bg2-swatch");
     var sideChip = document.getElementById("side-chip");
     var bgChip = document.getElementById("bg-chip");
+    var bg2Chip = document.getElementById("bg2-chip");
     var sideFold = document.getElementById("side-fold");
     var bgFold = document.getElementById("bg-fold");
+    var bg2Fold = document.getElementById("bg2-fold");
+    var bgModeInput = document.getElementById("bg-mode");
+    var bgDirInput = document.getElementById("bg-dir");
+    var bgGradEl = document.getElementById("bg-grad");
+    var bgImageEl = document.getElementById("bg-image");
+    var bgFileInput = document.getElementById("bg-file");
+    var bgFileNameEl = document.getElementById("bg-file-name");
 
     function showError(msg) {
       console.error(msg);
@@ -1520,6 +1581,19 @@
       settings.bg = hex;
       paintChip(bgSwatch, bgHexInput, hex);
       if (bgPicker) bgPicker.color.hexString = hex;
+    }
+
+    function setBg2Picker(hex) {
+      settings.bg2 = hex;
+      paintChip(bg2Swatch, bg2HexInput, hex);
+      if (bg2Picker) bg2Picker.color.hexString = hex;
+    }
+
+    function syncBgModeUi() {
+      bgModeInput.value = settings.bgMode;
+      bgDirInput.value = settings.bgDir;
+      bgGradEl.hidden = settings.bgMode !== "gradient";
+      bgImageEl.hidden = settings.bgMode !== "image";
     }
 
     function resetOrientation() {
@@ -2169,6 +2243,9 @@
         renderer.setSize(fitted.w, fitted.h, false);
         camera.aspect = size.w / Math.max(size.h, 1);
         camera.updateProjectionMatrix();
+        // Gradient and image fills follow the drawing-buffer size.
+        // The first resize runs before the fill canvas exists.
+        if (bgFillCanvas) applyOpaqueBackground();
       }
       window.addEventListener("resize", resize);
       // Mobile browser chrome changes the visual viewport without always
@@ -2331,10 +2408,142 @@
         camera.position.z = Math.max(1.6, radius / Math.sin(THREE.MathUtils.degToRad(20)) * 1.05);
       }
 
-      function applyBackground() {
-        document.body.style.background = settings.bg;
-        frameEl.style.background = settings.bg;
+      var bgTexture = null;
+      var bgImage = null;
+      var bgImageUrl = "";
+      var bgLoadGen = 0;
+      var bgFillCanvas = document.createElement("canvas");
+
+      function disposeBgTexture() {
+        if (!bgTexture) return;
+        bgTexture.dispose();
+        bgTexture = null;
+      }
+
+      function paintCover(ctx, image, w, h) {
+        var iw = image.naturalWidth || image.width;
+        var ih = image.naturalHeight || image.height;
+        if (!(iw > 0) || !(ih > 0)) return;
+        var scale = Math.max(w / iw, h / ih);
+        var dw = iw * scale;
+        var dh = ih * scale;
+        ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      }
+
+      // Paint the opaque fill. Transparent export never calls this.
+      function fillBgCanvas(ctx, w, h, mode, color, color2, dir, image) {
+        if (mode === "gradient") {
+          var g;
+          if (dir === "left") g = ctx.createLinearGradient(0, 0, w, 0);
+          else if (dir === "diag") g = ctx.createLinearGradient(0, 0, w, h);
+          else g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, color);
+          g.addColorStop(1, color2);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          return;
+        }
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, w, h);
+        if (mode === "image" && image) paintCover(ctx, image, w, h);
+      }
+
+      function selfCheckBgFill() {
+        var canvas = document.createElement("canvas");
+        canvas.width = 4;
+        canvas.height = 4;
+        var ctx = canvas.getContext("2d");
+        fillBgCanvas(ctx, 4, 4, "gradient", "#111111", "#c4a15a", "top", null);
+        var top = ctx.getImageData(0, 0, 1, 1).data;
+        var bot = ctx.getImageData(0, 3, 1, 1).data;
+        if (top[0] === bot[0] && top[1] === bot[1] && top[2] === bot[2]) {
+          throw new Error("background gradient self-check failed");
+        }
+      }
+
+      try {
+        selfCheckBgFill();
+      } catch (err) {
+        showError(err.message || err);
+      }
+
+      function cssBackground() {
+        if (settings.bgMode === "gradient") {
+          var angle = settings.bgDir === "left" ? "90deg" : settings.bgDir === "diag" ? "135deg" : "180deg";
+          return "linear-gradient(" + angle + ", " + settings.bg + ", " + settings.bg2 + ")";
+        }
+        if (settings.bgMode === "image" && bgImageUrl) {
+          return settings.bg + " url(\"" + bgImageUrl + "\") center / cover no-repeat";
+        }
+        return settings.bg;
+      }
+
+      function applyOpaqueBackground() {
+        var fill = cssBackground();
+        document.body.style.background = fill;
+        frameEl.style.background = fill;
         renderer.setClearColor(settings.bg, 1);
+        var useTexture = settings.bgMode === "gradient" || (settings.bgMode === "image" && bgImage);
+        if (!useTexture) {
+          scene.background = null;
+          disposeBgTexture();
+          return;
+        }
+        var w = Math.max(2, renderer.domElement.width);
+        var h = Math.max(2, renderer.domElement.height);
+        bgFillCanvas.width = w;
+        bgFillCanvas.height = h;
+        fillBgCanvas(bgFillCanvas.getContext("2d"), w, h, settings.bgMode, settings.bg, settings.bg2, settings.bgDir, bgImage);
+        disposeBgTexture();
+        bgTexture = new THREE.CanvasTexture(bgFillCanvas);
+        bgTexture.colorSpace = THREE.SRGBColorSpace;
+        scene.background = bgTexture;
+      }
+
+      function applyTransparentBackground() {
+        // Empty pixels around the block. A color, gradient, or image is not transparency.
+        scene.background = null;
+        renderer.setClearColor(0x000000, 0);
+      }
+
+      function applyBackground() {
+        applyOpaqueBackground();
+      }
+
+      function clearBgImage() {
+        bgLoadGen++;
+        bgImage = null;
+        if (bgImageUrl) URL.revokeObjectURL(bgImageUrl);
+        bgImageUrl = "";
+        if (bgFileNameEl) bgFileNameEl.textContent = "Choose image";
+      }
+
+      function loadBgFile(file) {
+        if (exporting) return;
+        if (!file) return;
+        if (file.type && file.type.indexOf("image/") !== 0) return;
+        var gen = ++bgLoadGen;
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          if (gen !== bgLoadGen) {
+            URL.revokeObjectURL(url);
+            return;
+          }
+          if (bgImageUrl) URL.revokeObjectURL(bgImageUrl);
+          bgImage = img;
+          bgImageUrl = url;
+          if (bgFileNameEl) bgFileNameEl.textContent = file.name;
+          settings.bgMode = "image";
+          syncBgModeUi();
+          applyBackground();
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          if (gen !== bgLoadGen) return;
+          showError("Could not read that background image");
+        };
+        img.src = url;
       }
 
       function useImage(image, resampleSide) {
@@ -2553,7 +2762,12 @@
             rebuild();
           }
         } else if (which === "bg") {
+          settings.bgMode = DEFAULTS.bgMode;
+          settings.bgDir = DEFAULTS.bgDir;
           setBgPicker(DEFAULTS.bg);
+          setBg2Picker(DEFAULTS.bg2);
+          clearBgImage();
+          syncBgModeUi();
           applyBackground();
         } else if (which === "cutoff") {
           settings.cutoff = DEFAULTS.cutoff;
@@ -2610,6 +2824,11 @@
           color: settings.bg,
           layout: pickerLayout
         });
+        bg2Picker = new iro.ColorPicker("#bg2-picker", {
+          width: 148,
+          color: settings.bg2,
+          layout: pickerLayout
+        });
         sidePicker.on("color:change", function (color) {
           settings.side = color.hexString;
           paintChip(sideSwatch, sideHexInput, settings.side);
@@ -2623,13 +2842,18 @@
           paintChip(bgSwatch, bgHexInput, settings.bg);
           applyBackground();
         });
+        bg2Picker.on("color:change", function (color) {
+          settings.bg2 = color.hexString;
+          paintChip(bg2Swatch, bg2HexInput, settings.bg2);
+          applyBackground();
+        });
       }
 
       function bindHex(input, apply) {
         function commit() {
           var hex = parseHex(input.value);
           if (!hex) {
-            input.value = input === sideHexInput ? settings.side : settings.bg;
+            input.value = input === sideHexInput ? settings.side : input === bg2HexInput ? settings.bg2 : settings.bg;
             return;
           }
           apply(hex);
@@ -2654,6 +2878,10 @@
         setBgPicker(hex);
         applyBackground();
       });
+      bindHex(bg2HexInput, function (hex) {
+        setBg2Picker(hex);
+        applyBackground();
+      });
 
       sideChip.addEventListener("click", function () {
         setFold(sideChip, sideFold, sidePicker, sideFold.hidden);
@@ -2661,9 +2889,30 @@
       bgChip.addEventListener("click", function () {
         setFold(bgChip, bgFold, bgPicker, bgFold.hidden);
       });
+      bg2Chip.addEventListener("click", function () {
+        setFold(bg2Chip, bg2Fold, bg2Picker, bg2Fold.hidden);
+      });
+      bgModeInput.addEventListener("change", function () {
+        var mode = bgModeInput.value;
+        settings.bgMode = mode === "gradient" || mode === "image" ? mode : "color";
+        syncBgModeUi();
+        applyBackground();
+      });
+      bgDirInput.addEventListener("change", function () {
+        var dir = bgDirInput.value;
+        settings.bgDir = dir === "left" || dir === "diag" ? dir : "top";
+        applyBackground();
+      });
+      bgFileInput.addEventListener("change", function () {
+        var file = bgFileInput.files && bgFileInput.files[0];
+        loadBgFile(file);
+        bgFileInput.value = "";
+      });
 
       paintChip(sideSwatch, sideHexInput, settings.side);
       paintChip(bgSwatch, bgHexInput, settings.bg);
+      paintChip(bg2Swatch, bg2HexInput, settings.bg2);
+      syncBgModeUi();
 
       var dragDepth = 0;
       window.addEventListener("dragenter", function (event) {
@@ -3071,10 +3320,9 @@
           camera.aspect = size.w / Math.max(size.h, 1);
           camera.updateProjectionMatrix();
           if (transparent) {
-            // Clear to empty pixels. The Background color is not transparency.
-            renderer.setClearColor(0x000000, 0);
+            applyTransparentBackground();
           } else {
-            renderer.setClearColor(settings.bg, 1);
+            applyOpaqueBackground();
           }
 
           stream = renderer.domElement.captureStream(0);
@@ -3161,10 +3409,9 @@
           camera.aspect = size.w / Math.max(size.h, 1);
           camera.updateProjectionMatrix();
           if (transparent) {
-            // Clear to empty pixels. The Background color is not transparency.
-            renderer.setClearColor(0x000000, 0);
+            applyTransparentBackground();
           } else {
-            renderer.setClearColor(settings.bg, 1);
+            applyOpaqueBackground();
           }
           renderer.render(scene, camera);
           var canvas = renderer.domElement;
