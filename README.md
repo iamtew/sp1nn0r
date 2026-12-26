@@ -1,4 +1,4 @@
-# sp1nn0r
+# Spimage
 
 A web app that animates images.
 
