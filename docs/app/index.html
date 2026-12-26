@@ -5498,6 +5498,7 @@
       }
 
       var projectLoadGen = 0;
+      var projectWriteBusy = false;
 
       function loadNamedProject(id) {
         // A second Load must win. An older decode that finishes last would
@@ -5557,12 +5558,15 @@
         projectCreateBtn.addEventListener("click", function () {
           // The Projects dialog sits outside #panel, so inert does not freeze it.
           if (restoringSetup) return;
+          // A second click must not write a second project with a new id.
+          if (projectWriteBusy) return;
           var name = cleanProjectName(projectNameInput && projectNameInput.value);
           if (!name) {
             showProjectNote("Enter a project name.");
             return;
           }
           var id = "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+          projectWriteBusy = true;
           flushSave().then(function () {
             return writeNamedProject(id, name);
           }).then(function () {
@@ -5570,12 +5574,15 @@
             return paintProjectList();
           }).catch(function () {
             showProjectNote("Could not save that project in this browser.");
+          }).finally(function () {
+            projectWriteBusy = false;
           });
         });
       }
       if (projectSaveBtn) {
         projectSaveBtn.addEventListener("click", function () {
           if (restoringSetup) return;
+          if (projectWriteBusy) return;
           var typed = cleanProjectName(projectNameInput && projectNameInput.value);
           if (currentProjectId) {
             var name = typed || currentProjectName;
@@ -5583,6 +5590,7 @@
               showProjectNote("Enter a project name.");
               return;
             }
+            projectWriteBusy = true;
             flushSave().then(function () {
               return writeNamedProject(currentProjectId, name);
             }).then(function () {
@@ -5591,6 +5599,8 @@
               return paintProjectList();
             }).catch(function () {
               showProjectNote("Could not save that project in this browser.");
+            }).finally(function () {
+              projectWriteBusy = false;
             });
             return;
           }
