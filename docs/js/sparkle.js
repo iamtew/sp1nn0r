@@ -165,6 +165,14 @@
       if (reducedMotion()) paintStatic();
     });
 
+    // Phone browser chrome can change the visual viewport without a window
+    // resize. Keep the live-frame hole on the frame the Meat Bag sees.
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", function () {
+        clipFrameHole(canvas);
+      });
+    }
+
     var frame = document.getElementById("frame");
     if (frame && window.ResizeObserver) {
       new ResizeObserver(function () {
