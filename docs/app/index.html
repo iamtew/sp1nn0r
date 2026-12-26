@@ -4550,6 +4550,8 @@
         if (exportBusy) return;
         // Size errors never reach saveStillPng, so clear a leftover still note here.
         showStillNote("");
+        // A leftover transparent WebM fail must not sit over a later still.
+        showAlphaNote("");
         var size = readExportSize();
         if (size.error) {
           showSizeError(size.error);
@@ -4581,6 +4583,9 @@
         if (!(duration > 0)) return;
         // Size errors never reach recordWebM, so clear a leftover MP4 note here.
         if (mp4) showMp4Note("");
+        // Size errors never reach the transparent path, so clear a leftover alpha note here.
+        if (transparent && !gif && !pngseq) showAlphaNote("");
+        if (!mp4 && !gif && !pngseq && !transparent) showWebmNote("");
         // Size errors never reach recordGif, so clear a leftover GIF note here.
         if (gif) showGifNote("");
         // Size errors never reach recordPngSeq, so clear a leftover PNG sequence note here.
