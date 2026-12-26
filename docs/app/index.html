@@ -462,6 +462,7 @@
     }
     #export-progress,
     #export-size-error,
+    #export-webm-note,
     #export-alpha-note,
     #export-mp4-note,
     #export-mp4-alpha,
@@ -474,6 +475,7 @@
       font-size: 0.8rem;
     }
     #export-size-error,
+    #export-webm-note,
     #export-alpha-note,
     #export-mp4-note,
     #export-gif-note,
@@ -482,6 +484,7 @@
     #export-custom[hidden],
     #export-progress[hidden],
     #export-size-error[hidden],
+    #export-webm-note[hidden],
     #export-alpha-note[hidden],
     #export-mp4-note[hidden],
     #export-gif-note[hidden],
@@ -983,6 +986,7 @@
       <button type="button" id="export"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
       <span class="lbl"><i class="ti ti-clock" aria-hidden="true"></i> <span id="export-duration">8.98 s</span></span>
     </div>
+    <p id="export-webm-note" hidden></p>
     <div class="export-row">
       <button type="button" id="export-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent WebM</button>
     </div>
@@ -1401,6 +1405,7 @@
     var exportPngSeqAlphaBtn = document.getElementById("export-pngseq-alpha");
     var exportStillBtn = document.getElementById("export-still");
     var exportStillAlphaBtn = document.getElementById("export-still-alpha");
+    var exportWebmNote = document.getElementById("export-webm-note");
     var exportAlphaNote = document.getElementById("export-alpha-note");
     var exportMp4Note = document.getElementById("export-mp4-note");
     var exportGifNote = document.getElementById("export-gif-note");
@@ -3344,6 +3349,17 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       }
 
+      function showWebmNote(msg) {
+        if (!exportWebmNote) return;
+        if (!msg) {
+          exportWebmNote.hidden = true;
+          exportWebmNote.textContent = "";
+          return;
+        }
+        exportWebmNote.hidden = false;
+        exportWebmNote.textContent = msg;
+      }
+
       function showAlphaNote(msg) {
         if (!msg) {
           exportAlphaNote.hidden = true;
@@ -3689,6 +3705,346 @@
         showError(err.message || err);
       }
 
+      function nextPaint() {
+        // captureStream reads the canvas on a later turn. Rendering the next
+        // pose before that turn drops frames and leaves a short-frame file.
+        return new Promise(function (resolve) {
+          requestAnimationFrame(function () { resolve(); });
+        });
+      }
+
+      function writeUint(u8, pos, length, value) {
+        var n = value;
+        for (var i = length - 1; i >= 0; i--) {
+          u8[pos + i] = n & 0xff;
+          n = Math.floor(n / 256);
+        }
+        if (n) throw new Error("timestamp overflow");
+      }
+
+      function eachEbml(u8, start, end, fn) {
+        var i = start;
+        while (i < end) {
+          var id = readVint(u8, i, true);
+          var size = readVint(u8, i + id.length, false);
+          var payload = i + id.length + size.length;
+          var unknown = sizeIsUnknown(u8, i + id.length, size.length);
+          var stop = unknown ? end : Math.min(end, payload + size.value);
+          fn(id.value, payload, stop, unknown);
+          if (unknown) break;
+          i = payload + size.value;
+        }
+      }
+
+      function webmFrameTicks(index, fps, scaleNs) {
+        return Math.round(index * frameDurationNs(fps) / scaleNs);
+      }
+
+      function walkWebmBlocks(u8, onBlock, onCluster) {
+        // Count or rewrite Block / SimpleBlock timestamps. Chrome writes
+        // BlockGroups, not only SimpleBlocks.
+        var frames = 0;
+        var scaleNs = 1000000;
+        eachEbml(u8, 0, u8.length, function (topId, topPayload, topEnd) {
+          if (topId !== 0x18538067) return;
+          eachEbml(u8, topPayload, topEnd, function (cid, cp, cend) {
+            if (cid === 0x1549a966) {
+              eachEbml(u8, cp, cend, function (iid, ip, iend) {
+                if (iid === 0x2ad7b1) {
+                  scaleNs = 0;
+                  for (var s = ip; s < iend; s++) scaleNs = scaleNs * 256 + u8[s];
+                  if (!(scaleNs > 0)) scaleNs = 1000000;
+                }
+              });
+            }
+          });
+          eachEbml(u8, topPayload, topEnd, function (cid, cp, cend) {
+            if (cid !== 0x1f43b675) return;
+            var clusterTc = 0;
+            var clusterTcPos = -1;
+            var clusterTcLen = 0;
+            var clusterFrames = [];
+            eachEbml(u8, cp, cend, function (bid, bp, bend) {
+              if (bid === 0xe7) {
+                clusterTc = 0;
+                for (var t = bp; t < bend; t++) clusterTc = clusterTc * 256 + u8[t];
+                clusterTcPos = bp;
+                clusterTcLen = bend - bp;
+              } else if (bid === 0xa3) {
+                clusterFrames.push({ payload: bp, simple: true });
+              } else if (bid === 0xa0) {
+                eachEbml(u8, bp, bend, function (gid, gp) {
+                  if (gid === 0xa1) clusterFrames.push({ payload: gp, simple: false });
+                });
+              }
+            });
+            if (onCluster) onCluster(clusterTc, clusterTcPos, clusterTcLen, frames, clusterFrames.length, scaleNs);
+            for (var f = 0; f < clusterFrames.length; f++) {
+              var payload = clusterFrames[f].payload;
+              var track = readVint(u8, payload, false);
+              var tsPos = payload + track.length;
+              if (onBlock) onBlock(tsPos, clusterTc, frames, scaleNs);
+              frames++;
+            }
+          });
+        });
+        return frames;
+      }
+
+      function countWebmFrames(buffer) {
+        return walkWebmBlocks(new Uint8Array(buffer));
+      }
+
+      function restampWebmTimes(buffer, fps) {
+        // MediaRecorder timestamps follow wall clock. If capture had to wait,
+        // rewrite every block to the chosen fps so the file lasts the loop.
+        var u8 = new Uint8Array(buffer);
+        var scaleNs = 1000000;
+        var clusterMap = [];
+        var frames = walkWebmBlocks(u8, null, function (clusterTc, tcPos, tcLen, firstIndex, count, scale) {
+          scaleNs = scale;
+          clusterMap.push({ old: clusterTc, neu: webmFrameTicks(firstIndex, fps, scaleNs), pos: tcPos, len: tcLen });
+        });
+        if (!frames) throw new Error("WebM record produced no frames");
+        var c;
+        for (c = 0; c < clusterMap.length; c++) {
+          if (clusterMap[c].pos >= 0 && clusterMap[c].len > 0) {
+            writeUint(u8, clusterMap[c].pos, clusterMap[c].len, clusterMap[c].neu);
+          }
+        }
+        walkWebmBlocks(u8, function (tsPos, clusterTc, index, scale) {
+          var abs = webmFrameTicks(index, fps, scale);
+          var rel = abs - clusterTc;
+          if (rel < -32768 || rel > 32767) throw new Error("WebM timestamp overflow");
+          var packed = rel < 0 ? rel + 65536 : rel;
+          u8[tsPos] = (packed >> 8) & 0xff;
+          u8[tsPos + 1] = packed & 0xff;
+        });
+        eachEbml(u8, 0, u8.length, function (topId, topPayload, topEnd) {
+          if (topId !== 0x18538067) return;
+          eachEbml(u8, topPayload, topEnd, function (cid, cp, cend) {
+            if (cid === 0x1549a966) {
+              eachEbml(u8, cp, cend, function (iid, ip, iend) {
+                if (iid !== 0x4489) return;
+                var dur = frames * frameDurationNs(fps) / scaleNs;
+                if (iend - ip === 4) {
+                  new DataView(u8.buffer, u8.byteOffset + ip, 4).setFloat32(0, dur, false);
+                } else if (iend - ip === 8) {
+                  new DataView(u8.buffer, u8.byteOffset + ip, 8).setFloat64(0, dur, false);
+                }
+              });
+            }
+            if (cid === 0x1c53bb6b) {
+              eachEbml(u8, cp, cend, function (pid, pp, pend) {
+                if (pid !== 0xbb) return;
+                eachEbml(u8, pp, pend, function (qid, qp, qend) {
+                  if (qid !== 0xb3) return;
+                  var old = 0;
+                  for (var b = qp; b < qend; b++) old = old * 256 + u8[b];
+                  var mapped = old;
+                  for (var m = 0; m < clusterMap.length; m++) {
+                    if (clusterMap[m].old === old) mapped = clusterMap[m].neu;
+                  }
+                  writeUint(u8, qp, qend - qp, mapped);
+                });
+              });
+            }
+          });
+        });
+        return u8.buffer;
+      }
+
+      function readBoxSize(u8, i) {
+        var size = (u8[i] << 24) | (u8[i + 1] << 16) | (u8[i + 2] << 8) | u8[i + 3];
+        size = size >>> 0;
+        var header = 8;
+        if (size === 1) {
+          size = 0;
+          for (var n = 0; n < 8; n++) size = size * 256 + u8[i + 8 + n];
+          header = 16;
+        }
+        return { size: size, header: header };
+      }
+
+      function boxType(u8, i) {
+        return String.fromCharCode(u8[i + 4], u8[i + 5], u8[i + 6], u8[i + 7]);
+      }
+
+      function eachBox(u8, start, end, fn) {
+        var i = start;
+        while (i + 8 <= end) {
+          var box = readBoxSize(u8, i);
+          if (box.size < box.header || i + box.size > end) break;
+          fn(boxType(u8, i), i, box.header, box.size);
+          i += box.size;
+        }
+      }
+
+      function mp4MovieTimescale(u8) {
+        var movie = 1000;
+        var media = 30000;
+        eachBox(u8, 0, u8.length, function (typ, i, hdr, size) {
+          if (typ !== "moov") return;
+          eachBox(u8, i + hdr, i + size, function (t2, i2, h2, s2) {
+            if (t2 === "mvhd") {
+              var ver = u8[i2 + h2];
+              movie = ver === 1
+                ? ((u8[i2 + h2 + 20] << 24) | (u8[i2 + h2 + 21] << 16) | (u8[i2 + h2 + 22] << 8) | u8[i2 + h2 + 23]) >>> 0
+                : ((u8[i2 + h2 + 12] << 24) | (u8[i2 + h2 + 13] << 16) | (u8[i2 + h2 + 14] << 8) | u8[i2 + h2 + 15]) >>> 0;
+            }
+            if (t2 === "trak") {
+              eachBox(u8, i2 + h2, i2 + s2, function (t3, i3, h3, s3) {
+                if (t3 !== "mdia") return;
+                eachBox(u8, i3 + h3, i3 + s3, function (t4, i4, h4) {
+                  if (t4 !== "mdhd") return;
+                  var ver = u8[i4 + h4];
+                  media = ver === 1
+                    ? ((u8[i4 + h4 + 20] << 24) | (u8[i4 + h4 + 21] << 16) | (u8[i4 + h4 + 22] << 8) | u8[i4 + h4 + 23]) >>> 0
+                    : ((u8[i4 + h4 + 12] << 24) | (u8[i4 + h4 + 13] << 16) | (u8[i4 + h4 + 14] << 8) | u8[i4 + h4 + 15]) >>> 0;
+                });
+              });
+            }
+          });
+        });
+        return { movie: movie || 1000, media: media || 30000 };
+      }
+
+      function walkMp4Samples(u8, onSample) {
+        var frames = 0;
+        eachBox(u8, 0, u8.length, function (typ, i, hdr, size) {
+          if (typ !== "moof") return;
+          eachBox(u8, i + hdr, i + size, function (t2, i2, h2, s2) {
+            if (t2 !== "traf") return;
+            eachBox(u8, i2 + h2, i2 + s2, function (t3, i3, h3) {
+              if (t3 !== "trun") return;
+              var flags = ((u8[i3 + h3] << 24) | (u8[i3 + h3 + 1] << 16) | (u8[i3 + h3 + 2] << 8) | u8[i3 + h3 + 3]) & 0xffffff;
+              var count = ((u8[i3 + h3 + 4] << 24) | (u8[i3 + h3 + 5] << 16) | (u8[i3 + h3 + 6] << 8) | u8[i3 + h3 + 7]) >>> 0;
+              var off = i3 + h3 + 8;
+              if (flags & 0x1) off += 4;
+              if (flags & 0x4) off += 4;
+              for (var n = 0; n < count; n++) {
+                var durPos = -1;
+                if (flags & 0x100) {
+                  durPos = off;
+                  off += 4;
+                }
+                if (flags & 0x200) off += 4;
+                if (flags & 0x400) off += 4;
+                if (flags & 0x800) off += 4;
+                if (onSample) onSample(durPos, frames);
+                frames++;
+              }
+            });
+          });
+        });
+        return frames;
+      }
+
+      function countMp4Frames(buffer) {
+        var u8 = new Uint8Array(buffer);
+        var fragmented = walkMp4Samples(u8);
+        if (fragmented) return fragmented;
+        var samples = 0;
+        eachBox(u8, 0, u8.length, function (typ, i, hdr, size) {
+          if (typ !== "moov") return;
+          eachBox(u8, i + hdr, i + size, function (t2, i2, h2, s2) {
+            if (t2 !== "trak") return;
+            eachBox(u8, i2 + h2, i2 + s2, function (t3, i3, h3, s3) {
+              if (t3 !== "mdia") return;
+              eachBox(u8, i3 + h3, i3 + s3, function (t4, i4, h4, s4) {
+                if (t4 !== "minf") return;
+                eachBox(u8, i4 + h4, i4 + s4, function (t5, i5, h5, s5) {
+                  if (t5 !== "stbl") return;
+                  eachBox(u8, i5 + h5, i5 + s5, function (t6, i6, h6) {
+                    if (t6 !== "stsz") return;
+                    samples = ((u8[i6 + h6 + 8] << 24) | (u8[i6 + h6 + 9] << 16) | (u8[i6 + h6 + 10] << 8) | u8[i6 + h6 + 11]) >>> 0;
+                  });
+                });
+              });
+            });
+          });
+        });
+        return samples;
+      }
+
+      function writeU32(u8, pos, value) {
+        u8[pos] = (value >>> 24) & 0xff;
+        u8[pos + 1] = (value >>> 16) & 0xff;
+        u8[pos + 2] = (value >>> 8) & 0xff;
+        u8[pos + 3] = value & 0xff;
+      }
+
+      function writeU64(u8, pos, value) {
+        var hi = Math.floor(value / 4294967296);
+        var lo = value >>> 0;
+        writeU32(u8, pos, hi);
+        writeU32(u8, pos + 4, lo);
+      }
+
+      function restampMp4Times(buffer, fps) {
+        // Same wall-clock stretch as WebM. Rewrite fragment durations to fps.
+        var u8 = new Uint8Array(buffer);
+        var scales = mp4MovieTimescale(u8);
+        var frames = walkMp4Samples(u8, function (durPos, index) {
+          if (durPos < 0) return;
+          var start = Math.round(index * scales.media / fps);
+          var end = Math.round((index + 1) * scales.media / fps);
+          writeU32(u8, durPos, Math.max(1, end - start));
+        });
+        if (!frames) throw new Error("MP4 record produced no frames");
+        var mediaDur = Math.round(frames * scales.media / fps);
+        var movieDur = Math.round(frames * scales.movie / fps);
+        var seen = 0;
+        eachBox(u8, 0, u8.length, function (typ, i, hdr, size) {
+          if (typ === "moov") {
+            eachBox(u8, i + hdr, i + size, function (t2, i2, h2, s2) {
+              if (t2 === "mvhd") {
+                var ver = u8[i2 + h2];
+                if (ver === 1) writeU64(u8, i2 + h2 + 24, movieDur);
+                else writeU32(u8, i2 + h2 + 16, movieDur);
+              }
+              if (t2 === "trak") {
+                eachBox(u8, i2 + h2, i2 + s2, function (t3, i3, h3, s3) {
+                  if (t3 === "tkhd") {
+                    var ver = u8[i3 + h3];
+                    if (ver === 1) writeU64(u8, i3 + h3 + 28, movieDur);
+                    else writeU32(u8, i3 + h3 + 20, movieDur);
+                  }
+                  if (t3 === "mdia") {
+                    eachBox(u8, i3 + h3, i3 + s3, function (t4, i4, h4) {
+                      if (t4 !== "mdhd") return;
+                      var ver = u8[i4 + h4];
+                      if (ver === 1) writeU64(u8, i4 + h4 + 24, mediaDur);
+                      else writeU32(u8, i4 + h4 + 16, mediaDur);
+                    });
+                  }
+                });
+              }
+            });
+          }
+          if (typ === "moof") {
+            eachBox(u8, i + hdr, i + size, function (t2, i2, h2, s2) {
+              if (t2 !== "traf") return;
+              eachBox(u8, i2 + h2, i2 + s2, function (t3, i3, h3) {
+                if (t3 === "tfdt") {
+                  var ver = u8[i3 + h3];
+                  var base = Math.round(seen * scales.media / fps);
+                  if (ver === 1) writeU64(u8, i3 + h3 + 4, base);
+                  else writeU32(u8, i3 + h3 + 4, base);
+                }
+                if (t3 === "trun") {
+                  var flags = ((u8[i3 + h3] << 24) | (u8[i3 + h3 + 1] << 16) | (u8[i3 + h3 + 2] << 8) | u8[i3 + h3 + 3]) & 0xffffff;
+                  var count = ((u8[i3 + h3 + 4] << 24) | (u8[i3 + h3 + 5] << 16) | (u8[i3 + h3 + 6] << 8) | u8[i3 + h3 + 7]) >>> 0;
+                  seen += count;
+                  void flags;
+                }
+              });
+            });
+          }
+        });
+        return u8.buffer;
+      }
+
       async function recordWebM(size, fps, duration, transparent, mp4) {
         // A second confirm click can land before the buttons disable.
         if (exportBusy) return;
@@ -3777,18 +4133,39 @@
             if (canRequest) track.requestFrame();
             exportProgress.hidden = false;
             exportProgress.textContent = "Recording " + formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
+            // Wait until the capturer can read this canvas, then keep the
+            // chosen fps when the machine is fast enough.
+            await nextPaint();
             var wait = recordStart + (i + 1) * (1000 / fps) - performance.now();
             if (wait > 0) await waitMs(wait);
           }
+          await nextPaint();
           recorder.stop();
           await stopped;
           if (!chunks.length) throw new Error(mp4 ? "MP4 record produced no data" : "WebM record produced no data");
+          var dropped = mp4
+            ? "This browser dropped frames while recording MP4. The file was not downloaded. Try a smaller size or a lower frame rate."
+            : "This browser dropped frames while recording WebM. The file was not downloaded. Try a smaller size or a lower frame rate.";
           if (mp4) {
-            downloadBlob(new Blob(chunks, { type: "video/mp4" }), "sp1nn0r.mp4");
+            var mp4Raw = await new Blob(chunks, { type: "video/mp4" }).arrayBuffer();
+            var mp4Frames = countMp4Frames(mp4Raw);
+            if (mp4Frames < frames) {
+              showMp4Note(dropped);
+              return;
+            }
+            var mp4Stamped = restampMp4Times(mp4Raw, fps);
+            downloadBlob(new Blob([mp4Stamped], { type: "video/mp4" }), "sp1nn0r.mp4");
           } else {
             var raw = await new Blob(chunks, { type: "video/webm" }).arrayBuffer();
             var stamped = stampWebmFps(raw, fps);
-            var file = new Blob([stamped], { type: "video/webm" });
+            var kept = countWebmFrames(stamped);
+            if (kept < frames) {
+              if (transparent) showAlphaNote(dropped);
+              else showWebmNote(dropped);
+              return;
+            }
+            var timed = restampWebmTimes(stamped, fps);
+            var file = new Blob([timed], { type: "video/webm" });
             if (transparent) {
               var hasAlpha = await webmHasAlpha(file);
               if (!hasAlpha) {
