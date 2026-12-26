@@ -7,14 +7,14 @@
   <link rel="stylesheet" href="../vendor/tabler/dist/tabler-icons-outline.min.css">
   <style>
     :root {
-      --page-bg: #111;
-      --panel-bg: #161410;
-      --border: rgba(224, 194, 122, 0.18);
-      --text: #f3ead8;
-      --muted: #a89880;
-      --brass: #c4a15a;
-      --brass-lit: #e0c27a;
-      --brass-shade: #8a6a32;
+      --page-bg: #0b0906;
+      --panel-bg: #14110b;
+      --border: rgba(243, 224, 160, 0.28);
+      --text: #f7efd4;
+      --muted: #c4b48a;
+      --brass: #d4af37;
+      --brass-lit: #f3e0a0;
+      --brass-shade: #8a6d1f;
       --brass-fill: linear-gradient(90deg, var(--brass-shade), var(--brass) 48%, var(--brass-lit));
       --accent: var(--brass);
       color-scheme: dark;
@@ -49,7 +49,16 @@
         env(safe-area-inset-bottom)
         env(safe-area-inset-left);
     }
-    canvas { display: block; width: 100%; height: 100%; }
+    #frame canvas { display: block; width: 100%; height: 100%; }
+    /* Page sparkle overlay. Not the Three.js canvas, so export never sees it. */
+    #sparkle {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
     #stage {
       flex: 1;
       min-width: 0;
@@ -68,7 +77,8 @@
       box-sizing: border-box;
       overflow: hidden;
       background: var(--page-bg);
-      outline: 1px solid var(--brass);
+      outline: 1px solid var(--brass-lit);
+      box-shadow: 0 0 0 1px rgba(138, 109, 31, 0.55);
       flex-shrink: 0;
     }
     #panel {
@@ -81,9 +91,11 @@
       min-height: 0;
       overflow: hidden;
       padding: 0.7rem 0.7rem 0.75rem;
-      background: linear-gradient(180deg, #1c1914 0%, #161410 46%, #12100e 100%);
+      background: linear-gradient(180deg, #2a2210 0%, #16130c 46%, #0e0c08 100%);
       border-right: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(224, 194, 122, 0.16);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 244, 210, 0.28),
+        inset -1px 0 0 rgba(212, 175, 55, 0.18);
       transition:
         width 0.32s ease,
         max-height 0.32s ease,
@@ -110,7 +122,7 @@
       gap: 0.18rem;
       flex-shrink: 0;
       padding: 0.18rem;
-      background: #100e0c;
+      background: #120f08;
       border: 1px solid var(--border);
       border-radius: 8px;
     }
@@ -208,7 +220,10 @@
     }
     #panel h1 .ti { color: var(--brass-lit); }
     #panel h1 .word {
-      color: var(--brass-lit);
+      background: linear-gradient(180deg, #fff8dc 0%, #f3e0a0 42%, #d4af37 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     /* One section body at a time. Folded rail uses the same tab chrome. */
     .pane {
@@ -270,7 +285,7 @@
       padding: 0.38rem 0.55rem;
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: #100e0c;
+      background: #120f08;
       color: var(--text);
       cursor: pointer;
     }
@@ -305,7 +320,7 @@
       padding: 0.32rem 0.45rem;
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: #100e0c;
+      background: #120f08;
       color: var(--text);
       font: inherit;
     }
@@ -316,7 +331,7 @@
       height: 26px;
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: #100e0c;
+      background: #120f08;
       overflow: hidden;
     }
     .slider-track:focus-within { border-color: var(--brass-lit); }
@@ -369,8 +384,8 @@
       height: 14px;
       margin-top: 5px;
       border-radius: 50%;
-      background: #fff;
-      border: 2px solid #0a0a0c;
+      background: #f6e7b2;
+      border: 2px solid #5c4a12;
     }
     .slider-track input[type="range"]::-moz-range-track {
       height: 26px;
@@ -381,8 +396,8 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: #fff;
-      border: 2px solid #0a0a0c;
+      background: #f6e7b2;
+      border: 2px solid #5c4a12;
     }
     .color-row {
       display: flex;
@@ -412,7 +427,7 @@
       padding: 0.2rem 0.4rem;
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: #100e0c;
+      background: #120f08;
       color: var(--text);
       font: 0.8rem/1.3 ui-monospace, Consolas, monospace;
     }
@@ -424,14 +439,15 @@
       margin-top: 0.15rem;
     }
     button {
-      background: var(--brass);
-      color: #161410;
+      background: linear-gradient(180deg, #f3e0a0 0%, #d4af37 55%, #8a6d1f 100%);
+      color: #140f06;
       border: 0;
       border-radius: 6px;
       padding: 0.28rem 0.6rem;
       font: inherit;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.55);
     }
     button:focus-visible,
     select:focus-visible,
@@ -519,7 +535,7 @@
       padding: 0.28rem 0.4rem;
       border: 1px solid var(--border);
       border-radius: 6px;
-      background: #100e0c;
+      background: #120f08;
       color: var(--text);
       font: inherit;
       font-variant-numeric: tabular-nums;
@@ -528,7 +544,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 1rem 1.1rem;
-      background: #161410;
+      background: #16130c;
       color: var(--text);
       max-width: 22rem;
     }
@@ -1067,6 +1083,8 @@
     </div>
   </dialog>
   <script src="../vendor/iro/iro.min.js"></script>
+  <script src="../vendor/pixi/pixi.min.js"></script>
+  <script src="../js/sparkle.js"></script>
   <script type="module">
     import * as THREE from "../vendor/three/three.module.js";
     import { GIFEncoder, quantize, applyPalette } from "../vendor/gifenc/gifenc.esm.js";

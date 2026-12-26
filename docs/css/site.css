@@ -23,16 +23,18 @@ a { color: var(--accent); }
 
 /* Landing only. Manual body keeps the :root reading palette. */
 body.landing {
-  --page-bg: #12100e;
-  --text: #f3ead8;
-  --muted: #a89880;
-  --accent: #c4a15a;
-  --accent-lit: #e0c27a;
-  --hairline: rgba(224, 194, 122, 0.18);
+  --page-bg: #090704;
+  --text: #f7efd4;
+  --muted: #c4b48a;
+  --accent: #d4af37;
+  --accent-lit: #f3e0a0;
+  --accent-shade: #8a6d1f;
+  --hairline: rgba(243, 224, 160, 0.38);
   min-height: 100dvh;
   display: flex;
   align-items: center;
-  background: radial-gradient(120% 80% at 50% 0%, #1c1914 0%, #12100e 55%, #0e0c0a 100%);
+  background:
+    radial-gradient(90% 70% at 50% -10%, #3a2e14 0%, #161208 42%, #090704 100%);
   color: var(--text);
 }
 
@@ -44,13 +46,18 @@ body.landing a { color: var(--accent); }
 }
 
 body.landing .landing-copy {
+  position: relative;
+  z-index: 1;
   width: min(42rem, calc(100% - 2rem));
   margin: 0 auto;
-  padding: 2.25rem 1.75rem 2.5rem;
-  background: linear-gradient(180deg, #1c1914 0%, #161410 100%);
+  padding: 2.4rem 1.9rem 2.6rem;
+  background:
+    linear-gradient(180deg, rgba(42, 34, 16, 0.94) 0%, rgba(16, 13, 8, 0.96) 100%);
   border: 1px solid var(--hairline);
-  /* Inset top highlight: machined brass, no glow. */
-  box-shadow: inset 0 1px 0 rgba(224, 194, 122, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 210, 0.38),
+    0 0 0 1px rgba(138, 109, 31, 0.45),
+    0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
 .landing-copy h1 {
@@ -65,7 +72,10 @@ body.landing .landing-copy h1 {
   letter-spacing: -0.04em;
   line-height: 1.05;
   margin: 0 0 0.85rem;
-  color: var(--accent-lit);
+  background: linear-gradient(180deg, #fff8dc 0%, #f3e0a0 38%, #d4af37 72%, #8a6d1f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .lede { font-size: 1.05rem; max-width: 36rem; }
@@ -73,6 +83,15 @@ body.landing .lede {
   font-size: 1.15rem;
   color: var(--muted);
   margin: 0;
+}
+
+#sparkle {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .eyebrow {
@@ -109,16 +128,18 @@ body.landing .button {
   gap: 0.4rem;
   min-height: 2.75rem;
   padding: 0.55rem 1.05rem;
-  background: var(--accent);
-  color: #12100e;
+  background: linear-gradient(180deg, #f3e0a0 0%, #d4af37 52%, #8a6d1f 100%);
+  color: #140f06;
   font-weight: 650;
-  border: 1px solid var(--accent-lit);
-  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.35);
+  border: 1px solid #f6e7b2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 220, 0.7),
+    0 1px 0 rgba(90, 68, 16, 0.8);
 }
 
 body.landing .button:hover,
 body.landing .button:focus-visible {
-  background: var(--accent-lit);
+  background: linear-gradient(180deg, #fff4cc 0%, #f3e0a0 55%, #d4af37 100%);
 }
 
 body.landing .actions a:not(.button) {
