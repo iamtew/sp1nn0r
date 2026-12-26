@@ -209,6 +209,15 @@
       margin-bottom: 0.55rem;
       flex-shrink: 0;
     }
+    #project-open {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.22rem 0.5rem;
+      font-size: 0.75rem;
+    }
+    #project-open .ti { color: #140f06; }
     #panel h1 {
       margin: 0;
       font-size: 1.05rem;
@@ -540,7 +549,8 @@
       font: inherit;
       font-variant-numeric: tabular-nums;
     }
-    #export-confirm {
+    #export-confirm,
+    #projects {
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 1rem 1.1rem;
@@ -548,12 +558,101 @@
       color: var(--text);
       max-width: 22rem;
     }
-    #export-confirm::backdrop { background: rgba(0, 0, 0, 0.55); }
+    #export-confirm::backdrop,
+    #projects::backdrop { background: rgba(0, 0, 0, 0.55); }
     #export-confirm p { margin: 0 0 0.85rem; }
-    #export-confirm .actions {
+    #export-confirm .actions,
+    #projects .actions {
       display: flex;
       justify-content: flex-end;
       gap: 0.45rem;
+    }
+    #projects {
+      max-width: 24rem;
+      width: calc(100% - 1.5rem);
+      max-height: min(36rem, 86dvh);
+      overflow: auto;
+    }
+    #projects h2 {
+      margin: 0 0 0.55rem;
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    #projects h2 .ti { color: var(--brass-lit); }
+    #project-warn,
+    #project-store,
+    #project-note,
+    #project-current {
+      margin: 0 0 0.5rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    #project-warn { color: #e0b4a0; }
+    #project-name-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      margin: 0.35rem 0 0.5rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+    #project-name {
+      width: 100%;
+      margin: 0;
+      padding: 0.32rem 0.45rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #120f08;
+      color: var(--text);
+      font: inherit;
+    }
+    #project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0 0 0.65rem;
+    }
+    #project-actions button,
+    #project-list button,
+    #projects .actions button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+    }
+    #project-list {
+      list-style: none;
+      margin: 0 0 0.75rem;
+      padding: 0;
+    }
+    #project-list li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      margin: 0 0 0.4rem;
+      padding: 0.4rem 0.45rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #120f08;
+    }
+    #project-list .project-name {
+      flex: 1;
+      min-width: 6rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+    #project-list .project-name[aria-current="true"] { color: var(--brass-lit); }
+    #project-empty {
+      margin: 0 0 0.75rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    #project-close {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
     }
     #export-cancel {
       background: transparent;
@@ -680,6 +779,12 @@
       #export-cancel,
       #export-go,
       #export-stop,
+      #project-open,
+      #project-save,
+      #project-create,
+      #project-close,
+      #project-name,
+      #project-list button,
       .ctrl-head .val {
         min-height: 44px;
       }
@@ -714,6 +819,7 @@
   <aside id="panel">
     <header>
       <h1><i class="ti ti-rotate-3d" aria-hidden="true"></i> <span class="word">sp1nn0r</span></h1>
+      <button type="button" id="project-open"><i class="ti ti-folder" aria-hidden="true"></i> Projects</button>
     </header>
     <nav id="rail" hidden aria-label="Folded controls">
       <button type="button" class="rail-sec" data-fold="picture" aria-label="Picture"><i class="ti ti-photo" aria-hidden="true"></i> <span>Picture</span></button>
@@ -1082,6 +1188,25 @@
       <button type="button" id="export-go"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
     </div>
   </dialog>
+  <dialog id="projects" aria-labelledby="projects-title">
+    <h2 id="projects-title"><i class="ti ti-folder" aria-hidden="true"></i> Projects</h2>
+    <p id="project-warn"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Projects stay in this browser. Clearing site data or a cache wipe deletes them.</p>
+    <p id="project-store"><i class="ti ti-database" aria-hidden="true"></i> Small settings can live in localStorage. Pictures are often too big for localStorage, so project files are stored in IndexedDB.</p>
+    <p id="project-current"></p>
+    <label id="project-name-row"><span class="lbl"><i class="ti ti-pencil" aria-hidden="true"></i> Name</span>
+      <input id="project-name" type="text" maxlength="40" spellcheck="false" aria-label="Project name">
+    </label>
+    <div id="project-actions">
+      <button type="button" id="project-save"><i class="ti ti-device-floppy" aria-hidden="true"></i> Save</button>
+      <button type="button" id="project-create"><i class="ti ti-folder-plus" aria-hidden="true"></i> Create</button>
+    </div>
+    <p id="project-note" hidden></p>
+    <p id="project-empty">No saved projects yet.</p>
+    <ul id="project-list"></ul>
+    <div class="actions">
+      <button type="button" id="project-close"><i class="ti ti-x" aria-hidden="true"></i> Close</button>
+    </div>
+  </dialog>
   <script src="../vendor/iro/iro.min.js"></script>
   <script src="../vendor/pixi/pixi.min.js"></script>
   <script src="../js/sparkle.js"></script>
@@ -1228,6 +1353,90 @@
     var bgImageEl = document.getElementById("bg-image");
     var bgFileInput = document.getElementById("bg-file");
     var bgFileNameEl = document.getElementById("bg-file-name");
+
+    // Current setup. Knobs are small, so they live in localStorage.
+    // Picture bytes often exceed that quota, so files live in IndexedDB.
+    var SETUP_KEY = "sp1nn0r-setup";
+    var PROJECT_DB = "sp1nn0r";
+    var FILE_STORE = "files";
+    var PROJECT_STORE = "projects";
+    var pictureBlob = null;
+    var pictureName = "smiley.png";
+    var bgBlob = null;
+    var bgName = "";
+    var currentProjectId = "";
+    var currentProjectName = "";
+    var restoringSetup = true;
+    var saveTimer = 0;
+    var saveChain = Promise.resolve();
+    var projectDbPromise = null;
+
+    function cleanProjectName(name) {
+      var s = String(name || "").replace(/\s+/g, " ").trim();
+      if (s.length > 40) s = s.slice(0, 40).trim();
+      return s;
+    }
+
+    function selfCheckProjectName() {
+      if (cleanProjectName("  Coin  spin ") !== "Coin spin") {
+        throw new Error("project name self-check failed");
+      }
+      if (cleanProjectName("") !== "") throw new Error("project name self-check failed");
+      if (cleanProjectName("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx").length !== 40) {
+        throw new Error("project name self-check failed");
+      }
+    }
+
+    function openProjectDb() {
+      if (projectDbPromise) return projectDbPromise;
+      projectDbPromise = new Promise(function (resolve, reject) {
+        if (!window.indexedDB) {
+          reject(new Error("IndexedDB unavailable"));
+          return;
+        }
+        var req = indexedDB.open(PROJECT_DB, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(FILE_STORE)) db.createObjectStore(FILE_STORE);
+          if (!db.objectStoreNames.contains(PROJECT_STORE)) {
+            db.createObjectStore(PROJECT_STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error("IndexedDB unavailable")); };
+      });
+      return projectDbPromise;
+    }
+
+    function idbReq(store, mode, fn) {
+      return openProjectDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(store, mode);
+          var req = fn(tx.objectStore(store));
+          tx.oncomplete = function () { resolve(req ? req.result : undefined); };
+          tx.onerror = function () { reject(tx.error || new Error("IndexedDB write failed")); };
+          tx.onabort = function () { reject(tx.error || new Error("IndexedDB write failed")); };
+        });
+      });
+    }
+
+    function idbGet(store, key) {
+      return idbReq(store, "readonly", function (os) { return os.get(key); });
+    }
+
+    function idbPut(store, key, value) {
+      return idbReq(store, "readwrite", function (os) {
+        return key == null ? os.put(value) : os.put(value, key);
+      });
+    }
+
+    function idbDel(store, key) {
+      return idbReq(store, "readwrite", function (os) { return os.delete(key); });
+    }
+
+    function idbAll(store) {
+      return idbReq(store, "readonly", function (os) { return os.getAll(); });
+    }
 
     function showError(msg) {
       console.error(msg);
@@ -1685,6 +1894,145 @@
       exportCustom.hidden = exportSizeInput.value !== "custom";
     }
 
+    function clampNum(value, fallback, min, max) {
+      var n = Number(value);
+      if (!isFinite(n)) return fallback;
+      if (n < min) return min;
+      if (n > max) return max;
+      return n;
+    }
+
+    function snapshotSetup() {
+      return {
+        thickness: settings.thickness,
+        spinX: settings.spinX,
+        spinY: settings.spinY,
+        spinZ: settings.spinZ,
+        preset: settings.preset,
+        intro: settings.intro,
+        back: settings.back,
+        side: settings.side,
+        sideColorLocked: !!sideColorLocked,
+        bg: settings.bg,
+        bgMode: settings.bgMode,
+        bg2: settings.bg2,
+        bgDir: settings.bgDir,
+        cutoff: settings.cutoff,
+        softness: settings.softness,
+        outline: settings.outline,
+        brightness: settings.brightness,
+        contrast: settings.contrast,
+        fit: settings.fit,
+        pictureName: pictureName,
+        pictureDefault: !pictureBlob,
+        bgName: bgName,
+        exportSize: exportSizeInput.value,
+        exportW: exportWInput.value,
+        exportH: exportHInput.value,
+        exportFps: exportFpsInput.value,
+        projectId: currentProjectId,
+        projectName: currentProjectName
+      };
+    }
+
+    function applySetup(setup) {
+      if (!setup || typeof setup !== "object") return;
+      settings.thickness = clampNum(setup.thickness, DEFAULTS.thickness, 0.04, 0.55);
+      settings.spinX = clampNum(setup.spinX, DEFAULTS.spinX, -2.4, 2.4);
+      settings.spinY = clampNum(setup.spinY, DEFAULTS.spinY, -2.4, 2.4);
+      settings.spinZ = clampNum(setup.spinZ, DEFAULTS.spinZ, -2.4, 2.4);
+      settings.intro = INTROS[setup.intro] ? setup.intro : DEFAULTS.intro;
+      settings.back = (setup.back === "cardboard" || setup.back === "faded" || setup.back === "wash")
+        ? setup.back : DEFAULTS.back;
+      settings.bg = parseHex(setup.bg) || DEFAULTS.bg;
+      settings.bgMode = (setup.bgMode === "gradient" || setup.bgMode === "image") ? setup.bgMode : "color";
+      settings.bg2 = parseHex(setup.bg2) || DEFAULTS.bg2;
+      settings.bgDir = (setup.bgDir === "left" || setup.bgDir === "diag") ? setup.bgDir : "top";
+      settings.cutoff = Math.round(clampNum(setup.cutoff, DEFAULTS.cutoff, 1, 254));
+      settings.softness = Math.round(clampNum(setup.softness, DEFAULTS.softness, 0, 8));
+      settings.outline = clampNum(setup.outline, DEFAULTS.outline, 0, 0.12);
+      settings.brightness = clampNum(setup.brightness, DEFAULTS.brightness, 0.2, 2);
+      settings.contrast = clampNum(setup.contrast, DEFAULTS.contrast, 0.2, 2);
+      settings.fit = setup.fit === "crop" ? "crop" : "fit";
+      sideColorLocked = !!setup.sideColorLocked;
+      settings.side = parseHex(setup.side) || settings.side;
+      settings.preset = matchPreset();
+      pictureName = setup.pictureName ? String(setup.pictureName) : "smiley.png";
+      bgName = setup.bgName ? String(setup.bgName) : "";
+      currentProjectId = setup.projectId ? String(setup.projectId) : "";
+      currentProjectName = cleanProjectName(setup.projectName);
+      thicknessInput.value = String(settings.thickness);
+      cutoffInput.value = String(settings.cutoff);
+      softnessInput.value = String(settings.softness);
+      outlineInput.value = String(settings.outline);
+      brightnessInput.value = String(settings.brightness);
+      contrastInput.value = String(settings.contrast);
+      fitInput.value = settings.fit;
+      backInput.value = settings.back;
+      introInput.value = settings.intro;
+      applySpinToInputs();
+      setSidePicker(settings.side);
+      setBgPicker(settings.bg);
+      setBg2Picker(settings.bg2);
+      syncBgModeUi();
+      if (fileNameEl) fileNameEl.textContent = pictureName;
+      if (bgFileNameEl) bgFileNameEl.textContent = bgName || "Choose image";
+      var sizeChoice = setup.exportSize;
+      if (sizeChoice === "custom" || SIZE_PRESETS[sizeChoice]) exportSizeInput.value = sizeChoice;
+      if (setup.exportW) exportWInput.value = String(setup.exportW);
+      if (setup.exportH) exportHInput.value = String(setup.exportH);
+      var fps = String(setup.exportFps || "60");
+      if ([].some.call(exportFpsInput.options, function (opt) { return opt.value === fps; })) {
+        exportFpsInput.value = fps;
+      }
+      updateExportUi();
+      window.dispatchEvent(new Event("resize"));
+    }
+
+    function writeSetupLocal(setup) {
+      try { localStorage.setItem(SETUP_KEY, JSON.stringify(setup)); }
+      catch (err) {}
+    }
+
+    function readSetupLocal() {
+      try { return JSON.parse(localStorage.getItem(SETUP_KEY) || "null"); }
+      catch (err) { return null; }
+    }
+
+    function saveCurrentFiles() {
+      var pic = pictureBlob
+        ? idbPut(FILE_STORE, "current-picture", pictureBlob)
+        : idbDel(FILE_STORE, "current-picture");
+      var bg = bgBlob
+        ? idbPut(FILE_STORE, "current-bg", bgBlob)
+        : idbDel(FILE_STORE, "current-bg");
+      return Promise.all([pic, bg]);
+    }
+
+    function saveCurrent() {
+      writeSetupLocal(snapshotSetup());
+      return saveCurrentFiles();
+    }
+
+    function scheduleSave() {
+      if (restoringSetup) return;
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        saveTimer = 0;
+        saveChain = saveChain.then(saveCurrent).catch(function () {});
+      }, 250);
+    }
+
+    function flushSave() {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = 0;
+      }
+      if (restoringSetup) return saveChain;
+      saveChain = saveChain.then(saveCurrent).catch(function () {});
+      return saveChain;
+    }
+
     function selfCheckLoop() {
       function near(a, b) { return Math.abs(a - b) < 0.02; }
       if (!near(loopSeconds(0, 0.7, 0), 2 * Math.PI / 0.7)) {
@@ -1865,6 +2213,7 @@
       selfCheckIntro();
       selfCheckGifDelay();
       selfCheckZip();
+      selfCheckProjectName();
     } catch (err) {
       showError(err.message || err);
     }
@@ -2886,6 +3235,8 @@
       function clearBgImage() {
         bgLoadGen++;
         bgImage = null;
+        bgBlob = null;
+        bgName = "";
         if (bgImageUrl) URL.revokeObjectURL(bgImageUrl);
         bgImageUrl = "";
         if (bgFileNameEl) bgFileNameEl.textContent = "Choose image";
@@ -2925,11 +3276,14 @@
             bgImage = img;
             bgImageUrl = url;
             if (bgFileNameEl) bgFileNameEl.textContent = file.name;
+            bgBlob = file;
+            bgName = file.name;
             // Keep a Fill choice made while this file was decoding.
             if (settings.bgMode === "image") syncBgModeUi();
             applyBackground();
             // A prior bad background file must not linger after a good one.
             clearBgImageError();
+            scheduleSave();
           });
         };
         img.onerror = function () {
@@ -2955,22 +3309,71 @@
         rebuild();
       }
 
-      function loadDefaultImage() {
-        if (exporting) return;
+      function loadPictureBlob(blob, name, resampleSide) {
+        if (!blob) return Promise.resolve(false);
         var gen = ++loadGen;
-        var img = new Image();
-        img.onload = function () {
-          if (gen !== loadGen) return;
-          applyWhenLive(function () {
-            if (gen !== loadGen) return;
-            useImage(img, true);
-          });
-        };
-        img.onerror = function () {
-          if (gen !== loadGen) return;
-          showError("Could not load smiley.png");
-        };
-        img.src = "smiley.png";
+        var url = URL.createObjectURL(blob);
+        return new Promise(function (resolve) {
+          var img = new Image();
+          img.onload = function () {
+            URL.revokeObjectURL(url);
+            if (gen !== loadGen) {
+              resolve(false);
+              return;
+            }
+            applyWhenLive(function () {
+              if (gen !== loadGen) {
+                resolve(false);
+                return;
+              }
+              pictureBlob = blob;
+              pictureName = name || "picture";
+              if (fileNameEl) fileNameEl.textContent = pictureName;
+              useImage(img, resampleSide);
+              resolve(true);
+            });
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            if (gen === loadGen) showError("Could not read that image");
+            resolve(false);
+          };
+          img.src = url;
+        });
+      }
+
+      function loadDefaultImage(resampleSide) {
+        if (exporting) return Promise.resolve(false);
+        var gen = ++loadGen;
+        return new Promise(function (resolve) {
+          var img = new Image();
+          img.onload = function () {
+            if (gen !== loadGen) {
+              resolve(false);
+              return;
+            }
+            applyWhenLive(function () {
+              if (gen !== loadGen) {
+                resolve(false);
+                return;
+              }
+              pictureBlob = null;
+              pictureName = "smiley.png";
+              if (fileNameEl) fileNameEl.textContent = "smiley.png";
+              useImage(img, resampleSide !== false);
+              resolve(true);
+            });
+          };
+          img.onerror = function () {
+            if (gen !== loadGen) {
+              resolve(false);
+              return;
+            }
+            showError("Could not load smiley.png");
+            resolve(false);
+          };
+          img.src = "smiley.png";
+        });
       }
 
       function loadFile(file) {
@@ -2993,7 +3396,10 @@
             if (gen !== loadGen) return;
             // Keep the old name until the new picture actually loads.
             if (fileNameEl) fileNameEl.textContent = file.name;
+            pictureBlob = file;
+            pictureName = file.name;
             useImage(img, true);
+            scheduleSave();
           });
         };
         img.onerror = function () {
@@ -3142,8 +3548,11 @@
         if (which === "image") {
           fileInput.value = "";
           if (fileNameEl) fileNameEl.textContent = "smiley.png";
+          pictureBlob = null;
+          pictureName = "smiley.png";
           sideColorLocked = false;
           loadDefaultImage();
+          scheduleSave();
         } else if (which === "thickness") {
           settings.thickness = DEFAULTS.thickness;
           thicknessInput.value = String(DEFAULTS.thickness);
@@ -3228,7 +3637,11 @@
           }
           rebuild();
         }
+        scheduleSave();
       });
+
+      panel.addEventListener("input", scheduleSave);
+      panel.addEventListener("change", scheduleSave);
 
       if (window.iro) {
         var pickerLayout = [
@@ -3257,16 +3670,19 @@
           if (applyingSide) return;
           sideColorLocked = true;
           if (settings.outline > 0) rebuild();
+          scheduleSave();
         });
         bgPicker.on("color:change", function (color) {
           settings.bg = color.hexString;
           paintChip(bgSwatch, bgHexInput, settings.bg);
           applyBackground();
+          scheduleSave();
         });
         bg2Picker.on("color:change", function (color) {
           settings.bg2 = color.hexString;
           paintChip(bg2Swatch, bg2HexInput, settings.bg2);
           applyBackground();
+          scheduleSave();
         });
       }
 
@@ -4723,7 +5139,302 @@
       });
 
       updateExportUi();
-      loadDefaultImage();
+
+      var projectsDialog = document.getElementById("projects");
+      var projectOpen = document.getElementById("project-open");
+      var projectClose = document.getElementById("project-close");
+      var projectSaveBtn = document.getElementById("project-save");
+      var projectCreateBtn = document.getElementById("project-create");
+      var projectNameInput = document.getElementById("project-name");
+      var projectList = document.getElementById("project-list");
+      var projectEmpty = document.getElementById("project-empty");
+      var projectNote = document.getElementById("project-note");
+      var projectCurrent = document.getElementById("project-current");
+
+      function showProjectNote(msg) {
+        if (!projectNote) return;
+        if (!msg) {
+          projectNote.hidden = true;
+          projectNote.textContent = "";
+          return;
+        }
+        projectNote.hidden = false;
+        projectNote.textContent = msg;
+      }
+
+      function paintProjectCurrent() {
+        if (!projectCurrent) return;
+        projectCurrent.textContent = currentProjectName
+          ? "Current project: " + currentProjectName
+          : "Current setup is kept across reload. Save or Create to keep a named copy.";
+      }
+
+      function blobAsFile(blob, name) {
+        if (!blob) return null;
+        if (blob instanceof File) return blob;
+        return new File([blob], name || "picture", { type: blob.type || "image/png" });
+      }
+
+      function applyPictureAndBg(picBlob, picName, nextBgBlob, nextBgName, resampleSide) {
+        var pic = picBlob
+          ? loadPictureBlob(picBlob, picName, resampleSide)
+          : loadDefaultImage(resampleSide);
+        return pic.then(function () {
+          if (nextBgBlob) {
+            bgBlob = nextBgBlob;
+            bgName = nextBgName || "background";
+            loadBgFile(blobAsFile(nextBgBlob, bgName));
+          } else {
+            clearBgImage();
+            syncBgModeUi();
+            applyBackground();
+          }
+          if (block) {
+            applyBackTexture();
+            rebuild();
+          }
+          applyBackground();
+        });
+      }
+
+      function restoreCurrent() {
+        var setup = readSetupLocal();
+        if (!setup) {
+          restoringSetup = false;
+          return loadDefaultImage();
+        }
+        applySetup(setup);
+        return Promise.all([
+          idbGet(FILE_STORE, "current-picture").catch(function () { return null; }),
+          idbGet(FILE_STORE, "current-bg").catch(function () { return null; })
+        ]).then(function (pair) {
+          pictureBlob = pair[0] || null;
+          bgBlob = pair[1] || null;
+          return applyPictureAndBg(
+            pictureBlob,
+            pictureName,
+            bgBlob,
+            bgName,
+            !sideColorLocked
+          );
+        }).then(function () {
+          restoringSetup = false;
+        }).catch(function () {
+          restoringSetup = false;
+          if (!rawImage) return loadDefaultImage();
+        });
+      }
+
+      function listProjects() {
+        return idbAll(PROJECT_STORE).then(function (rows) {
+          rows = rows || [];
+          rows.sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
+          return rows;
+        });
+      }
+
+      function paintProjectList() {
+        paintProjectCurrent();
+        return listProjects().then(function (rows) {
+          projectList.innerHTML = "";
+          projectEmpty.hidden = rows.length > 0;
+          rows.forEach(function (row) {
+            var li = document.createElement("li");
+            var name = document.createElement("span");
+            name.className = "project-name";
+            name.textContent = row.name;
+            if (row.id === currentProjectId) name.setAttribute("aria-current", "true");
+            var loadBtn = document.createElement("button");
+            loadBtn.type = "button";
+            loadBtn.setAttribute("data-load", row.id);
+            loadBtn.innerHTML = '<i class="ti ti-folder-open" aria-hidden="true"></i> Load';
+            var renameBtn = document.createElement("button");
+            renameBtn.type = "button";
+            renameBtn.setAttribute("data-rename", row.id);
+            renameBtn.setAttribute("data-name", row.name);
+            renameBtn.innerHTML = '<i class="ti ti-pencil" aria-hidden="true"></i> Rename';
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.setAttribute("data-delete", row.id);
+            delBtn.innerHTML = '<i class="ti ti-trash" aria-hidden="true"></i> Delete';
+            li.appendChild(name);
+            li.appendChild(loadBtn);
+            li.appendChild(renameBtn);
+            li.appendChild(delBtn);
+            projectList.appendChild(li);
+          });
+        }).catch(function () {
+          showProjectNote("This browser could not open IndexedDB, so named projects cannot be stored.");
+        });
+      }
+
+      function writeNamedProject(id, name) {
+        var record = {
+          id: id,
+          name: name,
+          updated: Date.now(),
+          setup: snapshotSetup(),
+          pictureBlob: pictureBlob,
+          bgBlob: bgBlob
+        };
+        record.setup.projectId = id;
+        record.setup.projectName = name;
+        return idbPut(PROJECT_STORE, null, record).then(function () {
+          currentProjectId = id;
+          currentProjectName = name;
+          return flushSave();
+        });
+      }
+
+      function loadNamedProject(id) {
+        return idbGet(PROJECT_STORE, id).then(function (row) {
+          if (!row) throw new Error("That project is gone.");
+          restoringSetup = true;
+          var setup = row.setup || {};
+          setup.projectId = row.id;
+          setup.projectName = row.name;
+          applySetup(setup);
+          pictureBlob = row.pictureBlob || null;
+          bgBlob = row.bgBlob || null;
+          return applyPictureAndBg(
+            pictureBlob,
+            pictureName,
+            bgBlob,
+            bgName,
+            !sideColorLocked
+          );
+        }).then(function () {
+          restoringSetup = false;
+          return flushSave();
+        }).then(function () {
+          if (projectNameInput) projectNameInput.value = currentProjectName;
+          showProjectNote("Loaded " + currentProjectName + ".");
+          return paintProjectList();
+        });
+      }
+
+      if (projectOpen && projectsDialog) {
+        projectOpen.addEventListener("click", function () {
+          showProjectNote("");
+          if (projectNameInput) projectNameInput.value = currentProjectName;
+          paintProjectList();
+          projectsDialog.showModal();
+        });
+      }
+      if (projectClose && projectsDialog) {
+        projectClose.addEventListener("click", function () { projectsDialog.close(); });
+      }
+      if (projectCreateBtn) {
+        projectCreateBtn.addEventListener("click", function () {
+          var name = cleanProjectName(projectNameInput && projectNameInput.value);
+          if (!name) {
+            showProjectNote("Enter a project name.");
+            return;
+          }
+          var id = "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+          flushSave().then(function () {
+            return writeNamedProject(id, name);
+          }).then(function () {
+            showProjectNote("Saved " + name + " in this browser.");
+            return paintProjectList();
+          }).catch(function () {
+            showProjectNote("Could not save that project in this browser.");
+          });
+        });
+      }
+      if (projectSaveBtn) {
+        projectSaveBtn.addEventListener("click", function () {
+          var typed = cleanProjectName(projectNameInput && projectNameInput.value);
+          if (currentProjectId) {
+            var name = typed || currentProjectName;
+            if (!name) {
+              showProjectNote("Enter a project name.");
+              return;
+            }
+            flushSave().then(function () {
+              return writeNamedProject(currentProjectId, name);
+            }).then(function () {
+              if (projectNameInput) projectNameInput.value = name;
+              showProjectNote("Saved " + name + " in this browser.");
+              return paintProjectList();
+            }).catch(function () {
+              showProjectNote("Could not save that project in this browser.");
+            });
+            return;
+          }
+          if (!typed) {
+            showProjectNote("Enter a project name, then Save or Create.");
+            return;
+          }
+          projectCreateBtn.click();
+        });
+      }
+      if (projectList) {
+        projectList.addEventListener("click", function (event) {
+          var btn = event.target.closest("button");
+          if (!btn) return;
+          var loadId = btn.getAttribute("data-load");
+          var renameId = btn.getAttribute("data-rename");
+          var deleteId = btn.getAttribute("data-delete");
+          if (loadId) {
+            loadNamedProject(loadId).catch(function (err) {
+              restoringSetup = false;
+              showProjectNote(err.message || "Could not load that project.");
+            });
+            return;
+          }
+          if (renameId) {
+            var next = cleanProjectName(window.prompt("Rename project", btn.getAttribute("data-name") || ""));
+            if (!next) return;
+            idbGet(PROJECT_STORE, renameId).then(function (row) {
+              if (!row) throw new Error("That project is gone.");
+              row.name = next;
+              row.updated = Date.now();
+              if (row.setup) row.setup.projectName = next;
+              return idbPut(PROJECT_STORE, null, row);
+            }).then(function () {
+              if (currentProjectId === renameId) {
+                currentProjectName = next;
+                if (projectNameInput) projectNameInput.value = next;
+                return flushSave();
+              }
+              if (projectNameInput) projectNameInput.value = currentProjectName;
+            }).then(function () {
+              showProjectNote("Renamed to " + next + ".");
+              return paintProjectList();
+            }).catch(function () {
+              showProjectNote("Could not rename that project.");
+            });
+            return;
+          }
+          if (deleteId) {
+            if (!window.confirm("Delete this project from this browser?")) return;
+            idbDel(PROJECT_STORE, deleteId).then(function () {
+              if (currentProjectId === deleteId) {
+                currentProjectId = "";
+                currentProjectName = "";
+                if (projectNameInput) projectNameInput.value = "";
+                return flushSave();
+              }
+              if (projectNameInput) projectNameInput.value = currentProjectName;
+            }).then(function () {
+              showProjectNote("Deleted that project from this browser.");
+              return paintProjectList();
+            }).catch(function () {
+              showProjectNote("Could not delete that project.");
+            });
+          }
+        });
+      }
+
+      window.addEventListener("pagehide", function () { flushSave(); });
+
+      // Hold the panel until the saved setup is back, so a fast edit cannot
+      // race the restore and then get overwritten.
+      panel.inert = true;
+      Promise.resolve(restoreCurrent()).finally(function () {
+        panel.inert = false;
+      });
 
       var last = performance.now();
       function frame(now) {
