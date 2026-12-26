@@ -52,13 +52,15 @@ Back is one of Mirror, Cardboard, Faded print, or Dark wash. Side color starts s
 
 ## Export
 
-Size, Frame rate, Export, Transparent WebM, MP4, GIF, Transparent GIF, Still PNG, and Transparent PNG sit on the Export tab.
+Size, Frame rate, Export, Transparent WebM, MP4, GIF, Transparent GIF, PNG sequence, Transparent PNG sequence, Still PNG, and Transparent PNG sit on the Export tab.
 
-Pick a size and a frame rate, then Export. The size is the file resolution, and the live frame uses that same aspect. Default is 1920×1080 at 60 fps. Custom sizes must be even, from 256 to 3840. A duration sits next to Export and follows the spin, plus the chosen intro. Still cannot export a video or a GIF. Export asks you to confirm that length, then records from the starting orientation: the intro, then one loop. If no intro is chosen, it records one loop. The file is an opaque WebM of the spinning block only.
+Pick a size and a frame rate, then Export. The size is the file resolution, and the live frame uses that same aspect. Default is 1920×1080 at 60 fps. Custom sizes must be even, from 256 to 3840. A duration sits next to Export and follows the spin, plus the chosen intro. Still cannot export a video, a GIF, or a PNG sequence. Export asks you to confirm that length, then records from the starting orientation: the intro, then one loop. If no intro is chosen, it records one loop. The file is an opaque WebM of the spinning block only.
 
 MP4 uses the same size, frame rate, duration, and confirm. It is an opaque file. If this browser cannot record MP4, the page says so and keeps the control visible. MP4 cannot carry alpha. Transparent export stays WebM.
 
 GIF uses the same size, frame rate, duration, and confirm. It is an opaque GIF of the spinning block. Transparent GIF does the same with empty pixels around the block. GIF edges are hard because GIF alpha is 1-bit. GIF delay is hundredths of a second, so the file uses the nearest delay GIF can store and still lasts the confirmed length.
+
+PNG sequence uses the same size, frame rate, duration, and confirm. It downloads a zip of numbered PNG frames of the spinning block. Transparent PNG sequence does the same with empty pixels around the block. Those frames keep alpha. Background is not treated as transparency, including a gradient or image. Use this when a browser or editor cannot take transparent WebM.
 
 Transparent WebM uses the same size, frame rate, duration, and confirm. It records empty pixels around the block. Background is not treated as transparency, including a gradient or image. If this browser cannot record that alpha, the page says so and keeps the control visible.
 
