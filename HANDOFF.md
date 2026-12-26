@@ -6,11 +6,11 @@ sp1nn0r is a web app that animates images. The foundation is the image-spinner p
 
 ## Current state
 
-The image-spinner foundation is in `docs/app/`: Three.js r188, silhouette extrusion of a PNG, default `smiley.png`, hideable settings, iro.js color pickers. Three.js r188 is vendored in `docs/vendor/three/` (`three.module.js`, `three.core.js`, LICENSE). iro.js 5.5.2 is vendored in `docs/vendor/iro/` (`iro.min.js`, LICENSE.txt). Tabler Icons 3.62.0 is vendored in `docs/vendor/tabler/` (`LICENSE`, `dist/tabler-icons-outline.min.css`, `dist/fonts/`). Landing links to the app and the manual. Landing UI and the remaining ui icons are built: the landing is brass, not teal; Open, Manual, and GitHub keep their words and now have Tabler outline icons; manual chrome has icons and the manual body was not restyled. The repo is https://github.com/iamtew/sp1nn0r and Pages is https://iamtew.github.io/sp1nn0r/.
+The image-spinner foundation is in `docs/app/`: Three.js r188, silhouette extrusion of a PNG, default `smiley.png`, hideable settings, iro.js color pickers. Three.js r188 is vendored in `docs/vendor/three/` (`three.module.js`, `three.core.js`, LICENSE). iro.js 5.5.2 is vendored in `docs/vendor/iro/` (`iro.min.js`, LICENSE.txt). Tabler Icons 3.62.0 is vendored in `docs/vendor/tabler/` (`LICENSE`, `dist/tabler-icons-outline.min.css`, `dist/fonts/`). gifenc 1.0.3 is vendored in `docs/vendor/gifenc/` (`gifenc.esm.js`, LICENSE.md). Landing links to the app and the manual. Landing UI and the remaining ui icons are built: the landing is brass, not teal; Open, Manual, and GitHub keep their words and now have Tabler outline icons; manual chrome has icons and the manual body was not restyled. The repo is https://github.com/iamtew/sp1nn0r and Pages is https://iamtew.github.io/sp1nn0r/.
 
 A work branch is fine while the work is in flight. When the work is done, converge it back to master, push master, and delete the leftover branch. See AGENTS.md.
 
-The app is a composer: spinning block in a framed canvas, controls in dock `#panel`. Every former overlay control is still there, with the same ids. Picture, Block, Motion, Surface, and Export share one tab bar, open or folded: same icons, labels, spacing, and brass selected state. Picture holds only the image upload. Block holds Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, and their Resets. Defaults: softness 0, outline 0, brightness 1, contrast 1, Fit. Fold (`#hide`) and Unfold (`#menu`) are quiet chevrons on that bar, with those accessible names. They have no button fill and no heavy border. One section body shows at a time. The chosen tab lives in `localStorage` key `sp1nn0r-folds`. Image uses `#file` behind a labeled control. Chrome is bold brass on warm graphite: brass `#c4a15a`, lit `#e0c27a`, shade `#8a6a32`, ink `#f3ead8`. The live frame uses the current export aspect. Fit scales that frame on a graphite pasteboard. Letterbox from Fit is view chrome only and is not baked into the WebM or the MP4. Export writes an opaque canvas-only WebM. MP4 writes that same opaque clip. Transparent WebM writes the same loop with empty pixels around the block. One size picker writes width and height, default 1920×1080. Fps default 60. Still disables Export, Transparent WebM, and MP4. Still PNG and Transparent PNG write the current frame, including while Still. Live duration sits next to Export. Confirm repeats that length. If this browser cannot record alpha, the page says so and keeps the control. If this browser cannot record MP4, the page says so and keeps the control. MP4 cannot carry alpha. Transparent export stays WebM. Desktop: dock beside the canvas. Fold collapses the dock to a slim rail that stays on screen, with Picture, Block, Motion, Surface, Export, and Unfold. Dock fold lives in `localStorage` key `sp1nn0r-dock`. `?ui=0` is ignored; first visit starts open. Phone portrait: canvas first, inspector as a bottom sheet with the same tab bar, folding to the five sections and Unfold. Short landscape keeps the sidebar. The page uses `100dvh` and safe-area padding. The canvas follows `visualViewport` resize. Fold, Unfold, Reset, chips, sliders, inspector tabs, and rail icons are thumb-sized on a coarse pointer. Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, and Front contrast fill from the left. X, Y, and Z speed fill from zero. A slider value can be typed. Double-click a track resets that knob. Panel labels, each Reset, the color chips, the inspector tabs, the rail sections, and the drop overlay show Tabler outline icons beside the words. Fold and Unfold are Tabler outline chevrons. Axis speeds are bipolar sliders; rotation presets set those sliders and restore origin orientation. Intro is None, Coin flip, Float, or Rock. A chosen intro plays once from origin, then the current spin loop. Color chips unfold the iro.js pickers; each picker also has a hex field. Surface Fill is Color, Gradient, or Image. Gradient runs from the Background colour to a second colour. Image covers the frame. Transparent WebM and Transparent PNG still do not treat Background as transparency.
+The app is a composer: spinning block in a framed canvas, controls in dock `#panel`. Every former overlay control is still there, with the same ids. Picture, Block, Motion, Surface, and Export share one tab bar, open or folded: same icons, labels, spacing, and brass selected state. Picture holds only the image upload. Block holds Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, and their Resets. Defaults: softness 0, outline 0, brightness 1, contrast 1, Fit. Fold (`#hide`) and Unfold (`#menu`) are quiet chevrons on that bar, with those accessible names. They have no button fill and no heavy border. One section body shows at a time. The chosen tab lives in `localStorage` key `sp1nn0r-folds`. Image uses `#file` behind a labeled control. Chrome is bold brass on warm graphite: brass `#c4a15a`, lit `#e0c27a`, shade `#8a6a32`, ink `#f3ead8`. The live frame uses the current export aspect. Fit scales that frame on a graphite pasteboard. Letterbox from Fit is view chrome only and is not baked into the WebM, the MP4, or the GIF. Export writes an opaque canvas-only WebM. MP4 writes that same opaque clip. GIF writes that same opaque clip as a GIF. Transparent WebM writes the same loop with empty pixels around the block. Transparent GIF writes that same loop as a GIF. GIF alpha is 1-bit, so the edges are hard. One size picker writes width and height, default 1920×1080. Fps default 60. Still disables Export, Transparent WebM, MP4, GIF, and Transparent GIF. Still PNG and Transparent PNG write the current frame, including while Still. Live duration sits next to Export. Confirm repeats that length. If this browser cannot record alpha, the page says so and keeps the control. If this browser cannot record MP4, the page says so and keeps the control. MP4 cannot carry alpha. Transparent export stays WebM. Desktop: dock beside the canvas. Fold collapses the dock to a slim rail that stays on screen, with Picture, Block, Motion, Surface, Export, and Unfold. Dock fold lives in `localStorage` key `sp1nn0r-dock`. `?ui=0` is ignored; first visit starts open. Phone portrait: canvas first, inspector as a bottom sheet with the same tab bar, folding to the five sections and Unfold. Short landscape keeps the sidebar. The page uses `100dvh` and safe-area padding. The canvas follows `visualViewport` resize. Fold, Unfold, Reset, chips, sliders, inspector tabs, and rail icons are thumb-sized on a coarse pointer. Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, and Front contrast fill from the left. X, Y, and Z speed fill from zero. A slider value can be typed. Double-click a track resets that knob. Panel labels, each Reset, the color chips, the inspector tabs, the rail sections, and the drop overlay show Tabler outline icons beside the words. Fold and Unfold are Tabler outline chevrons. Axis speeds are bipolar sliders; rotation presets set those sliders and restore origin orientation. Intro is None, Coin flip, Float, or Rock. A chosen intro plays once from origin, then the current spin loop. Color chips unfold the iro.js pickers; each picker also has a hex field. Surface Fill is Color, Gradient, or Image. Gradient runs from the Background colour to a second colour. Image covers the frame. Transparent WebM, Transparent GIF, and Transparent PNG still do not treat Background as transparency.
 
 ## Next
 
@@ -18,18 +18,17 @@ Implementation order. Build one item at a time when asked. `ui icons` is not its
 
 Decided, not built, in this order:
 
-1. gif export
-2. png sequence
+1. png sequence
 
-Open items stay open and unbuilt. Landing UI, remaining ui icons, Export WebM, Export fps, Transparent WebM, still PNG, background image or gradient, intro then loop, MP4 export, the composer canvas with dock fold, the tabbed inspector, the Picture / Block split, and the Block picture settings are built.
+Open items stay open and unbuilt. Landing UI, remaining ui icons, Export WebM, Export fps, Transparent WebM, still PNG, background image or gradient, intro then loop, MP4 export, GIF export, the composer canvas with dock fold, the tabbed inspector, the Picture / Block split, and the Block picture settings are built.
 
-No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`. The manual overview walks a Meat Bag through the composer canvas, tab bar, Fold and Unfold quiet chevrons, Picture, Block picture settings, Motion, Intro, Surface, Background Fill, Export, Transparent WebM, MP4, Still PNG, and Transparent PNG.
+No test suite. `just docs` serves http://localhost:8000/. Do not start a second server. Product copy that ships goes in `spec/spec.md` and `docs/md/`. The manual overview walks a Meat Bag through the composer canvas, tab bar, Fold and Unfold quiet chevrons, Picture, Block picture settings, Motion, Intro, Surface, Background Fill, Export, Transparent WebM, MP4, GIF, Transparent GIF, Still PNG, and Transparent PNG.
 
 Work-check fixes on master: manual page loads ignore a stale fetch; Export refuses a second record and freezes the panel for the confirmed loop; transparent alpha check waits for a decoded frame.
 
 UI controls use Tabler Icons, outline, from `docs/vendor/`. A new UI feature gets an icon in the same pass. Do not load Tabler from a CDN. See ui icons.
 
-Export WebM, Transparent WebM, still PNG, background image or gradient, intro then loop, and MP4 export are built. Export frame rate is a panel picker; default 60.
+Export WebM, Transparent WebM, still PNG, background image or gradient, intro then loop, MP4 export, and GIF export are built. Export frame rate is a panel picker; default 60.
 
 ## export webm
 
@@ -104,9 +103,9 @@ Rejected. Do not bring these back:
 
 ## ui icons
 
-Built for the app panel, landing links, manual chrome, opaque Export, Transparent WebM, MP4, still PNG, Background Fill, and Intro.
+Built for the app panel, landing links, manual chrome, opaque Export, Transparent WebM, MP4, GIF, still PNG, Background Fill, and Intro.
 
-The app panel in `docs/app/index.html` already shows Tabler outline icons on Fold (`#hide`), Unfold (`#menu`), each Reset (`button.reset`), the control names, color chips (`#side-chip`, `#bg-chip`), inspector tabs, rail sections, Export controls, Transparent WebM, and `#drop`. Fold and Unfold are quiet chevrons, with accessible names Fold and Unfold. Landing Open, Manual, and GitHub keep their words and show Tabler outline icons. Manual `.brand`, `.topbar-label`, and `#nav` have icons. Tabler Icons 3.62.0 lives in `docs/vendor/tabler/` with LICENSE. Three.js r188 lives in `docs/vendor/three/` with LICENSE. iro.js 5.5.2 lives in `docs/vendor/iro/` with LICENSE.txt. marked lives in `docs/vendor/marked/`. The site has no package manifest and no build step. Graphics libraries stay in the repo, not on a CDN.
+The app panel in `docs/app/index.html` already shows Tabler outline icons on Fold (`#hide`), Unfold (`#menu`), each Reset (`button.reset`), the control names, color chips (`#side-chip`, `#bg-chip`), inspector tabs, rail sections, Export controls, Transparent WebM, GIF, Transparent GIF, and `#drop`. Fold and Unfold are quiet chevrons, with accessible names Fold and Unfold. Landing Open, Manual, and GitHub keep their words and show Tabler outline icons. Manual `.brand`, `.topbar-label`, and `#nav` have icons. Tabler Icons 3.62.0 lives in `docs/vendor/tabler/` with LICENSE. Three.js r188 lives in `docs/vendor/three/` with LICENSE. iro.js 5.5.2 lives in `docs/vendor/iro/` with LICENSE.txt. gifenc 1.0.3 lives in `docs/vendor/gifenc/` with LICENSE.md. marked lives in `docs/vendor/marked/`. The site has no package manifest and no build step. Graphics libraries stay in the repo, not on a CDN.
 
 **Tabler outline icons on the UI**
 
@@ -134,7 +133,7 @@ Rejected. Do not bring these back:
 - A package manifest or build step to use the icons.
 - Restyling the manual body as part of adding chrome icons.
 
-Questions from market-gap research, in research rank. Rank is not a backlog. Meat Bag decided six of these: MP4 export, GIF export, still PNG, PNG sequence, intro then loop, and background image or gradient. Still PNG, background image or gradient, intro then loop, and MP4 export are built. The remaining two stay Decided until asked, in this order: gif export, png sequence. The other questions stay Open. Meat Bag has not decided those. The Rejected lists on `## export webm` and `## transparent webm` drop only the MP4, GIF, and PNG sequence lines those decisions override. Unrelated rejections stay, including recording a clip while Still.
+Questions from market-gap research, in research rank. Rank is not a backlog. Meat Bag decided six of these: MP4 export, GIF export, still PNG, PNG sequence, intro then loop, and background image or gradient. Still PNG, background image or gradient, intro then loop, MP4 export, and GIF export are built. The remaining one stays Decided until asked: png sequence. The other questions stay Open. Meat Bag has not decided those. The Rejected lists on `## export webm` and `## transparent webm` drop only the MP4, GIF, and PNG sequence lines those decisions override. Unrelated rejections stay, including recording a clip while Still.
 
 ## mp4 export
 
@@ -152,19 +151,24 @@ Rejected. Do not bring these back:
 
 ## gif export
 
-Decided. Not built.
+Built.
 
-Today video export is WebM and MP4: `#export`, `#export-alpha`, and `#export-mp4` in `docs/app/index.html`. `#file` accepts `image/png,image/webp,image/gif,image/jpeg,image/*` as a source picture. That GIF is an upload, not an export.
+`#export-gif` and `#export-gif-alpha` sit in the Export tab. gifenc 1.0.3 lives in `docs/vendor/gifenc/` with LICENSE.md. Confirm uses the same duration path as WebM, then `recordGif` records the intro and one full loop from `resetOrientation` at the chosen size. GIF delay is hundredths of a second, so the chosen fps becomes the nearest delay GIF can store. Frame count follows that delay so the file still lasts the confirmed length. Opaque GIF bakes the Background fill. Transparent GIF clears with alpha 0; Background is not transparency. After encode, the page checks a decoded frame for clear pixels. GIF alpha is 1-bit, so the page says the edges are hard. Same Still, intro, loop, origin, duration, confirm, size, and fps rules as the current video export where GIF can follow them. The controls have Tabler outline icons.
 
-Decided: a Meat Bag can download a GIF of the spin. Ship both opaque GIF and transparent GIF, and say the edges are hard because GIF alpha is 1-bit.
+The built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opaque export" is reversed for GIF. Remaining Export rejections stay, including recording a clip while Still.
 
-The built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opaque export" is reversed for GIF. Remaining Export rejections stay, including recording a clip while Still. Do not ship only opaque GIF or only transparent GIF. Do not hide the 1-bit edge fact.
+Rejected. Do not bring these back:
+
+- Shipping only opaque GIF or only transparent GIF.
+- Hiding the 1-bit edge fact.
+- Recording a clip while Still, including a one-frame or timed still clip.
+- Treating the current Background fill as transparency.
 
 ## still png
 
 Built.
 
-`#export-still` and `#export-still-alpha` sit in the Export tab. A click writes the current frame as a PNG at the chosen export size. Opaque still uses the Background color. Transparent still clears with alpha 0; Background is not transparency. Still PNG stays available when `currentLoopSeconds()` is 0. `#export`, `#export-alpha`, and `#export-mp4` stay disabled while Still. `askExport` still returns when duration is not greater than 0. The still uses the pose on screen. It does not call `resetOrientation`. The controls have Tabler outline icons.
+`#export-still` and `#export-still-alpha` sit in the Export tab. A click writes the current frame as a PNG at the chosen export size. Opaque still uses the Background color. Transparent still clears with alpha 0; Background is not transparency. Still PNG stays available when `currentLoopSeconds()` is 0. `#export`, `#export-alpha`, `#export-mp4`, `#export-gif`, and `#export-gif-alpha` stay disabled while Still. `askExport` still returns when duration is not greater than 0. The still uses the pose on screen. It does not call `resetOrientation`. The controls have Tabler outline icons.
 
 The built `## export webm` Rejected line "Exporting while Still, including a one-frame or timed still clip" stays. That line is about recording a clip while Still. A still PNG download is a different decision. Do not reverse the clip rejection.
 
@@ -235,7 +239,7 @@ Open: whether optional metal or gloss materials belong on this picture-on-a-bloc
 
 Built.
 
-Motion Intro (`#intro`) is None, Coin flip, Float, or Rock. Default None. A chosen intro plays once from origin on the live preview, then the current spin loop (`#preset`, `PRESETS`, the existing speed path). None keeps the current loop. Video export starts from `resetOrientation`, records the intro, then one full spin loop through `recordWebM`. Live duration and confirm include the intro. Still disables Export, Transparent WebM, and MP4. Still PNG stays a still of the current frame. The control has a Tabler outline icon.
+Motion Intro (`#intro`) is None, Coin flip, Float, or Rock. Default None. A chosen intro plays once from origin on the live preview, then the current spin loop (`#preset`, `PRESETS`, the existing speed path). None keeps the current loop. Video export starts from `resetOrientation`, records the intro, then one full spin loop through `recordWebM`. GIF export uses that same intro and loop through `recordGif`. Live duration and confirm include the intro. Still disables Export, Transparent WebM, MP4, GIF, and Transparent GIF. Still PNG stays a still of the current frame. The control has a Tabler outline icon.
 
 The built `## export webm` Rejected line "Exporting while Still, including a one-frame or timed still clip" stays. Do not record a clip while Still. Do not replace the current spin loop with the intro.
 
@@ -250,7 +254,7 @@ Rejected. Do not bring these back:
 
 Decided. Not built.
 
-Today export downloads one WebM or one MP4 through `downloadBlob`. Transparent WebM checks a decoded frame for clear pixels (`webmHasAlpha`). There is no frame download.
+Today export downloads one WebM, one MP4, or one GIF through `downloadBlob`. Transparent WebM checks a decoded frame for clear pixels (`webmHasAlpha`). Transparent GIF checks a decoded frame for clear pixels (`gifHasAlpha`). There is no frame download.
 
 Decided: a Meat Bag can download a PNG sequence or frames for an editor when WebM alpha fails in a given browser or NLE.
 
@@ -260,7 +264,7 @@ The built `## export webm` Rejected line "MP4, GIF, or a PNG sequence as the opa
 
 Built.
 
-Surface Fill (`#bg-mode`) is Color, Gradient, or Image. Color keeps `#bg-chip`, `#bg-hex`, `settings.bg`, and `applyBackground`. Gradient runs from `settings.bg` to `#bg2-chip` / `#bg2-hex` / `settings.bg2`, with Direction `#bg-dir`: Top to bottom, Left to right, or Diagonal. Image uses `#bg-file` behind a labeled control and covers the frame. Opaque Export and Still PNG bake that fill. Transparent WebM and Transparent PNG clear with alpha 0; a colour, gradient, or image is not transparency. Background Reset restores Color, `#111111`, and the default gradient end. New controls have Tabler outline icons.
+Surface Fill (`#bg-mode`) is Color, Gradient, or Image. Color keeps `#bg-chip`, `#bg-hex`, `settings.bg`, and `applyBackground`. Gradient runs from `settings.bg` to `#bg2-chip` / `#bg2-hex` / `settings.bg2`, with Direction `#bg-dir`: Top to bottom, Left to right, or Diagonal. Image uses `#bg-file` behind a labeled control and covers the frame. Opaque Export, MP4, GIF, and Still PNG bake that fill. Transparent WebM, Transparent GIF, and Transparent PNG clear with alpha 0; a colour, gradient, or image is not transparency. Background Reset restores Color, `#111111`, and the default gradient end. New controls have Tabler outline icons.
 
 The built `## transparent webm` Rejected line "Treating the current Background color as transparency" stays. Do not treat a background image or gradient as transparency.
 
