@@ -2,7 +2,7 @@
 
 sp1nn0r turns a picture into a thick silhouette and spins it.
 
-Open the app from the landing page, or go to `app/` on the docs site. `just docs` serves http://localhost:8000/app/.
+Open the app from the landing page, or go to `app/` on the docs site. `just docs` serves http://localhost:8000/app/ with python3. If python3 is missing, run `python -m http.server 8000 --directory docs`.
 
 The landing is brass. Open, Manual, and GitHub keep their words and show an icon beside each. The manual chrome has icons.
 
