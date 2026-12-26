@@ -52,6 +52,8 @@ Frame rate is a named list: 23.976, 24, 25, 29.97, 30, 59.94, 60. Default 60.
 
 A live duration sits next to Export. It follows the current spin. Size and fps do not change that time. Still disables Export and Transparent WebM. Clicking either control asks to confirm that same length. Cancel downloads nothing. Confirm restores origin orientation, then records one full loop at the chosen pixel size and fps. The camera aspect follows the export size, so a 9:16 file is tall. The live frame already uses that same aspect. Fit letterbox on the pasteboard is not recorded.
 
+Still PNG writes the current frame as a PNG at the chosen pixel size. Transparent PNG writes that same frame with empty pixels around the block. The Background color is not transparency. Still PNG and Transparent PNG stay available while Still. They do not record a clip. Frame rate does not change a still. The pose is the frame on screen.
+
 If this browser cannot record transparent WebM, the page says so. The Transparent WebM control stays visible. The page does not download an opaque file in its place.
 
 Export controls show Tabler outline icons beside the words.

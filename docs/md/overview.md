@@ -50,8 +50,10 @@ Back is one of Mirror, Cardboard, Faded print, or Dark wash. Side color starts s
 
 ## Export
 
-Size, Frame rate, Export, and Transparent WebM sit on the Export tab.
+Size, Frame rate, Export, Transparent WebM, Still PNG, and Transparent PNG sit on the Export tab.
 
-Pick a size and a frame rate, then Export. The size is the file resolution, and the live frame uses that same aspect. Default is 1920×1080 at 60 fps. Custom sizes must be even, from 256 to 3840. A duration sits next to Export and follows the spin. Still cannot export. Export asks you to confirm that length, then records one loop from the starting orientation. The file is an opaque WebM of the spinning block only.
+Pick a size and a frame rate, then Export. The size is the file resolution, and the live frame uses that same aspect. Default is 1920×1080 at 60 fps. Custom sizes must be even, from 256 to 3840. A duration sits next to Export and follows the spin. Still cannot export a video. Export asks you to confirm that length, then records one loop from the starting orientation. The file is an opaque WebM of the spinning block only.
 
 Transparent WebM uses the same size, frame rate, duration, and confirm. It records empty pixels around the block. Background is not treated as transparency. If this browser cannot record that alpha, the page says so and keeps the control visible.
+
+Still PNG downloads the current frame as a PNG at the chosen size. Transparent PNG does the same with empty pixels around the block. Both stay available while Still. Frame rate does not change a still.
