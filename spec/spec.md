@@ -56,6 +56,8 @@ A live duration sits next to Export. It follows the current spin, plus the chose
 
 Still PNG writes the current frame as a PNG at the chosen pixel size. Transparent PNG writes that same frame with empty pixels around the block. The Background fill is not transparency. Still PNG and Transparent PNG stay available while Still. They do not record a clip. Frame rate does not change a still. The pose is the frame on screen.
 
+If this browser cannot record WebM, the page says so before confirm. The Export control stays visible. The page does not open confirm for a clip this browser cannot record.
+
 If this browser cannot record transparent WebM, the page says so. The Transparent WebM control stays visible. The page does not download an opaque file in its place.
 
 If this browser cannot record MP4, the page says so. The MP4 control stays visible. MP4 cannot carry alpha. Transparent export stays WebM. The page does not download an opaque MP4 as a transparent file.

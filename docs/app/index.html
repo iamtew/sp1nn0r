@@ -4610,6 +4610,17 @@
           showMp4Note("This browser cannot record MP4.");
           return;
         }
+        // Opaque Export uses the same cannot-record gate as MP4, before confirm.
+        if (!mp4 && !gif && !pngseq && !transparent && !webmMime()) {
+          showWebmNote("This browser cannot record WebM.");
+          return;
+        }
+        if (!gif && !pngseq && !renderer.domElement.captureStream) {
+          if (mp4) showMp4Note("This browser cannot record the canvas.");
+          else if (transparent) showAlphaNote("This browser cannot record the canvas.");
+          else showWebmNote("This browser cannot record the canvas.");
+          return;
+        }
         pendingExportAlpha = !!transparent;
         pendingExportMp4 = !!mp4;
         pendingExportGif = !!gif;
