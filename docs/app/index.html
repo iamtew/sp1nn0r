@@ -2958,6 +2958,8 @@
           if (gen !== loadGen) return;
           applyWhenLive(function () {
             if (gen !== loadGen) return;
+            // Keep the old name until the new picture actually loads.
+            if (fileNameEl) fileNameEl.textContent = file.name;
             useImage(img, true);
           });
         };
@@ -3054,7 +3056,6 @@
       });
       fileInput.addEventListener("change", function () {
         var file = fileInput.files && fileInput.files[0];
-        if (file && fileNameEl) fileNameEl.textContent = file.name;
         loadFile(file);
         fileInput.value = "";
       });
