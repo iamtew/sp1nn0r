@@ -463,6 +463,8 @@
     #export-progress,
     #export-size-error,
     #export-alpha-note,
+    #export-mp4-note,
+    #export-mp4-alpha,
     #export-still-note {
       margin: 0.4rem 0 0;
       color: var(--muted);
@@ -470,11 +472,13 @@
     }
     #export-size-error,
     #export-alpha-note,
+    #export-mp4-note,
     #export-still-note { color: #e0b4a0; }
     #export-custom[hidden],
     #export-progress[hidden],
     #export-size-error[hidden],
     #export-alpha-note[hidden],
+    #export-mp4-note[hidden],
     #export-still-note[hidden] { display: none; }
     #export-custom {
       display: grid;
@@ -607,6 +611,7 @@
       #panel input.px,
       #export,
       #export-alpha,
+      #export-mp4,
       #export-still,
       #export-still-alpha,
       #export-cancel,
@@ -971,6 +976,11 @@
       <button type="button" id="export-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent WebM</button>
     </div>
     <p id="export-alpha-note" hidden></p>
+    <div class="export-row">
+      <button type="button" id="export-mp4"><i class="ti ti-movie" aria-hidden="true"></i> MP4</button>
+    </div>
+    <p id="export-mp4-note" hidden></p>
+    <p id="export-mp4-alpha">MP4 cannot carry alpha. Transparent export stays WebM.</p>
     <div class="export-row">
       <button type="button" id="export-still"><i class="ti ti-photo-down" aria-hidden="true"></i> Still PNG</button>
     </div>
@@ -1351,11 +1361,14 @@
     var exportFpsInput = document.getElementById("export-fps");
     var exportBtn = document.getElementById("export");
     var exportAlphaBtn = document.getElementById("export-alpha");
+    var exportMp4Btn = document.getElementById("export-mp4");
     var exportStillBtn = document.getElementById("export-still");
     var exportStillAlphaBtn = document.getElementById("export-still-alpha");
     var exportAlphaNote = document.getElementById("export-alpha-note");
+    var exportMp4Note = document.getElementById("export-mp4-note");
     var exportStillNote = document.getElementById("export-still-note");
     var pendingExportAlpha = false;
+    var pendingExportMp4 = false;
     var exportDurationEl = document.getElementById("export-duration");
     var exportSizeError = document.getElementById("export-size-error");
     var exportProgress = document.getElementById("export-progress");
@@ -1550,6 +1563,9 @@
       var still = currentLoopSeconds() === 0;
       exportBtn.disabled = still || exportBusy;
       if (exportAlphaBtn) exportAlphaBtn.disabled = still || exportBusy;
+      // MP4 is a clip, same Still rule as WebM. The control stays visible
+      // when this browser cannot record MP4.
+      if (exportMp4Btn) exportMp4Btn.disabled = still || exportBusy;
       // Still PNG is the current frame, including when the spin is Still.
       if (exportStillBtn) exportStillBtn.disabled = exportBusy;
       if (exportStillAlphaBtn) exportStillAlphaBtn.disabled = exportBusy;
@@ -3080,6 +3096,22 @@
         return "";
       }
 
+      function mp4Mime() {
+        if (!window.MediaRecorder) return "";
+        // Prefer H.264. A bare video/mp4 can pick VP9, which many players
+        // will not open as MP4.
+        var types = [
+          "video/mp4;codecs=avc1.42E01E",
+          "video/mp4;codecs=avc1",
+          "video/mp4;codecs=avc1.4D401E",
+          "video/mp4"
+        ];
+        for (var i = 0; i < types.length; i++) {
+          if (MediaRecorder.isTypeSupported(types[i])) return types[i];
+        }
+        return "";
+      }
+
       function restoreLiveView() {
         exporting = false;
         renderer.setPixelRatio(livePixelRatio);
@@ -3104,6 +3136,17 @@
         }
         exportAlphaNote.hidden = false;
         exportAlphaNote.textContent = msg;
+      }
+
+      function showMp4Note(msg) {
+        if (!exportMp4Note) return;
+        if (!msg) {
+          exportMp4Note.hidden = true;
+          exportMp4Note.textContent = "";
+          return;
+        }
+        exportMp4Note.hidden = false;
+        exportMp4Note.textContent = msg;
       }
 
       function showStillNote(msg) {
@@ -3408,17 +3451,27 @@
         showError(err.message || err);
       }
 
-      async function recordWebM(size, fps, duration, transparent) {
+      async function recordWebM(size, fps, duration, transparent, mp4) {
         // A second confirm click can land before the buttons disable.
         if (exportBusy) return;
-        var mime = transparent ? alphaMime() : webmMime();
+        if (mp4 && transparent) {
+          // MP4 cannot carry alpha. Do not download an opaque file as transparent.
+          showMp4Note("MP4 cannot carry alpha. Transparent export stays WebM.");
+          return;
+        }
+        var mime = mp4 ? mp4Mime() : (transparent ? alphaMime() : webmMime());
         if (!mime) {
+          if (mp4) {
+            showMp4Note("This browser cannot record MP4.");
+            return;
+          }
           throw new Error(transparent ? "This browser cannot record transparent WebM" : "This browser cannot record WebM");
         }
         if (!renderer.domElement.captureStream) {
           throw new Error("This browser cannot record the canvas");
         }
         if (transparent) showAlphaNote("");
+        if (mp4) showMp4Note("");
 
         var stream = null;
         // Snapshot the confirmed spin. Live sliders must not rewrite the loop.
@@ -3462,7 +3515,7 @@
           };
           var stopped = new Promise(function (resolve, reject) {
             recorder.onstop = resolve;
-            recorder.onerror = function () { reject(new Error("WebM record failed")); };
+            recorder.onerror = function () { reject(new Error(mp4 ? "MP4 record failed" : "WebM record failed")); };
           });
           recorder.start();
 
@@ -3491,19 +3544,23 @@
           }
           recorder.stop();
           await stopped;
-          if (!chunks.length) throw new Error("WebM record produced no data");
-          var raw = await new Blob(chunks, { type: "video/webm" }).arrayBuffer();
-          var stamped = stampWebmFps(raw, fps);
-          var file = new Blob([stamped], { type: "video/webm" });
-          if (transparent) {
-            var hasAlpha = await webmHasAlpha(file);
-            if (!hasAlpha) {
-              showAlphaNote("This browser cannot record transparent WebM.");
-              return;
-            }
-            downloadBlob(file, "sp1nn0r-transparent.webm");
+          if (!chunks.length) throw new Error(mp4 ? "MP4 record produced no data" : "WebM record produced no data");
+          if (mp4) {
+            downloadBlob(new Blob(chunks, { type: "video/mp4" }), "sp1nn0r.mp4");
           } else {
-            downloadBlob(file, "sp1nn0r.webm");
+            var raw = await new Blob(chunks, { type: "video/webm" }).arrayBuffer();
+            var stamped = stampWebmFps(raw, fps);
+            var file = new Blob([stamped], { type: "video/webm" });
+            if (transparent) {
+              var hasAlpha = await webmHasAlpha(file);
+              if (!hasAlpha) {
+                showAlphaNote("This browser cannot record transparent WebM.");
+                return;
+              }
+              downloadBlob(file, "sp1nn0r-transparent.webm");
+            } else {
+              downloadBlob(file, "sp1nn0r.webm");
+            }
           }
         } finally {
           if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
@@ -3581,7 +3638,7 @@
         window.dispatchEvent(new Event("resize"));
       });
 
-      function askExport(transparent) {
+      function askExport(transparent, mp4) {
         if (exportBusy) return;
         var duration = currentExportSeconds();
         if (!(duration > 0)) return;
@@ -3591,18 +3648,30 @@
           return;
         }
         showSizeError("");
+        if (mp4 && transparent) {
+          showMp4Note("MP4 cannot carry alpha. Transparent export stays WebM.");
+          return;
+        }
         if (transparent && !alphaMime()) {
           showAlphaNote("This browser cannot record transparent WebM.");
           return;
         }
+        if (mp4 && !mp4Mime()) {
+          showMp4Note("This browser cannot record MP4.");
+          return;
+        }
         pendingExportAlpha = !!transparent;
+        pendingExportMp4 = !!mp4;
         exportConfirmText.textContent = transparent
           ? "Export a " + formatDuration(duration) + " transparent WebM?"
-          : "Export a " + formatDuration(duration) + " WebM?";
+          : mp4
+            ? "Export a " + formatDuration(duration) + " MP4?"
+            : "Export a " + formatDuration(duration) + " WebM?";
         exportConfirm.showModal();
       }
       exportBtn.addEventListener("click", function () { askExport(false); });
       exportAlphaBtn.addEventListener("click", function () { askExport(true); });
+      if (exportMp4Btn) exportMp4Btn.addEventListener("click", function () { askExport(false, true); });
       exportStillBtn.addEventListener("click", function () { askStill(false); });
       exportStillAlphaBtn.addEventListener("click", function () { askStill(true); });
       exportCancel.addEventListener("click", function () {
@@ -3618,7 +3687,7 @@
           if (size.error) showSizeError(size.error);
           return;
         }
-        recordWebM(size, fps, duration, pendingExportAlpha).catch(function (err) {
+        recordWebM(size, fps, duration, pendingExportAlpha, pendingExportMp4).catch(function (err) {
           showError(err.message || err);
         });
       });
