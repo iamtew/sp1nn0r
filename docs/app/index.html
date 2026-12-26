@@ -5377,20 +5377,28 @@
         var pic = picBlob
           ? loadPictureBlob(picBlob, picName, resampleSide)
           : loadDefaultImage(resampleSide);
+        // A later picture load owns the block. This restore must not paint
+        // its background over that later setup.
+        var picGen = loadGen;
         return pic.then(function () {
+          if (picGen !== loadGen) return;
           var bgReady;
+          var bgGen = bgLoadGen;
           if (nextBgBlob) {
             bgBlob = nextBgBlob;
             bgName = nextBgName || "background";
             // Restore must not clear restoringSetup before this decode lands.
             bgReady = loadBgFile(blobAsFile(nextBgBlob, bgName));
+            bgGen = bgLoadGen;
           } else {
             clearBgImage();
+            bgGen = bgLoadGen;
             syncBgModeUi();
             applyBackground();
             bgReady = Promise.resolve();
           }
           return bgReady.then(function () {
+            if (picGen !== loadGen || bgGen !== bgLoadGen) return;
             if (block) {
               applyBackTexture();
               rebuild();
