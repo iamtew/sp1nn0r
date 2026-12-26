@@ -90,14 +90,21 @@
     document.body.appendChild(canvas);
 
     var app = new PIXI.Application();
-    await app.init({
-      canvas: canvas,
-      backgroundAlpha: 0,
-      antialias: true,
-      autoDensity: true,
-      resolution: Math.min(window.devicePixelRatio || 1, 2),
-      resizeTo: window
-    });
+    try {
+      await app.init({
+        canvas: canvas,
+        backgroundAlpha: 0,
+        antialias: true,
+        autoDensity: true,
+        resolution: Math.min(window.devicePixelRatio || 1, 2),
+        resizeTo: window
+      });
+    } catch (err) {
+      // Sparkle is chrome. A failed Pixi init must not leave a dead canvas
+      // or an unhandled rejection on the landing or the app.
+      canvas.remove();
+      return;
+    }
 
     var texture = makeSparkTexture(app);
     var bits = [];
