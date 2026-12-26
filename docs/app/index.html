@@ -3397,13 +3397,17 @@
         return " This write is large: " + frames + " frames at " + size.w + "×" + size.h + ". Cancel stops the write.";
       }
 
+      var lastDownloadUrl = "";
       function downloadBlob(blob, name) {
+        // A 1 s revoke can drop a large zip while the browser is still reading it.
+        // Keep this URL until the next download, then release the previous one.
+        if (lastDownloadUrl) URL.revokeObjectURL(lastDownloadUrl);
         var url = URL.createObjectURL(blob);
+        lastDownloadUrl = url;
         var a = document.createElement("a");
         a.href = url;
         a.download = name || "sp1nn0r.webm";
         a.click();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       }
 
       function showWebmNote(msg) {
