@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>sp1nn0r</title>
+  <title>Spimage</title>
   <link rel="stylesheet" href="../vendor/tabler/dist/tabler-icons-outline.min.css">
   <style>
     :root {
@@ -830,7 +830,7 @@
 <body>
   <aside id="panel">
     <header>
-      <h1><i class="ti ti-rotate-3d" aria-hidden="true"></i> <span class="word">sp1nn0r</span></h1>
+      <h1><i class="ti ti-rotate-3d" aria-hidden="true"></i> <span class="word">Spimage</span></h1>
       <button type="button" id="project-open"><i class="ti ti-folder" aria-hidden="true"></i> Projects</button>
     </header>
     <nav id="rail" hidden aria-label="Folded controls">
@@ -4017,7 +4017,7 @@
         lastDownloadUrl = url;
         var a = document.createElement("a");
         a.href = url;
-        a.download = name || "sp1nn0r.webm";
+        a.download = name || "spimage.webm";
         a.click();
       }
 
@@ -4826,7 +4826,7 @@
               return;
             }
             var mp4Stamped = restampMp4Times(mp4Raw, fps);
-            downloadBlob(new Blob([mp4Stamped], { type: "video/mp4" }), "sp1nn0r.mp4");
+            downloadBlob(new Blob([mp4Stamped], { type: "video/mp4" }), "spimage.mp4");
           } else {
             var raw = await new Blob(chunks, { type: "video/webm" }).arrayBuffer();
             var stamped = stampWebmFps(raw, fps);
@@ -4844,9 +4844,9 @@
                 showAlphaNote("This browser cannot record transparent WebM.");
                 return;
               }
-              downloadBlob(file, "sp1nn0r-transparent.webm");
+              downloadBlob(file, "spimage-transparent.webm");
             } else {
-              downloadBlob(file, "sp1nn0r.webm");
+              downloadBlob(file, "spimage.webm");
             }
           }
         } finally {
@@ -5023,9 +5023,9 @@
               showGifNote("This browser cannot write a transparent GIF.");
               return;
             }
-            downloadBlob(file, "sp1nn0r-transparent.gif");
+            downloadBlob(file, "spimage-transparent.gif");
           } else {
-            downloadBlob(file, "sp1nn0r.gif");
+            downloadBlob(file, "spimage.gif");
           }
         } finally {
           restoreLiveView();
@@ -5118,7 +5118,7 @@
           var zipBytes = zipStore(files);
           downloadBlob(
             new Blob([zipBytes], { type: "application/zip" }),
-            transparent ? "sp1nn0r-transparent-png-sequence.zip" : "sp1nn0r-png-sequence.zip"
+            transparent ? "spimage-transparent-png-sequence.zip" : "spimage-png-sequence.zip"
           );
         } finally {
           restoreLiveView();
@@ -5159,7 +5159,7 @@
             return;
           }
           var blob = await canvasToPng(canvas);
-          downloadBlob(blob, transparent ? "sp1nn0r-transparent.png" : "sp1nn0r.png");
+          downloadBlob(blob, transparent ? "spimage-transparent.png" : "spimage.png");
         } finally {
           restoreLiveView();
           exportBusy = false;
