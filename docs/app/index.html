@@ -4129,6 +4129,8 @@
         if (!(duration > 0)) return;
         // Size errors never reach recordWebM, so clear a leftover MP4 note here.
         if (mp4) showMp4Note("");
+        // Size errors never reach recordGif, so clear a leftover GIF note here.
+        if (gif) showGifNote("");
         var size = readExportSize();
         if (size.error) {
           showSizeError(size.error);
