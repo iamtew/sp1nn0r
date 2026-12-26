@@ -12,7 +12,7 @@ The landing is gold. Open, Manual, and GitHub keep their words and show Tabler o
 
 ## Block
 
-The opaque silhouette of the picture is traced from alpha, extruded through a thickness, and drawn as a block. The trace uses a mask no larger than 256 pixels on the longest side. A large upload gets a coarser outline. A picture with no clear pixels becomes a rectangle. An animated GIF becomes one still, the first frame.
+The opaque silhouette of the picture is traced from alpha, extruded through a thickness, and drawn as a block. Smoothness sets how fine that trace is. Default 0 keeps a mask no larger than 256 pixels on the longest side, so existing setups keep today's outline. Higher smoothness uses a finer mask, up to 1024 pixels on the longest side, and the silhouette edge is smoother. Lower keeps the current chunky look. A large upload still gets a coarser outline than a small one. A picture with no clear pixels becomes a rectangle. An animated GIF becomes one still, the first frame.
 
 - Front: the picture.
 - Back: the same picture, mirrored, with one of Mirror, Cardboard, Faded print, or Dark wash.
@@ -20,7 +20,7 @@ The opaque silhouette of the picture is traced from alpha, extruded through a th
 
 Alpha cutoff decides which pixels count as opaque. Thickness is a slider.
 
-Edge softness blurs the silhouette before the cutoff, so the rim is less jagged. Default 0. Outline width draws a rim around the picture in the side color. Default 0. Front brightness and front contrast grade the front picture. Default 1 and 1. Crop or fit places the upload: Fit keeps the whole picture, Crop takes the center square. Default Fit. Each of those controls has a Reset.
+Edge softness blurs the silhouette before the cutoff, so the rim is less jagged. Default 0. Smoothness raises the trace resolution. Default 0. Outline width draws a rim around the picture in the side color. Default 0. Front brightness and front contrast grade the front picture. Default 1 and 1. Crop or fit places the upload: Fit keeps the whole picture, Crop takes the center square. Default Fit. Each of those controls has a Reset.
 
 ## Motion
 
@@ -32,7 +32,7 @@ Intro is None, Coin flip, Float, or Rock. Default None. A chosen intro plays onc
 
 ## Panel
 
-The app is a composer: the spinning block sits in a framed canvas, and the controls sit in a dock. The dock is `#panel`. It holds Image, Thickness, Intro, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, per-control Reset, Fold, and Projects. Those controls keep their existing ids. The dock groups them as Picture, Block, Motion, Surface, and Export on one tab bar. Open and folded, that bar keeps the same icons, labels, spacing, and gold selected state. Fold and Unfold are quiet chevrons on that bar, with accessible names Fold and Unfold. They sit on the bar with no button fill and no heavy border. One section body shows at a time. Picture is the first tab and holds only the image upload. Block holds Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, Front contrast, Crop or fit, and their Resets. The chosen tab is remembered. Image uses `#file` behind a labeled control. Dock chrome is rich gold on warm graphite. Gold sparkle sits on that chrome. Projects sits in the dock header and opens the project management view.
+The app is a composer: the spinning block sits in a framed canvas, and the controls sit in a dock. The dock is `#panel`. It holds Image, Thickness, Intro, Rotation, X/Y/Z speed, Back, Side color, Background, Alpha cutoff, Edge softness, Smoothness, Outline width, Front brightness, Front contrast, Crop or fit, per-control Reset, Fold, and Projects. Those controls keep their existing ids. The dock groups them as Picture, Block, Motion, Surface, and Export on one tab bar. Open and folded, that bar keeps the same icons, labels, spacing, and gold selected state. Fold and Unfold are quiet chevrons on that bar, with accessible names Fold and Unfold. They sit on the bar with no button fill and no heavy border. One section body shows at a time. Picture is the first tab and holds only the image upload. Block holds Thickness, Alpha cutoff, Edge softness, Smoothness, Outline width, Front brightness, Front contrast, Crop or fit, and their Resets. The chosen tab is remembered. Image uses `#file` behind a labeled control. Dock chrome is rich gold on warm graphite. Gold sparkle sits on that chrome. Projects sits in the dock header and opens the project management view.
 
 The canvas frame uses the current export width and height. Fit scales that frame to the largest size that sits in the pasteboard stage. Changing Size or Custom width and height reshapes the frame at once. When the pasteboard aspect differs from the export aspect, Fit leaves letterbox or pillarbox bars on the pasteboard. Those bars are view chrome. They are not recorded. The frame interior is the Background fill. The pasteboard is quiet graphite, with a gold hairline on the frame. Sparkle stays off the live frame.
 
@@ -40,7 +40,7 @@ On a desktop screen the dock sits beside the canvas. Fold collapses the dock to 
 
 On a narrow portrait screen the canvas comes first. The inspector is a bottom sheet with the same tab bar. Fold collapses that sheet to the five sections and Unfold. On a short landscape screen the sidebar stays. The page uses the visible viewport height. Fold, Unfold, Reset, chips, sliders, rail icons, and inspector tabs keep a thumb-sized hit target on a coarse pointer. On that portrait Export sheet, GIF, PNG sequence, and Still PNG may sit below the first screen. The first screen says those formats are below. Scrolling reaches them.
 
-Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, and Front contrast sliders fill from the left. X, Y, and Z speed sliders fill from zero: left is reverse, right is forward. Click a slider value to type a number. Double-click a slider track to reset that knob. The Reset buttons stay.
+Thickness, Alpha cutoff, Edge softness, Smoothness, Outline width, Front brightness, and Front contrast sliders fill from the left. X, Y, and Z speed sliders fill from zero: left is reverse, right is forward. Click a slider value to type a number. Double-click a slider track to reset that knob. The Reset buttons stay.
 
 Color chips unfold pickers. Each color also has a hex field. Background paints the page, the frame, and the clear color. Fill is Color, Gradient, or Image. Color is the solid Background colour. Gradient runs from that colour to a second colour, Top to bottom, Left to right, or Diagonal. Image covers the frame. A Background image or gradient is not transparency.
 

@@ -18,7 +18,7 @@ Fold and Unfold are quiet chevrons on that bar. On a desktop, Fold points left a
 
 Fold collapses the dock to a slim rail that stays on screen, with Picture, Block, Motion, Surface, Export, and Unfold. Clicking a rail section unfolds onto that tab. On a narrow portrait screen the canvas comes first and the controls sit in a bottom sheet with the same tab bar. Fold collapses that sheet to the five sections and Unfold. On a short landscape screen the sidebar stays. On a portrait Export sheet, GIF, PNG sequence, and Still PNG may sit below the first screen. The first screen says those formats are below. Scroll to reach them.
 
-Thickness, Alpha cutoff, Edge softness, Outline width, Front brightness, and Front contrast fill from the left. X, Y, and Z speed fill from zero. Click a slider value to type a number. Double-click a slider track to reset that knob. Reset still works.
+Thickness, Alpha cutoff, Edge softness, Smoothness, Outline width, Front brightness, and Front contrast fill from the left. X, Y, and Z speed fill from zero. Click a slider value to type a number. Double-click a slider track to reset that knob. Reset still works.
 
 Labels and buttons show an icon beside the words. Fold and Unfold are quiet chevrons on the bar.
 
@@ -36,9 +36,9 @@ Projects stay in this browser. Clearing site data or a cache wipe deletes them. 
 
 These sit on the Block tab, with their Resets.
 
-Thickness sets how deep the silhouette is extruded. Alpha cutoff decides which pixels count as opaque. Edge softness blurs the silhouette before the cutoff, so the rim is less jagged. The silhouette trace is capped at 256 pixels on the longest side, so a large upload gets a coarser outline. Outline width draws a rim around the picture in the side color. Front brightness and Front contrast grade the front picture. Crop or fit places the upload: Fit keeps the whole picture, Crop takes the center square.
+Thickness sets how deep the silhouette is extruded. Alpha cutoff decides which pixels count as opaque. Edge softness blurs the silhouette before the cutoff, so the rim is less jagged. Smoothness sets how fine the silhouette trace is. Default 0 keeps the current chunky outline, with a mask no larger than 256 pixels on the longest side. Higher smoothness uses a finer mask, up to 1024 pixels on the longest side, so the silhouette edge is smoother. A large upload still gets a coarser outline than a small one. Outline width draws a rim around the picture in the side color. Front brightness and Front contrast grade the front picture. Crop or fit places the upload: Fit keeps the whole picture, Crop takes the center square.
 
-Defaults: Thickness 0.18, Alpha cutoff 128, Edge softness 0, Outline width 0, Front brightness 1, Front contrast 1, Fit.
+Defaults: Thickness 0.18, Alpha cutoff 128, Edge softness 0, Smoothness 0, Outline width 0, Front brightness 1, Front contrast 1, Fit.
 
 The front is the picture. The back is the same picture, mirrored, until you change Back on the Surface tab. The sides use one color, sampled from the silhouette edge until you lock a color on the Surface tab.
 
