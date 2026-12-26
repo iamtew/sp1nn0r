@@ -5496,10 +5496,12 @@
         // otherwise paint the previous project over the one just chosen.
         var gen = ++projectLoadGen;
         panel.inert = true;
+        // Drops still reach the window while the panel is inert. Hold restore
+        // from the click, not from the later IndexedDB read.
+        restoringSetup = true;
         return idbGet(PROJECT_STORE, id).then(function (row) {
           if (gen !== projectLoadGen) return;
           if (!row) throw new Error("That project is gone.");
-          restoringSetup = true;
           var setup = row.setup || {};
           setup.projectId = row.id;
           setup.projectName = row.name;
