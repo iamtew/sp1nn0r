@@ -48,7 +48,7 @@ X, Y, and Z speeds are bipolar: negative is the other direction, zero is still.
 
 Back, Side color, and Background sit on the Surface tab.
 
-Back is one of Mirror, Cardboard, Faded print, or Dark wash. Side color starts sampled from the silhouette edge; pick a chip or type a hex value to lock a color. Background paints the page and the frame. Fill is Color, Gradient, or Image. Color is the solid Background colour. Gradient runs from that colour to a second colour; pick Top to bottom, Left to right, or Diagonal. Image covers the frame. Color chips unfold the pickers. Each color also has a hex field.
+Back is one of Mirror, Cardboard, Faded print, or Dark wash. Side color starts sampled from the silhouette edge; pick a chip or type a hex value to lock a color. Background paints the page, the frame, and the clear color. Fill is Color, Gradient, or Image. Color is the solid Background colour. Gradient runs from that colour to a second colour; pick Top to bottom, Left to right, or Diagonal. Image covers the frame. A Background image or gradient is not transparency. Color chips unfold the pickers. Each color also has a hex field.
 
 ## Export
 
