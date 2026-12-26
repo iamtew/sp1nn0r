@@ -465,6 +465,8 @@
     #export-alpha-note,
     #export-mp4-note,
     #export-mp4-alpha,
+    #export-gif-alpha-note,
+    #export-gif-note,
     #export-still-note {
       margin: 0.4rem 0 0;
       color: var(--muted);
@@ -473,12 +475,14 @@
     #export-size-error,
     #export-alpha-note,
     #export-mp4-note,
+    #export-gif-note,
     #export-still-note { color: #e0b4a0; }
     #export-custom[hidden],
     #export-progress[hidden],
     #export-size-error[hidden],
     #export-alpha-note[hidden],
     #export-mp4-note[hidden],
+    #export-gif-note[hidden],
     #export-still-note[hidden] { display: none; }
     #export-custom {
       display: grid;
@@ -612,6 +616,8 @@
       #export,
       #export-alpha,
       #export-mp4,
+      #export-gif,
+      #export-gif-alpha,
       #export-still,
       #export-still-alpha,
       #export-cancel,
@@ -982,6 +988,14 @@
     <p id="export-mp4-note" hidden></p>
     <p id="export-mp4-alpha">MP4 cannot carry alpha. Transparent export stays WebM.</p>
     <div class="export-row">
+      <button type="button" id="export-gif"><i class="ti ti-gif" aria-hidden="true"></i> GIF</button>
+    </div>
+    <div class="export-row">
+      <button type="button" id="export-gif-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent GIF</button>
+    </div>
+    <p id="export-gif-alpha-note">GIF edges are hard because GIF alpha is 1-bit.</p>
+    <p id="export-gif-note" hidden></p>
+    <div class="export-row">
       <button type="button" id="export-still"><i class="ti ti-photo-down" aria-hidden="true"></i> Still PNG</button>
     </div>
     <div class="export-row">
@@ -1003,6 +1017,7 @@
   <script src="../vendor/iro/iro.min.js"></script>
   <script type="module">
     import * as THREE from "../vendor/three/three.module.js";
+    import { GIFEncoder, quantize, applyPalette } from "../vendor/gifenc/gifenc.esm.js";
 
     // Default picture lives next to this page. Any other image can replace it
     // from the panel or by dropping a file. The block is the opaque silhouette
@@ -1362,13 +1377,17 @@
     var exportBtn = document.getElementById("export");
     var exportAlphaBtn = document.getElementById("export-alpha");
     var exportMp4Btn = document.getElementById("export-mp4");
+    var exportGifBtn = document.getElementById("export-gif");
+    var exportGifAlphaBtn = document.getElementById("export-gif-alpha");
     var exportStillBtn = document.getElementById("export-still");
     var exportStillAlphaBtn = document.getElementById("export-still-alpha");
     var exportAlphaNote = document.getElementById("export-alpha-note");
     var exportMp4Note = document.getElementById("export-mp4-note");
+    var exportGifNote = document.getElementById("export-gif-note");
     var exportStillNote = document.getElementById("export-still-note");
     var pendingExportAlpha = false;
     var pendingExportMp4 = false;
+    var pendingExportGif = false;
     var exportDurationEl = document.getElementById("export-duration");
     var exportSizeError = document.getElementById("export-size-error");
     var exportProgress = document.getElementById("export-progress");
@@ -1566,6 +1585,9 @@
       // MP4 is a clip, same Still rule as WebM. The control stays visible
       // when this browser cannot record MP4.
       if (exportMp4Btn) exportMp4Btn.disabled = still || exportBusy;
+      // GIF is a clip, same Still rule as WebM and MP4.
+      if (exportGifBtn) exportGifBtn.disabled = still || exportBusy;
+      if (exportGifAlphaBtn) exportGifAlphaBtn.disabled = still || exportBusy;
       // Still PNG is the current frame, including when the spin is Still.
       if (exportStillBtn) exportStillBtn.disabled = exportBusy;
       if (exportStillAlphaBtn) exportStillAlphaBtn.disabled = exportBusy;
@@ -1585,6 +1607,21 @@
         throw new Error("loop self-check failed");
       }
       if (loopSeconds(0, 0, 0) !== 0) throw new Error("loop self-check failed");
+    }
+
+    function gifDelayCs(fps) {
+      // GIF stores delay in hundredths of a second. Many players treat 0
+      // and 1 as 10 cs, so the shortest delay this page writes is 2 cs.
+      var cs = Math.round(100 / fps);
+      if (!(cs >= 2)) cs = 2;
+      return cs;
+    }
+
+    function selfCheckGifDelay() {
+      if (gifDelayCs(60) !== 2) throw new Error("gif delay self-check failed");
+      if (gifDelayCs(30) !== 3) throw new Error("gif delay self-check failed");
+      if (gifDelayCs(25) !== 4) throw new Error("gif delay self-check failed");
+      if (gifDelayCs(24) !== 4) throw new Error("gif delay self-check failed");
     }
 
     function selfCheckIntro() {
@@ -1612,6 +1649,7 @@
     try {
       selfCheckLoop();
       selfCheckIntro();
+      selfCheckGifDelay();
     } catch (err) {
       showError(err.message || err);
     }
@@ -3149,6 +3187,17 @@
         exportMp4Note.textContent = msg;
       }
 
+      function showGifNote(msg) {
+        if (!exportGifNote) return;
+        if (!msg) {
+          exportGifNote.hidden = true;
+          exportGifNote.textContent = "";
+          return;
+        }
+        exportGifNote.hidden = false;
+        exportGifNote.textContent = msg;
+      }
+
       function showStillNote(msg) {
         if (!exportStillNote) return;
         if (!msg) {
@@ -3574,6 +3623,170 @@
 
       runExport = recordWebM;
 
+      var gifReadCanvas = document.createElement("canvas");
+      var gifReadCtx = gifReadCanvas.getContext("2d", { willReadFrequently: true });
+
+      function readExportRgba(src) {
+        // Copy the WebGL frame into a 2D canvas so GIF encoding can read pixels.
+        if (!gifReadCtx) throw new Error("GIF export failed");
+        if (gifReadCanvas.width !== src.width || gifReadCanvas.height !== src.height) {
+          gifReadCanvas.width = src.width;
+          gifReadCanvas.height = src.height;
+        }
+        // Clear first. A reused 2D canvas keeps the last opaque GIF frame,
+        // and source-over would then hide the next transparent frame.
+        gifReadCtx.clearRect(0, 0, src.width, src.height);
+        gifReadCtx.drawImage(src, 0, 0);
+        return gifReadCtx.getImageData(0, 0, src.width, src.height);
+      }
+
+      function gifTransparentIndex(data, index, palette) {
+        // GIF alpha is 1-bit. Pixels at or below the cutoff become one clear index.
+        var t = -1;
+        var i;
+        for (i = 0; i < palette.length; i++) {
+          if (palette[i].length > 3 && palette[i][3] === 0) {
+            t = i;
+            break;
+          }
+        }
+        if (t < 0) {
+          if (palette.length < 256) {
+            palette.push([0, 0, 0, 0]);
+            t = palette.length - 1;
+          } else {
+            palette[palette.length - 1] = [0, 0, 0, 0];
+            t = palette.length - 1;
+          }
+        }
+        for (i = 0; i < index.length; i++) {
+          if (data[i * 4 + 3] <= 127) index[i] = t;
+        }
+        return t;
+      }
+
+      async function gifHasAlpha(blob) {
+        // Draw the first decoded frame. A transparent GIF must leave clear pixels.
+        var url = URL.createObjectURL(blob);
+        var img = new Image();
+        try {
+          await new Promise(function (resolve, reject) {
+            img.onload = resolve;
+            img.onerror = function () { reject(new Error("GIF alpha check failed")); };
+            img.src = url;
+          });
+          if (!img.naturalWidth || !img.naturalHeight) return false;
+          var canvas = document.createElement("canvas");
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) return false;
+          ctx.drawImage(img, 0, 0);
+          return canvasHasAlpha(canvas);
+        } catch (err) {
+          return false;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      async function recordGif(size, fps, duration, transparent) {
+        // A second confirm click can land before the buttons disable.
+        if (exportBusy) return;
+        showGifNote("");
+
+        var spinX = settings.spinX;
+        var spinY = settings.spinY;
+        var spinZ = settings.spinZ;
+        var introName = settings.intro;
+        var introSec = introSeconds(introName);
+        exporting = true;
+        exportBusy = true;
+        panel.inert = true;
+        updateExportUi();
+        try {
+          resetOrientation();
+          renderer.setPixelRatio(1);
+          renderer.setSize(size.w, size.h, false);
+          camera.aspect = size.w / Math.max(size.h, 1);
+          camera.updateProjectionMatrix();
+          if (transparent) {
+            applyTransparentBackground();
+          } else {
+            applyOpaqueBackground();
+          }
+
+          // GIF delay is hundredths of a second, so 60 fps becomes 50.
+          // Frame count follows that delay so the file still lasts the confirmed length.
+          var cs = gifDelayCs(fps);
+          var delay = cs * 10;
+          var frames = Math.max(1, Math.round(duration * 100 / cs));
+          var step = duration / frames;
+          var gif = GIFEncoder();
+          for (var i = 0; i < frames; i++) {
+            var t = i * step;
+            if (block) {
+              // Pose from origin, not from the live preview clock.
+              // Intro first, then one full spin loop from origin.
+              if (introSec > 0 && t < introSec) {
+                applyIntroPose(introName, t);
+              } else {
+                var loopT = t - introSec;
+                block.position.set(0, 0, 0);
+                block.rotation.set(spinX * loopT, spinY * loopT, spinZ * loopT);
+              }
+            }
+            renderer.render(scene, camera);
+            var pixels = readExportRgba(renderer.domElement);
+            var data = pixels.data;
+            if (transparent) {
+              var paletteA = quantize(data, 255, { format: "rgba4444", oneBitAlpha: 127 });
+              var indexA = applyPalette(data, paletteA, "rgba4444");
+              var tIndex = gifTransparentIndex(data, indexA, paletteA);
+              gif.writeFrame(indexA, size.w, size.h, {
+                palette: paletteA,
+                delay: delay,
+                repeat: 0,
+                transparent: true,
+                transparentIndex: tIndex,
+                dispose: 2
+              });
+            } else {
+              var palette = quantize(data, 256);
+              var index = applyPalette(data, palette);
+              gif.writeFrame(index, size.w, size.h, {
+                palette: palette,
+                delay: delay,
+                repeat: 0
+              });
+            }
+            exportProgress.hidden = false;
+            exportProgress.textContent = "Encoding " + formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
+            await waitMs(0);
+          }
+          gif.finish();
+          var bytes = gif.bytes();
+          if (!bytes || !bytes.length) throw new Error("GIF export produced no data");
+          var file = new Blob([bytes], { type: "image/gif" });
+          if (transparent) {
+            var hasAlpha = await gifHasAlpha(file);
+            if (!hasAlpha) {
+              showGifNote("This browser cannot write a transparent GIF.");
+              return;
+            }
+            downloadBlob(file, "sp1nn0r-transparent.gif");
+          } else {
+            downloadBlob(file, "sp1nn0r.gif");
+          }
+        } finally {
+          restoreLiveView();
+          exportBusy = false;
+          panel.inert = false;
+          exportProgress.hidden = true;
+          updateExportUi();
+        }
+      }
+
       async function saveStillPng(size, transparent) {
         // A second click can land before the buttons disable.
         if (exportBusy) return;
@@ -3638,7 +3851,7 @@
         window.dispatchEvent(new Event("resize"));
       });
 
-      function askExport(transparent, mp4) {
+      function askExport(transparent, mp4, gif) {
         if (exportBusy) return;
         var duration = currentExportSeconds();
         if (!(duration > 0)) return;
@@ -3652,7 +3865,7 @@
           showMp4Note("MP4 cannot carry alpha. Transparent export stays WebM.");
           return;
         }
-        if (transparent && !alphaMime()) {
+        if (transparent && !gif && !alphaMime()) {
           showAlphaNote("This browser cannot record transparent WebM.");
           return;
         }
@@ -3662,16 +3875,23 @@
         }
         pendingExportAlpha = !!transparent;
         pendingExportMp4 = !!mp4;
-        exportConfirmText.textContent = transparent
-          ? "Export a " + formatDuration(duration) + " transparent WebM?"
-          : mp4
-            ? "Export a " + formatDuration(duration) + " MP4?"
-            : "Export a " + formatDuration(duration) + " WebM?";
+        pendingExportGif = !!gif;
+        exportConfirmText.textContent = gif
+          ? (transparent
+            ? "Export a " + formatDuration(duration) + " transparent GIF?"
+            : "Export a " + formatDuration(duration) + " GIF?")
+          : transparent
+            ? "Export a " + formatDuration(duration) + " transparent WebM?"
+            : mp4
+              ? "Export a " + formatDuration(duration) + " MP4?"
+              : "Export a " + formatDuration(duration) + " WebM?";
         exportConfirm.showModal();
       }
       exportBtn.addEventListener("click", function () { askExport(false); });
       exportAlphaBtn.addEventListener("click", function () { askExport(true); });
       if (exportMp4Btn) exportMp4Btn.addEventListener("click", function () { askExport(false, true); });
+      if (exportGifBtn) exportGifBtn.addEventListener("click", function () { askExport(false, false, true); });
+      if (exportGifAlphaBtn) exportGifAlphaBtn.addEventListener("click", function () { askExport(true, false, true); });
       exportStillBtn.addEventListener("click", function () { askStill(false); });
       exportStillAlphaBtn.addEventListener("click", function () { askStill(true); });
       exportCancel.addEventListener("click", function () {
@@ -3687,7 +3907,10 @@
           if (size.error) showSizeError(size.error);
           return;
         }
-        recordWebM(size, fps, duration, pendingExportAlpha, pendingExportMp4).catch(function (err) {
+        var run = pendingExportGif
+          ? recordGif(size, fps, duration, pendingExportAlpha)
+          : recordWebM(size, fps, duration, pendingExportAlpha, pendingExportMp4);
+        run.catch(function (err) {
           showError(err.message || err);
         });
       });
