@@ -5673,6 +5673,10 @@
       }
 
       window.addEventListener("pagehide", function () { flushSave(); });
+      // A tab switch can freeze the page before pagehide. Flush then too.
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") flushSave();
+      });
 
       // Hold the panel until the saved setup is back, so a fast edit cannot
       // race the restore and then get overwritten.
