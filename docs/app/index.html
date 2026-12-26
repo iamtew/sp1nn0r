@@ -771,6 +771,19 @@
     <div class="pane" id="pane-motion" data-fold="motion" role="tabpanel" aria-labelledby="tab-motion" hidden>
     <div class="ctrl">
       <div class="ctrl-head">
+        <span class="lbl"><i class="ti ti-player-play" aria-hidden="true"></i> Intro</span>
+        <button type="button" class="reset" data-reset="intro"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
+      </div>
+      <select id="intro" aria-label="Intro">
+        <option value="none" selected>None</option>
+        <option value="coin-flip">Coin flip</option>
+        <option value="float">Float</option>
+        <option value="rock">Rock</option>
+      </select>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-rotate" aria-hidden="true"></i> Rotation</span>
         <button type="button" class="reset" data-reset="preset"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
       </div>
@@ -984,7 +997,8 @@
     // Default picture lives next to this page. Any other image can replace it
     // from the panel or by dropping a file. The block is the opaque silhouette
     // extruded through thickness, then spun. Each axis has its own bipolar
-    // speed: negative is the other direction, zero is still.
+    // speed: negative is the other direction, zero is still. An intro, when
+    // chosen, plays once from origin, then that same spin loop.
 
     var MASK_MAX = 256;
     var DEFAULTS = {
@@ -993,6 +1007,7 @@
       spinY: 0.7,
       spinZ: 0,
       preset: "y",
+      intro: "none",
       back: "mirror",
       bg: "#111111",
       bgMode: "color",
@@ -1015,6 +1030,14 @@
       roll: { spinX: 0, spinY: 0.25, spinZ: 0.7 },
       still: { spinX: 0, spinY: 0, spinZ: 0 }
     };
+    // One-shot motions that play from origin, then the current spin loop.
+    // Each intro starts and ends at origin so the loop can begin cleanly.
+    var INTROS = {
+      none: { seconds: 0 },
+      "coin-flip": { seconds: 1.2 },
+      float: { seconds: 1.6 },
+      rock: { seconds: 1.6 }
+    };
 
     var panel = document.getElementById("panel");
     var dropEl = document.getElementById("drop");
@@ -1027,6 +1050,7 @@
     var fileNameEl = document.getElementById("file-name");
     var thicknessInput = document.getElementById("thickness");
     var presetInput = document.getElementById("preset");
+    var introInput = document.getElementById("intro");
     var spinXInput = document.getElementById("spin-x");
     var spinYInput = document.getElementById("spin-y");
     var spinZInput = document.getElementById("spin-z");
@@ -1053,6 +1077,7 @@
       spinY: DEFAULTS.spinY,
       spinZ: DEFAULTS.spinZ,
       preset: DEFAULTS.preset,
+      intro: DEFAULTS.intro,
       back: DEFAULTS.back,
       side: "#2ec8d4",
       bg: DEFAULTS.bg,
@@ -1082,6 +1107,8 @@
     var tracedCache = null;
     var prepKey = "";
     var block = null;
+    // Seconds since the chosen intro started. Unused when Intro is None.
+    var motionClock = 0;
     var sideColorLocked = false;
     var applyingSide = false;
     var loadGen = 0;
@@ -1384,6 +1411,57 @@
       return loopSeconds(settings.spinX, settings.spinY, settings.spinZ);
     }
 
+    function introSeconds(name) {
+      var intro = INTROS[name || settings.intro];
+      return intro ? intro.seconds : 0;
+    }
+
+    function currentExportSeconds() {
+      // Still has no loop, so video export stays off even with an intro.
+      var loop = currentLoopSeconds();
+      if (!(loop > 0)) return 0;
+      return introSeconds() + loop;
+    }
+
+    function smoothstep(u) {
+      if (u <= 0) return 0;
+      if (u >= 1) return 1;
+      return u * u * (3 - 2 * u);
+    }
+
+    function introPose(name, t) {
+      var pose = { rx: 0, ry: 0, rz: 0, py: 0 };
+      var intro = INTROS[name];
+      if (!intro || !(intro.seconds > 0)) return pose;
+      var u = t / intro.seconds;
+      if (u < 0) u = 0;
+      if (u > 1) u = 1;
+      var e = smoothstep(u);
+      if (name === "coin-flip") {
+        // Full turn around X. Lands front-on, same as origin.
+        pose.rx = e * Math.PI * 2;
+      } else if (name === "float") {
+        // One bob. Starts and ends at rest height.
+        pose.py = 0.14 * (1 - Math.cos(e * Math.PI * 2)) / 2;
+      } else if (name === "rock") {
+        // One sway cycle, back to origin.
+        pose.rz = 0.28 * Math.sin(e * Math.PI * 2);
+      }
+      return pose;
+    }
+
+    function applyIntroPose(name, t) {
+      if (!block) return;
+      var pose = introPose(name, t);
+      block.position.set(0, pose.py, 0);
+      block.rotation.set(pose.rx, pose.ry, pose.rz);
+    }
+
+    function restartIntro() {
+      motionClock = 0;
+      if (introSeconds() > 0) resetOrientation();
+    }
+
     function parseSide(text) {
       var raw = String(text || "").trim();
       if (!/^[0-9]+$/.test(raw)) return null;
@@ -1475,7 +1553,7 @@
       // Still PNG is the current frame, including when the spin is Still.
       if (exportStillBtn) exportStillBtn.disabled = exportBusy;
       if (exportStillAlphaBtn) exportStillAlphaBtn.disabled = exportBusy;
-      exportDurationEl.textContent = still ? "—" : formatDuration(currentLoopSeconds());
+      exportDurationEl.textContent = still ? "—" : formatDuration(currentExportSeconds());
       exportCustom.hidden = exportSizeInput.value !== "custom";
     }
 
@@ -1493,8 +1571,31 @@
       if (loopSeconds(0, 0, 0) !== 0) throw new Error("loop self-check failed");
     }
 
+    function selfCheckIntro() {
+      function near(a, b) { return Math.abs(a - b) < 1e-6; }
+      if (INTROS.none.seconds !== 0) throw new Error("intro self-check failed");
+      if (!(INTROS["coin-flip"].seconds > 0) || !(INTROS.float.seconds > 0) || !(INTROS.rock.seconds > 0)) {
+        throw new Error("intro self-check failed");
+      }
+      var names = ["coin-flip", "float", "rock"];
+      for (var i = 0; i < names.length; i++) {
+        var start = introPose(names[i], 0);
+        var end = introPose(names[i], INTROS[names[i]].seconds);
+        if (!near(start.rx, 0) || !near(start.ry, 0) || !near(start.rz, 0) || !near(start.py, 0)) {
+          throw new Error("intro self-check failed");
+        }
+        // Coin flip ends one full turn, which is origin again. Float and rock end at 0.
+        if (names[i] === "coin-flip") {
+          if (!near(end.rx, Math.PI * 2) || !near(end.py, 0)) throw new Error("intro self-check failed");
+        } else if (!near(end.rx, 0) || !near(end.ry, 0) || !near(end.rz, 0) || !near(end.py, 0)) {
+          throw new Error("intro self-check failed");
+        }
+      }
+    }
+
     try {
       selfCheckLoop();
+      selfCheckIntro();
     } catch (err) {
       showError(err.message || err);
     }
@@ -1545,6 +1646,7 @@
       spinYInput.value = String(settings.spinY);
       spinZInput.value = String(settings.spinZ);
       presetInput.value = settings.preset;
+      if (introInput) introInput.value = settings.intro;
       syncLabels();
     }
 
@@ -1600,6 +1702,8 @@
       if (!block) return;
       block.rotation.set(0, 0, 0);
       block.quaternion.identity();
+      // Float moves the block off origin. Loop and intro both start here.
+      block.position.set(0, 0, 0);
     }
 
     // --- contour from alpha -------------------------------------------------
@@ -2614,6 +2718,7 @@
         settings.preset = name;
         applySpinToInputs();
         resetOrientation();
+        motionClock = 0;
       }
 
       thicknessInput.addEventListener("input", function () {
@@ -2627,6 +2732,12 @@
           return;
         }
         applyPreset(presetInput.value);
+      });
+      introInput.addEventListener("change", function () {
+        settings.intro = INTROS[introInput.value] ? introInput.value : "none";
+        introInput.value = settings.intro;
+        restartIntro();
+        updateExportUi();
       });
       spinXInput.addEventListener("input", readSpinFromInputs);
       spinYInput.addEventListener("input", readSpinFromInputs);
@@ -2737,6 +2848,11 @@
           rebuild();
         } else if (which === "preset") {
           applyPreset(DEFAULTS.preset);
+        } else if (which === "intro") {
+          settings.intro = DEFAULTS.intro;
+          introInput.value = settings.intro;
+          motionClock = 0;
+          updateExportUi();
         } else if (which === "spinX") {
           settings.spinX = DEFAULTS.spinX;
           settings.preset = matchPreset();
@@ -3309,6 +3425,8 @@
         var spinX = settings.spinX;
         var spinY = settings.spinY;
         var spinZ = settings.spinZ;
+        var introName = settings.intro;
+        var introSec = introSeconds(introName);
         exporting = true;
         exportBusy = true;
         panel.inert = true;
@@ -3355,7 +3473,14 @@
             var t = i * step;
             if (block) {
               // Pose from origin, not from the live preview clock.
-              block.rotation.set(spinX * t, spinY * t, spinZ * t);
+              // Intro first, then one full spin loop from origin.
+              if (introSec > 0 && t < introSec) {
+                applyIntroPose(introName, t);
+              } else {
+                var loopT = t - introSec;
+                block.position.set(0, 0, 0);
+                block.rotation.set(spinX * loopT, spinY * loopT, spinZ * loopT);
+              }
             }
             renderer.render(scene, camera);
             if (canRequest) track.requestFrame();
@@ -3458,7 +3583,7 @@
 
       function askExport(transparent) {
         if (exportBusy) return;
-        var duration = currentLoopSeconds();
+        var duration = currentExportSeconds();
         if (!(duration > 0)) return;
         var size = readExportSize();
         if (size.error) {
@@ -3486,7 +3611,7 @@
       exportGo.addEventListener("click", function () {
         if (exportBusy) return;
         exportConfirm.close();
-        var duration = currentLoopSeconds();
+        var duration = currentExportSeconds();
         var size = readExportSize();
         var fps = Number(exportFpsInput.value);
         if (!(duration > 0) || size.error || !isFinite(fps)) {
@@ -3506,9 +3631,18 @@
         var dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         if (!exporting && block) {
-          block.rotation.x += settings.spinX * dt;
-          block.rotation.y += settings.spinY * dt;
-          block.rotation.z += settings.spinZ * dt;
+          var introSec = introSeconds();
+          if (introSec > 0 && motionClock < introSec) {
+            applyIntroPose(settings.intro, motionClock);
+            motionClock += dt;
+            // Hand off to the spin loop from origin, not from the last intro pose.
+            if (motionClock >= introSec) resetOrientation();
+          } else {
+            block.position.set(0, 0, 0);
+            block.rotation.x += settings.spinX * dt;
+            block.rotation.y += settings.spinY * dt;
+            block.rotation.z += settings.spinZ * dt;
+          }
         }
         if (!exporting) renderer.render(scene, camera);
         requestAnimationFrame(frame);
