@@ -467,6 +467,7 @@
     #export-mp4-alpha,
     #export-gif-alpha-note,
     #export-gif-note,
+    #export-pngseq-note,
     #export-still-note {
       margin: 0.4rem 0 0;
       color: var(--muted);
@@ -476,6 +477,7 @@
     #export-alpha-note,
     #export-mp4-note,
     #export-gif-note,
+    #export-pngseq-note,
     #export-still-note { color: #e0b4a0; }
     #export-custom[hidden],
     #export-progress[hidden],
@@ -483,6 +485,7 @@
     #export-alpha-note[hidden],
     #export-mp4-note[hidden],
     #export-gif-note[hidden],
+    #export-pngseq-note[hidden],
     #export-still-note[hidden] { display: none; }
     #export-custom {
       display: grid;
@@ -618,6 +621,8 @@
       #export-mp4,
       #export-gif,
       #export-gif-alpha,
+      #export-pngseq,
+      #export-pngseq-alpha,
       #export-still,
       #export-still-alpha,
       #export-cancel,
@@ -995,6 +1000,13 @@
     </div>
     <p id="export-gif-alpha-note">GIF edges are hard because GIF alpha is 1-bit.</p>
     <p id="export-gif-note" hidden></p>
+    <div class="export-row">
+      <button type="button" id="export-pngseq"><i class="ti ti-stack-2" aria-hidden="true"></i> PNG sequence</button>
+    </div>
+    <div class="export-row">
+      <button type="button" id="export-pngseq-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent PNG sequence</button>
+    </div>
+    <p id="export-pngseq-note" hidden></p>
     <div class="export-row">
       <button type="button" id="export-still"><i class="ti ti-photo-down" aria-hidden="true"></i> Still PNG</button>
     </div>
@@ -1379,15 +1391,19 @@
     var exportMp4Btn = document.getElementById("export-mp4");
     var exportGifBtn = document.getElementById("export-gif");
     var exportGifAlphaBtn = document.getElementById("export-gif-alpha");
+    var exportPngSeqBtn = document.getElementById("export-pngseq");
+    var exportPngSeqAlphaBtn = document.getElementById("export-pngseq-alpha");
     var exportStillBtn = document.getElementById("export-still");
     var exportStillAlphaBtn = document.getElementById("export-still-alpha");
     var exportAlphaNote = document.getElementById("export-alpha-note");
     var exportMp4Note = document.getElementById("export-mp4-note");
     var exportGifNote = document.getElementById("export-gif-note");
+    var exportPngSeqNote = document.getElementById("export-pngseq-note");
     var exportStillNote = document.getElementById("export-still-note");
     var pendingExportAlpha = false;
     var pendingExportMp4 = false;
     var pendingExportGif = false;
+    var pendingExportPngSeq = false;
     var exportDurationEl = document.getElementById("export-duration");
     var exportSizeError = document.getElementById("export-size-error");
     var exportProgress = document.getElementById("export-progress");
@@ -1588,6 +1604,9 @@
       // GIF is a clip, same Still rule as WebM and MP4.
       if (exportGifBtn) exportGifBtn.disabled = still || exportBusy;
       if (exportGifAlphaBtn) exportGifAlphaBtn.disabled = still || exportBusy;
+      // PNG sequence is a clip, same Still rule as WebM, MP4, and GIF.
+      if (exportPngSeqBtn) exportPngSeqBtn.disabled = still || exportBusy;
+      if (exportPngSeqAlphaBtn) exportPngSeqAlphaBtn.disabled = still || exportBusy;
       // Still PNG is the current frame, including when the spin is Still.
       if (exportStillBtn) exportStillBtn.disabled = exportBusy;
       if (exportStillAlphaBtn) exportStillAlphaBtn.disabled = exportBusy;
@@ -1624,6 +1643,130 @@
       if (gifDelayCs(24) !== 4) throw new Error("gif delay self-check failed");
     }
 
+    var crc32Table = null;
+
+    function crc32(bytes) {
+      // ZIP CRC-32. Table is built once.
+      if (!crc32Table) {
+        crc32Table = new Uint32Array(256);
+        for (var n = 0; n < 256; n++) {
+          var c = n;
+          for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          crc32Table[n] = c >>> 0;
+        }
+      }
+      var crc = 0xffffffff;
+      for (var i = 0; i < bytes.length; i++) {
+        crc = crc32Table[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function dosDateTime(d) {
+      var time = ((d.getHours() & 0x1f) << 11) | ((d.getMinutes() & 0x3f) << 5) | ((Math.floor(d.getSeconds() / 2)) & 0x1f);
+      var date = (((d.getFullYear() - 1980) & 0x7f) << 9) | (((d.getMonth() + 1) & 0xf) << 5) | (d.getDate() & 0x1f);
+      return { time: time, date: date };
+    }
+
+    function zipStore(files) {
+      // Store-only zip. PNG is already compressed, so deflate would add a
+      // library for no gain. files is [{ name, data }].
+      var now = dosDateTime(new Date());
+      var encoder = new TextEncoder();
+      var locals = [];
+      var centrals = [];
+      var offset = 0;
+      var i;
+      if (files.length > 0xffff) throw new Error("PNG sequence is too large to zip");
+      for (i = 0; i < files.length; i++) {
+        var name = encoder.encode(files[i].name);
+        var data = files[i].data;
+        var crc = crc32(data);
+        var size = data.length;
+        if (size > 0xffffffff) throw new Error("PNG sequence is too large to zip");
+        var local = new Uint8Array(30 + name.length + size);
+        var lv = new DataView(local.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, now.time, true);
+        lv.setUint16(12, now.date, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, name.length, true);
+        lv.setUint16(28, 0, true);
+        local.set(name, 30);
+        local.set(data, 30 + name.length);
+        locals.push(local);
+
+        var central = new Uint8Array(46 + name.length);
+        var cv = new DataView(central.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, now.time, true);
+        cv.setUint16(14, now.date, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, name.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        central.set(name, 46);
+        centrals.push(central);
+
+        offset += local.length;
+        if (offset > 0xffffffff) throw new Error("PNG sequence is too large to zip");
+      }
+      var cdSize = 0;
+      for (i = 0; i < centrals.length; i++) cdSize += centrals[i].length;
+      var eocd = new Uint8Array(22);
+      var ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      var out = new Uint8Array(offset + cdSize + 22);
+      var p = 0;
+      for (i = 0; i < locals.length; i++) {
+        out.set(locals[i], p);
+        p += locals[i].length;
+      }
+      for (i = 0; i < centrals.length; i++) {
+        out.set(centrals[i], p);
+        p += centrals[i].length;
+      }
+      out.set(eocd, p);
+      return out;
+    }
+
+    function selfCheckZip() {
+      if (crc32(new Uint8Array(0)) !== 0) throw new Error("zip self-check failed");
+      var hello = new TextEncoder().encode("123456789");
+      if (crc32(hello) !== 0xcbf43926) throw new Error("zip self-check failed");
+      var zipped = zipStore([{ name: "a.txt", data: hello }]);
+      if (zipped[0] !== 0x50 || zipped[1] !== 0x4b || zipped[2] !== 0x03 || zipped[3] !== 0x04) {
+        throw new Error("zip self-check failed");
+      }
+      var eocdAt = zipped.length - 22;
+      if (zipped[eocdAt] !== 0x50 || zipped[eocdAt + 1] !== 0x4b || zipped[eocdAt + 2] !== 0x05 || zipped[eocdAt + 3] !== 0x06) {
+        throw new Error("zip self-check failed");
+      }
+    }
+
     function selfCheckIntro() {
       function near(a, b) { return Math.abs(a - b) < 1e-6; }
       if (INTROS.none.seconds !== 0) throw new Error("intro self-check failed");
@@ -1650,6 +1793,7 @@
       selfCheckLoop();
       selfCheckIntro();
       selfCheckGifDelay();
+      selfCheckZip();
     } catch (err) {
       showError(err.message || err);
     }
@@ -3198,6 +3342,17 @@
         exportGifNote.textContent = msg;
       }
 
+      function showPngSeqNote(msg) {
+        if (!exportPngSeqNote) return;
+        if (!msg) {
+          exportPngSeqNote.hidden = true;
+          exportPngSeqNote.textContent = "";
+          return;
+        }
+        exportPngSeqNote.hidden = false;
+        exportPngSeqNote.textContent = msg;
+      }
+
       function showStillNote(msg) {
         if (!exportStillNote) return;
         if (!msg) {
@@ -3787,6 +3942,86 @@
         }
       }
 
+      function pngSeqName(index, frames) {
+        var digits = String(frames).length;
+        if (digits < 4) digits = 4;
+        var num = String(index);
+        while (num.length < digits) num = "0" + num;
+        return "frame_" + num + ".png";
+      }
+
+      async function recordPngSeq(size, fps, duration, transparent) {
+        // A second confirm click can land before the buttons disable.
+        if (exportBusy) return;
+        showPngSeqNote("");
+
+        var spinX = settings.spinX;
+        var spinY = settings.spinY;
+        var spinZ = settings.spinZ;
+        var introName = settings.intro;
+        var introSec = introSeconds(introName);
+        exporting = true;
+        exportBusy = true;
+        panel.inert = true;
+        updateExportUi();
+        try {
+          resetOrientation();
+          renderer.setPixelRatio(1);
+          renderer.setSize(size.w, size.h, false);
+          camera.aspect = size.w / Math.max(size.h, 1);
+          camera.updateProjectionMatrix();
+          if (transparent) {
+            applyTransparentBackground();
+          } else {
+            applyOpaqueBackground();
+          }
+
+          var frames = Math.max(1, Math.round(duration * fps));
+          var step = 1 / fps;
+          var files = [];
+          for (var i = 0; i < frames; i++) {
+            var t = i * step;
+            if (block) {
+              // Pose from origin, not from the live preview clock.
+              // Intro first, then one full spin loop from origin.
+              if (introSec > 0 && t < introSec) {
+                applyIntroPose(introName, t);
+              } else {
+                var loopT = t - introSec;
+                block.position.set(0, 0, 0);
+                block.rotation.set(spinX * loopT, spinY * loopT, spinZ * loopT);
+              }
+            }
+            renderer.render(scene, camera);
+            if (transparent && i === 0 && !canvasHasAlpha(renderer.domElement)) {
+              // Background is not transparency. A failed alpha frame is not a zip.
+              showPngSeqNote("This browser cannot write a transparent PNG sequence.");
+              return;
+            }
+            var blob = await canvasToPng(renderer.domElement);
+            files.push({
+              name: pngSeqName(i + 1, frames),
+              data: new Uint8Array(await blob.arrayBuffer())
+            });
+            exportProgress.hidden = false;
+            exportProgress.textContent = "Writing " + formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
+            await waitMs(0);
+          }
+          if (!files.length) throw new Error("PNG sequence produced no frames");
+          var zipBytes = zipStore(files);
+          downloadBlob(
+            new Blob([zipBytes], { type: "application/zip" }),
+            transparent ? "sp1nn0r-transparent-png-sequence.zip" : "sp1nn0r-png-sequence.zip"
+          );
+        } finally {
+          restoreLiveView();
+          exportBusy = false;
+          panel.inert = false;
+          exportProgress.hidden = true;
+          updateExportUi();
+        }
+      }
+
       async function saveStillPng(size, transparent) {
         // A second click can land before the buttons disable.
         if (exportBusy) return;
@@ -3851,7 +4086,7 @@
         window.dispatchEvent(new Event("resize"));
       });
 
-      function askExport(transparent, mp4, gif) {
+      function askExport(transparent, mp4, gif, pngseq) {
         if (exportBusy) return;
         var duration = currentExportSeconds();
         if (!(duration > 0)) return;
@@ -3865,7 +4100,9 @@
           showMp4Note("MP4 cannot carry alpha. Transparent export stays WebM.");
           return;
         }
-        if (transparent && !gif && !alphaMime()) {
+        // PNG sequence does not use MediaRecorder, so a browser that cannot
+        // record WebM alpha can still download transparent frames.
+        if (transparent && !gif && !pngseq && !alphaMime()) {
           showAlphaNote("This browser cannot record transparent WebM.");
           return;
         }
@@ -3876,15 +4113,20 @@
         pendingExportAlpha = !!transparent;
         pendingExportMp4 = !!mp4;
         pendingExportGif = !!gif;
-        exportConfirmText.textContent = gif
+        pendingExportPngSeq = !!pngseq;
+        exportConfirmText.textContent = pngseq
           ? (transparent
-            ? "Export a " + formatDuration(duration) + " transparent GIF?"
-            : "Export a " + formatDuration(duration) + " GIF?")
-          : transparent
-            ? "Export a " + formatDuration(duration) + " transparent WebM?"
-            : mp4
-              ? "Export a " + formatDuration(duration) + " MP4?"
-              : "Export a " + formatDuration(duration) + " WebM?";
+            ? "Export a " + formatDuration(duration) + " transparent PNG sequence?"
+            : "Export a " + formatDuration(duration) + " PNG sequence?")
+          : gif
+            ? (transparent
+              ? "Export a " + formatDuration(duration) + " transparent GIF?"
+              : "Export a " + formatDuration(duration) + " GIF?")
+            : transparent
+              ? "Export a " + formatDuration(duration) + " transparent WebM?"
+              : mp4
+                ? "Export a " + formatDuration(duration) + " MP4?"
+                : "Export a " + formatDuration(duration) + " WebM?";
         exportConfirm.showModal();
       }
       exportBtn.addEventListener("click", function () { askExport(false); });
@@ -3892,6 +4134,8 @@
       if (exportMp4Btn) exportMp4Btn.addEventListener("click", function () { askExport(false, true); });
       if (exportGifBtn) exportGifBtn.addEventListener("click", function () { askExport(false, false, true); });
       if (exportGifAlphaBtn) exportGifAlphaBtn.addEventListener("click", function () { askExport(true, false, true); });
+      if (exportPngSeqBtn) exportPngSeqBtn.addEventListener("click", function () { askExport(false, false, false, true); });
+      if (exportPngSeqAlphaBtn) exportPngSeqAlphaBtn.addEventListener("click", function () { askExport(true, false, false, true); });
       exportStillBtn.addEventListener("click", function () { askStill(false); });
       exportStillAlphaBtn.addEventListener("click", function () { askStill(true); });
       exportCancel.addEventListener("click", function () {
@@ -3907,9 +4151,11 @@
           if (size.error) showSizeError(size.error);
           return;
         }
-        var run = pendingExportGif
-          ? recordGif(size, fps, duration, pendingExportAlpha)
-          : recordWebM(size, fps, duration, pendingExportAlpha, pendingExportMp4);
+        var run = pendingExportPngSeq
+          ? recordPngSeq(size, fps, duration, pendingExportAlpha)
+          : pendingExportGif
+            ? recordGif(size, fps, duration, pendingExportAlpha)
+            : recordWebM(size, fps, duration, pendingExportAlpha, pendingExportMp4);
         run.catch(function (err) {
           showError(err.message || err);
         });
