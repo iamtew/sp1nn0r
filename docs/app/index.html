@@ -895,6 +895,19 @@
 
     <div class="ctrl">
       <div class="ctrl-head">
+        <span class="lbl"><i class="ti ti-ripple" aria-hidden="true"></i> Smoothness</span>
+        <input class="val" id="smoothness-val" type="text" inputmode="numeric" spellcheck="false" value="0" aria-label="Smoothness value">
+        <button type="button" class="reset" data-reset="smoothness"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
+      </div>
+      <div class="slider" data-knob="smoothness" title="Double-click to reset">
+        <span class="slider-track">
+          <input id="smoothness" type="range" min="0" max="8" step="1" value="0" aria-label="Smoothness">
+        </span>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-border-outer" aria-hidden="true"></i> Outline width</span>
         <input class="val" id="outline-val" type="text" inputmode="decimal" spellcheck="false" value="0.00" aria-label="Outline width value">
         <button type="button" class="reset" data-reset="outline"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
@@ -1220,7 +1233,10 @@
     // speed: negative is the other direction, zero is still. An intro, when
     // chosen, plays once from origin, then that same spin loop.
 
+    // Default trace cap. Smoothness 0 keeps this coarse outline.
     var MASK_MAX = 256;
+    // Highest smoothness raises the longest-side mask to this cap.
+    var MASK_FINE = 1024;
     var DEFAULTS = {
       thickness: 0.18,
       spinX: 0,
@@ -1235,6 +1251,7 @@
       bgDir: "top",
       cutoff: 128,
       softness: 0,
+      smoothness: 0,
       outline: 0,
       brightness: 1,
       contrast: 1,
@@ -1277,6 +1294,7 @@
     var backInput = document.getElementById("back");
     var cutoffInput = document.getElementById("cutoff");
     var softnessInput = document.getElementById("softness");
+    var smoothnessInput = document.getElementById("smoothness");
     var outlineInput = document.getElementById("outline");
     var brightnessInput = document.getElementById("brightness");
     var contrastInput = document.getElementById("contrast");
@@ -1287,6 +1305,7 @@
     var spinZVal = document.getElementById("spin-z-val");
     var cutoffVal = document.getElementById("cutoff-val");
     var softnessVal = document.getElementById("softness-val");
+    var smoothnessVal = document.getElementById("smoothness-val");
     var outlineVal = document.getElementById("outline-val");
     var brightnessVal = document.getElementById("brightness-val");
     var contrastVal = document.getElementById("contrast-val");
@@ -1306,6 +1325,7 @@
       bgDir: DEFAULTS.bgDir,
       cutoff: DEFAULTS.cutoff,
       softness: DEFAULTS.softness,
+      smoothness: DEFAULTS.smoothness,
       outline: DEFAULTS.outline,
       brightness: DEFAULTS.brightness,
       contrast: DEFAULTS.contrast,
@@ -1324,6 +1344,7 @@
     var traceImage = null;
     var traceCutoff = null;
     var traceSoftness = null;
+    var traceSmoothness = null;
     var tracedCache = null;
     var prepKey = "";
     var block = null;
@@ -1649,6 +1670,7 @@
       paintSlider(spinZInput);
       paintSlider(cutoffInput);
       paintSlider(softnessInput);
+      paintSlider(smoothnessInput);
       paintSlider(outlineInput);
       paintSlider(brightnessInput);
       paintSlider(contrastInput);
@@ -1919,6 +1941,7 @@
         bgDir: settings.bgDir,
         cutoff: settings.cutoff,
         softness: settings.softness,
+        smoothness: settings.smoothness,
         outline: settings.outline,
         brightness: settings.brightness,
         contrast: settings.contrast,
@@ -1950,6 +1973,7 @@
       settings.bgDir = (setup.bgDir === "left" || setup.bgDir === "diag") ? setup.bgDir : "top";
       settings.cutoff = Math.round(clampNum(setup.cutoff, DEFAULTS.cutoff, 1, 254));
       settings.softness = Math.round(clampNum(setup.softness, DEFAULTS.softness, 0, 8));
+      settings.smoothness = Math.round(clampNum(setup.smoothness, DEFAULTS.smoothness, 0, 8));
       settings.outline = clampNum(setup.outline, DEFAULTS.outline, 0, 0.12);
       settings.brightness = clampNum(setup.brightness, DEFAULTS.brightness, 0.2, 2);
       settings.contrast = clampNum(setup.contrast, DEFAULTS.contrast, 0.2, 2);
@@ -1964,6 +1988,7 @@
       thicknessInput.value = String(settings.thickness);
       cutoffInput.value = String(settings.cutoff);
       softnessInput.value = String(settings.softness);
+      smoothnessInput.value = String(settings.smoothness);
       outlineInput.value = String(settings.outline);
       brightnessInput.value = String(settings.brightness);
       contrastInput.value = String(settings.contrast);
@@ -2225,6 +2250,7 @@
       setVal(spinZVal, fmt(settings.spinZ));
       setVal(cutoffVal, String(settings.cutoff));
       setVal(softnessVal, String(settings.softness));
+      setVal(smoothnessVal, String(settings.smoothness));
       setVal(outlineVal, fmt(settings.outline));
       setVal(brightnessVal, fmt(settings.brightness));
       setVal(contrastVal, fmt(settings.contrast));
@@ -2393,11 +2419,17 @@
       return out;
     }
 
+    function maskCap() {
+      // Smoothness 0 keeps MASK_MAX. 8 raises the longest side to MASK_FINE.
+      var s = Math.round(clampNum(settings.smoothness, DEFAULTS.smoothness, 0, 8));
+      return Math.round(MASK_MAX + (MASK_FINE - MASK_MAX) * s / 8);
+    }
+
     function maskFromImage(image, cutoff, softness) {
       var srcW = image.naturalWidth || image.width;
       var srcH = image.naturalHeight || image.height;
       if (!srcW || !srcH) throw new Error("Image has no size");
-      var scale = Math.min(1, MASK_MAX / Math.max(srcW, srcH));
+      var scale = Math.min(1, maskCap() / Math.max(srcW, srcH));
       var w = Math.max(1, Math.round(srcW * scale));
       var h = Math.max(1, Math.round(srcH * scale));
       var canvas = makeCanvas(w, h);
@@ -2447,7 +2479,7 @@
       if (!(outline > 0)) return image;
       var size = imageSize(image);
       var pad = Math.max(1, Math.round(outline * Math.max(size.w, size.h)));
-      // Trace stays at MASK_MAX. The rim texture uses a finer mask so the
+      // Trace follows Smoothness. The rim texture uses a finer mask so the
       // outline does not stair-step around a large upload.
       var fine = outlineMask(image, cutoff);
       var radius = Math.max(1, Math.round(pad * fine.w / fine.srcW));
@@ -2766,6 +2798,12 @@
         throw new Error("crop self-check failed");
       }
       if (cropOrFit(wide, "fit") !== wide) throw new Error("fit self-check failed");
+      var savedSmooth = settings.smoothness;
+      settings.smoothness = 0;
+      if (maskCap() !== MASK_MAX) throw new Error("smoothness self-check failed");
+      settings.smoothness = 8;
+      if (maskCap() !== MASK_FINE) throw new Error("smoothness self-check failed");
+      settings.smoothness = savedSmooth;
       var dotMask = new Uint8Array(9);
       dotMask[4] = 1;
       var grown = dilateMask(dotMask, 3, 3, 1);
@@ -2786,7 +2824,7 @@
       var srcW = image.naturalWidth || image.width;
       var srcH = image.naturalHeight || image.height;
       if (!srcW || !srcH) return "#888888";
-      var scale = Math.min(1, MASK_MAX / Math.max(srcW, srcH));
+      var scale = Math.min(1, maskCap() / Math.max(srcW, srcH));
       var w = Math.max(1, Math.round(srcW * scale));
       var h = Math.max(1, Math.round(srcH * scale));
       var canvas = document.createElement("canvas");
@@ -3049,9 +3087,11 @@
         if (!sourceImage || !frontImage) return;
         var traced;
         try {
-          // Contours depend on the picture, cutoff, and softness, not on thickness.
+          // Contours depend on the picture, cutoff, softness, and smoothness,
+          // not on thickness.
           if (tracedCache && traceImage === sourceImage &&
-              traceCutoff === settings.cutoff && traceSoftness === settings.softness) {
+              traceCutoff === settings.cutoff && traceSoftness === settings.softness &&
+              traceSmoothness === settings.smoothness) {
             traced = tracedCache;
           } else {
             traced = contoursFromImage(sourceImage, settings.cutoff, settings.softness);
@@ -3059,6 +3099,7 @@
             traceImage = sourceImage;
             traceCutoff = settings.cutoff;
             traceSoftness = settings.softness;
+            traceSmoothness = settings.smoothness;
           }
         } catch (err) {
           tracedCache = null;
@@ -3470,6 +3511,15 @@
         syncLabels();
         rebuild();
       });
+      smoothnessInput.addEventListener("input", function () {
+        settings.smoothness = Number(smoothnessInput.value);
+        syncLabels();
+        if (rawImage && !sideColorLocked) {
+          settings.side = sampleSideColor(cropOrFit(rawImage, settings.fit), settings.cutoff);
+          setSidePicker(settings.side);
+        }
+        rebuild();
+      });
       outlineInput.addEventListener("input", function () {
         settings.outline = Number(outlineInput.value);
         syncLabels();
@@ -3527,6 +3577,7 @@
       bindVal(spinZVal, spinZInput);
       bindVal(cutoffVal, cutoffInput);
       bindVal(softnessVal, softnessInput);
+      bindVal(smoothnessVal, smoothnessInput);
       bindVal(outlineVal, outlineInput);
       bindVal(brightnessVal, brightnessInput);
       bindVal(contrastVal, contrastInput);
@@ -3612,6 +3663,15 @@
           settings.softness = DEFAULTS.softness;
           softnessInput.value = String(DEFAULTS.softness);
           syncLabels();
+          rebuild();
+        } else if (which === "smoothness") {
+          settings.smoothness = DEFAULTS.smoothness;
+          smoothnessInput.value = String(DEFAULTS.smoothness);
+          syncLabels();
+          if (rawImage && !sideColorLocked) {
+            settings.side = sampleSideColor(cropOrFit(rawImage, settings.fit), settings.cutoff);
+            setSidePicker(settings.side);
+          }
           rebuild();
         } else if (which === "outline") {
           settings.outline = DEFAULTS.outline;
