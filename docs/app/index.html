@@ -2857,6 +2857,8 @@
             settings.bgMode = "image";
             syncBgModeUi();
             applyBackground();
+            // A prior bad background file must not linger after a good one.
+            clearError();
           });
         };
         img.onerror = function () {
@@ -3108,6 +3110,7 @@
           clearBgImage();
           syncBgModeUi();
           applyBackground();
+          clearError();
         } else if (which === "cutoff") {
           settings.cutoff = DEFAULTS.cutoff;
           cutoffInput.value = String(DEFAULTS.cutoff);
