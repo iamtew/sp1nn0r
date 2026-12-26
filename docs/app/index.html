@@ -4025,7 +4025,8 @@
       async function saveStillPng(size, transparent) {
         // A second click can land before the buttons disable.
         if (exportBusy) return;
-        if (transparent) showStillNote("");
+        // A prior transparent fail must not linger over a later still.
+        showStillNote("");
 
         exporting = true;
         exportBusy = true;
@@ -4061,6 +4062,8 @@
 
       function askStill(transparent) {
         if (exportBusy) return;
+        // Size errors never reach saveStillPng, so clear a leftover still note here.
+        showStillNote("");
         var size = readExportSize();
         if (size.error) {
           showSizeError(size.error);
