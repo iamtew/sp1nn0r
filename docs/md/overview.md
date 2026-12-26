@@ -38,6 +38,8 @@ The front is the picture. The back is the same picture, mirrored, until you chan
 
 ## Motion
 
+Intro: None, Coin flip, Float, or Rock. A chosen intro plays once, then the current spin. None keeps the spin loop.
+
 Rotation presets: Spin Y, Spin X, Spin Z, Reverse Y, Tumble, Slow tumble, Roll, Still. Choosing a preset sets the X, Y, and Z speeds and restores the starting orientation. Moving a slider off a preset shows Custom.
 
 X, Y, and Z speeds are bipolar: negative is the other direction, zero is still.
@@ -52,7 +54,7 @@ Back is one of Mirror, Cardboard, Faded print, or Dark wash. Side color starts s
 
 Size, Frame rate, Export, Transparent WebM, Still PNG, and Transparent PNG sit on the Export tab.
 
-Pick a size and a frame rate, then Export. The size is the file resolution, and the live frame uses that same aspect. Default is 1920×1080 at 60 fps. Custom sizes must be even, from 256 to 3840. A duration sits next to Export and follows the spin. Still cannot export a video. Export asks you to confirm that length, then records one loop from the starting orientation. The file is an opaque WebM of the spinning block only.
+Pick a size and a frame rate, then Export. The size is the file resolution, and the live frame uses that same aspect. Default is 1920×1080 at 60 fps. Custom sizes must be even, from 256 to 3840. A duration sits next to Export and follows the spin, plus the chosen intro. Still cannot export a video. Export asks you to confirm that length, then records from the starting orientation: the intro, then one loop. If no intro is chosen, it records one loop. The file is an opaque WebM of the spinning block only.
 
 Transparent WebM uses the same size, frame rate, duration, and confirm. It records empty pixels around the block. Background is not treated as transparency, including a gradient or image. If this browser cannot record that alpha, the page says so and keeps the control visible.
 
