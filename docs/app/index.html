@@ -1189,6 +1189,12 @@
       if (note) note.remove();
     }
 
+    function clearBgImageError() {
+      // Leave a block or WebGL note alone. Only the background-file fail is ours.
+      var note = document.getElementById("melt-error");
+      if (note && note.textContent === "Could not read that background image") clearError();
+    }
+
     var DOCK_KEY = "sp1nn0r-dock";
     var panelAnim = 0;
     var PANEL_MS = 320;
@@ -2858,7 +2864,7 @@
             syncBgModeUi();
             applyBackground();
             // A prior bad background file must not linger after a good one.
-            clearError();
+            clearBgImageError();
           });
         };
         img.onerror = function () {
@@ -3110,7 +3116,7 @@
           clearBgImage();
           syncBgModeUi();
           applyBackground();
-          clearError();
+          clearBgImageError();
         } else if (which === "cutoff") {
           settings.cutoff = DEFAULTS.cutoff;
           cutoffInput.value = String(DEFAULTS.cutoff);
