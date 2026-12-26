@@ -1,6 +1,6 @@
-# sp1nn0r
+# Spimage
 
-sp1nn0r is a web app that animates images. The foundation is the image-spinner page: a picture becomes a thick silhouette and spins.
+Spimage is a web app that animates images. The foundation is the image-spinner page: a picture becomes a thick silhouette and spins.
 
 ## Page
 
