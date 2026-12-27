@@ -197,7 +197,8 @@
     #menu:hover,
     #hide:hover .ti,
     #menu:hover .ti { color: var(--brass-lit); }
-    #rail #menu { margin-top: auto; width: 100%; }
+    /* Unfold sits at the top of the folded rail, where Fold sat on the open bar. */
+    #rail #menu { order: -1; width: 100%; }
     #panel.no-motion { transition: none; }
     @media (prefers-reduced-motion: reduce) {
       #panel { transition: none; }
@@ -770,7 +771,8 @@
         min-width: 0;
         width: 100%;
       }
-      #rail #menu { margin-top: 0; }
+      /* Portrait sheet is a row: Unfold stays in the last slot, same as Fold. */
+      #rail #menu { order: 0; }
       /* First screen can hide GIF, PNG sequence, and Still. Say they are below. */
       #export-more { display: block; }
     }
