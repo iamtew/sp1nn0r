@@ -8,7 +8,7 @@ The app is a static page at `docs/app/`. It needs no package manifest and no bui
 
 The default picture is `smiley.png` next to the app page. A person can replace it with the file picker or by dropping an image on the page. The picker and the drop overlay accept an image, including JPEG, WebP, and GIF.
 
-The landing is gold. Open, Manual, and GitHub keep their words and show Tabler outline icons. Gold sparkle sits on the landing and the app chrome. Sparkle is page chrome. It is not baked into the WebM, the MP4, the GIF, the PNG, or the spinning block. When the visitor asks for reduced motion, the gold look stays and the sparkle holds still. Manual chrome has icons. The manual body was not restyled.
+The landing is gold. The landing card and the Open and Manual buttons have rounded corners. Open, Manual, and GitHub keep their words and show Tabler outline icons. Gold sparkle sits on the landing and the app chrome. Sparkle is page chrome. It is not baked into the WebM, the MP4, the GIF, the PNG, or the spinning block. When the visitor asks for reduced motion, the gold look stays and the sparkle holds still. Manual chrome has icons. The manual body was not restyled.
 
 ## Block
 
