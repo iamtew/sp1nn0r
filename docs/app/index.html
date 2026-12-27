@@ -4440,6 +4440,32 @@
         });
       }
 
+      // Extra milliseconds after capture so MediaRecorder can encode a 1080p
+      // frame. A fast machine that only waits one paint can drop frames and
+      // then refuse the default 1920×1080 60 fps export. Same size and fps
+      // on every try: a later try only waits longer.
+      var RECORD_SLACK_MS = [0, 20, 40, 80];
+
+      function selfCheckRecordSlack() {
+        if (RECORD_SLACK_MS[0] !== 0) throw new Error("record slack self-check failed");
+        for (var i = 1; i < RECORD_SLACK_MS.length; i++) {
+          if (!(RECORD_SLACK_MS[i] > RECORD_SLACK_MS[i - 1])) {
+            throw new Error("record slack self-check failed");
+          }
+        }
+      }
+
+      try {
+        selfCheckRecordSlack();
+      } catch (err) {
+        showError(err.message || err);
+      }
+
+      async function waitForRecorder(slackMs) {
+        await nextPaint();
+        if (slackMs > 0) await waitMs(slackMs);
+      }
+
       function writeUint(u8, pos, length, value) {
         var n = value;
         for (var i = length - 1; i >= 0; i--) {
@@ -4817,80 +4843,86 @@
             applyOpaqueBackground();
           }
 
-          stream = renderer.domElement.captureStream(0);
-          var track = stream.getVideoTracks()[0];
-          var canRequest = track && typeof track.requestFrame === "function";
-          if (!canRequest) {
-            stream.getTracks().forEach(function (t) { t.stop(); });
-            stream = renderer.domElement.captureStream(fps);
-            track = stream.getVideoTracks()[0];
-          }
-
-          var chunks = [];
-          var recorder = new MediaRecorder(stream, {
-            mimeType: mime,
-            videoBitsPerSecond: Math.max(2500000, Math.round(size.w * size.h * fps * 0.1))
-          });
-          recorder.ondataavailable = function (event) {
-            if (event.data && event.data.size) chunks.push(event.data);
-          };
-          var stopped = new Promise(function (resolve, reject) {
-            recorder.onstop = resolve;
-            recorder.onerror = function () { reject(new Error(mp4 ? "MP4 record failed" : "WebM record failed")); };
-          });
-          recorder.start();
-
           var frames = Math.max(1, Math.round(duration * fps));
           var step = 1 / fps;
-          var recordStart = performance.now();
-          for (var i = 0; i < frames; i++) {
-            var t = i * step;
-            if (block) {
-              // Pose from origin, not from the live preview clock.
-              // Intro first, then one full spin loop from origin.
-              if (introSec > 0 && t < introSec) {
-                applyIntroPose(introName, t);
-              } else {
-                var loopT = t - introSec;
-                block.position.set(0, 0, 0);
-                block.rotation.set(spinX * loopT, spinY * loopT, spinZ * loopT);
-              }
+          var kept = 0;
+          var dropped = "";
+          var attempt;
+          for (attempt = 0; attempt < RECORD_SLACK_MS.length; attempt++) {
+            var slackMs = RECORD_SLACK_MS[attempt];
+            if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+            stream = renderer.domElement.captureStream(0);
+            var track = stream.getVideoTracks()[0];
+            var canRequest = track && typeof track.requestFrame === "function";
+            if (!canRequest) {
+              stream.getTracks().forEach(function (t) { t.stop(); });
+              stream = renderer.domElement.captureStream(fps);
+              track = stream.getVideoTracks()[0];
             }
-            renderer.render(scene, camera);
-            if (canRequest) track.requestFrame();
-            exportProgress.hidden = false;
-            exportProgress.textContent = "Recording " + formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
-            // Wait until the capturer can read this canvas, then keep the
-            // chosen fps when the machine is fast enough.
-            await nextPaint();
-            var wait = recordStart + (i + 1) * (1000 / fps) - performance.now();
-            if (wait > 0) await waitMs(wait);
-          }
-          await nextPaint();
-          recorder.stop();
-          await stopped;
-          if (!chunks.length) throw new Error(mp4 ? "MP4 record produced no data" : "WebM record produced no data");
-          var dropped = mp4
-            ? "This browser dropped frames while recording MP4. The file was not downloaded. Try a smaller size or a lower frame rate."
-            : "This browser dropped frames while recording WebM. The file was not downloaded. Try a smaller size or a lower frame rate.";
-          if (mp4) {
-            var mp4Raw = await new Blob(chunks, { type: "video/mp4" }).arrayBuffer();
-            var mp4Frames = countMp4Frames(mp4Raw);
-            if (mp4Frames < frames) {
-              showMp4Note(dropped);
+
+            var chunks = [];
+            var recorder = new MediaRecorder(stream, {
+              mimeType: mime,
+              videoBitsPerSecond: Math.max(2500000, Math.round(size.w * size.h * fps * 0.1))
+            });
+            // Bind this attempt's chunk list. A late dataavailable from the
+            // previous try must not land in the next try.
+            recorder.ondataavailable = (function (bucket) {
+              return function (event) {
+                if (event.data && event.data.size) bucket.push(event.data);
+              };
+            })(chunks);
+            var stopped = new Promise(function (resolve, reject) {
+              recorder.onstop = resolve;
+              recorder.onerror = function () { reject(new Error(mp4 ? "MP4 record failed" : "WebM record failed")); };
+            });
+            recorder.start();
+
+            var recordStart = performance.now();
+            for (var i = 0; i < frames; i++) {
+              var t = i * step;
+              if (block) {
+                // Pose from origin, not from the live preview clock.
+                // Intro first, then one full spin loop from origin.
+                if (introSec > 0 && t < introSec) {
+                  applyIntroPose(introName, t);
+                } else {
+                  var loopT = t - introSec;
+                  block.position.set(0, 0, 0);
+                  block.rotation.set(spinX * loopT, spinY * loopT, spinZ * loopT);
+                }
+              }
+              renderer.render(scene, camera);
+              if (canRequest) track.requestFrame();
+              exportProgress.hidden = false;
+              exportProgress.textContent = (attempt ? "Recording again " : "Recording ") +
+                formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
+              // Wait until the capturer can read this canvas, then keep the
+              // chosen fps when the machine is fast enough. A later try adds
+              // slack so the encoder can take every 1080p frame.
+              await waitForRecorder(slackMs);
+              var wait = recordStart + (i + 1) * (1000 / fps) - performance.now();
+              if (wait > 0) await waitMs(wait);
+            }
+            await waitForRecorder(Math.max(slackMs, 50));
+            recorder.stop();
+            await stopped;
+            if (!chunks.length) throw new Error(mp4 ? "MP4 record produced no data" : "WebM record produced no data");
+            dropped = mp4
+              ? "This browser dropped frames while recording MP4. The file was not downloaded. Try a smaller size or a lower frame rate."
+              : "This browser dropped frames while recording WebM. The file was not downloaded. Try a smaller size or a lower frame rate.";
+            if (mp4) {
+              var mp4Raw = await new Blob(chunks, { type: "video/mp4" }).arrayBuffer();
+              kept = countMp4Frames(mp4Raw);
+              if (kept < frames) continue;
+              var mp4Stamped = restampMp4Times(mp4Raw, fps);
+              downloadBlob(new Blob([mp4Stamped], { type: "video/mp4" }), "spimage.mp4");
               return;
             }
-            var mp4Stamped = restampMp4Times(mp4Raw, fps);
-            downloadBlob(new Blob([mp4Stamped], { type: "video/mp4" }), "spimage.mp4");
-          } else {
             var raw = await new Blob(chunks, { type: "video/webm" }).arrayBuffer();
             var stamped = stampWebmFps(raw, fps);
-            var kept = countWebmFrames(stamped);
-            if (kept < frames) {
-              if (transparent) showAlphaNote(dropped);
-              else showWebmNote(dropped);
-              return;
-            }
+            kept = countWebmFrames(stamped);
+            if (kept < frames) continue;
             var timed = restampWebmTimes(stamped, fps);
             var file = new Blob([timed], { type: "video/webm" });
             if (transparent) {
@@ -4903,7 +4935,11 @@
             } else {
               downloadBlob(file, "spimage.webm");
             }
+            return;
           }
+          if (mp4) showMp4Note(dropped);
+          else if (transparent) showAlphaNote(dropped);
+          else showWebmNote(dropped);
         } finally {
           if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
           restoreLiveView();
