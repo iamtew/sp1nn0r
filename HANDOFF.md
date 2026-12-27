@@ -81,7 +81,7 @@ Rejected. Do not bring these back:
 
 Built.
 
-`docs/index.html` is a short splash: heading Spimage, the lede "A web app that animates images.", and links Open (`app/`), Manual (`manual.html`), and GitHub (`https://github.com/iamtew/sp1nn0r`). Styles are `docs/css/site.css`. The landing is gold. The landing card and the Open and Manual buttons have rounded corners, scoped to `body.landing` so the manual stays square. Open, Manual, and GitHub keep their words and show Tabler outline icons. Gold sparkle sits on the landing. Manual chrome (`.brand`, `.topbar-label`, `#nav`) has icons. The manual body was not restyled.
+`docs/index.html` is a short splash: heading Spimage, the lede "A web app that spins images.", and links Open (`app/`), Manual (`manual.html`), and GitHub (`https://github.com/iamtew/sp1nn0r`). Styles are `docs/css/site.css`. The landing is gold. The landing card and the Open and Manual buttons have rounded corners, scoped to `body.landing` so the manual stays square. Open, Manual, and GitHub keep their words and show Tabler outline icons. Gold sparkle sits on the landing. Manual chrome (`.brand`, `.topbar-label`, `#nav`) has icons. The manual body was not restyled.
 
 Rejected. Do not bring these back:
 
