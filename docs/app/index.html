@@ -113,8 +113,8 @@
     #panel.folded header,
     #panel.folded #bar,
     #panel.folded .pane { display: none; }
-    /* One tab look for the open strip and the folded rail. Fold and Unfold
-       sit on that bar as quiet chevrons; the five tabs keep this chrome. */
+    /* Folded rail keeps the stacked tab buttons. The open strip is slimmer.
+       Fold and Unfold sit as quiet chevrons. */
     #bar,
     #rail {
       display: flex;
@@ -126,7 +126,16 @@
       border: 1px solid var(--border);
       border-radius: 8px;
     }
-    #bar { margin: 0 0 0.7rem; }
+    /* Open bar: hairline strip, not a boxed toolbar. Labels stay. */
+    #bar {
+      margin: 0 0 0.7rem;
+      gap: 0.08rem;
+      padding: 0.06rem 0.04rem 0;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+    }
     #rail {
       display: none;
       flex-direction: column;
@@ -137,7 +146,7 @@
     #tabs {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 0.18rem;
+      gap: 0.06rem;
       flex: 1;
       min-width: 0;
     }
@@ -159,11 +168,19 @@
       font-weight: 700;
       letter-spacing: 0.02em;
     }
+    /* Open tabs: less padding and weight. Selected is a gold underline. */
+    #tabs button {
+      gap: 0.08rem;
+      padding: 0.26rem 0.06rem 0.3rem;
+      border-radius: 0;
+      font-weight: 600;
+    }
     #tabs button .ti,
     #rail .rail-sec .ti {
       color: var(--brass);
       font-size: 1.15rem;
     }
+    #tabs button .ti { font-size: 1rem; }
     #tabs button:hover,
     #rail .rail-sec:hover { color: var(--text); }
     #tabs button[aria-selected="true"],
@@ -171,6 +188,9 @@
       background: rgba(196, 161, 90, 0.16);
       color: var(--brass-lit);
       box-shadow: inset 0 -2px 0 var(--brass);
+    }
+    #tabs button[aria-selected="true"] {
+      background: transparent;
     }
     #tabs button[aria-selected="true"] .ti,
     #rail .rail-sec[aria-current="true"] .ti { color: var(--brass-lit); }
@@ -197,6 +217,9 @@
     #menu:hover,
     #hide:hover .ti,
     #menu:hover .ti { color: var(--brass-lit); }
+    /* Fold on the slimmer open bar. Unfold on the rail keeps the rail size. */
+    #hide { padding: 0.26rem 0.28rem; }
+    #hide .ti { font-size: 1.1rem; }
     /* Unfold sits at the top of the folded rail, where Fold sat on the open bar. */
     #rail #menu { order: -1; width: 100%; }
     #panel.no-motion { transition: none; }
@@ -235,7 +258,7 @@
       background-clip: text;
       color: transparent;
     }
-    /* One section body at a time. Folded rail uses the same tab chrome. */
+    /* One section body at a time. Folded rail keeps the stacked tab buttons. */
     .pane {
       flex: 1;
       min-height: 0;
