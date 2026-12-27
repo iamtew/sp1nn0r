@@ -4,7 +4,7 @@ Spimage is a web app that animates images. The foundation is the image-spinner p
 
 ## Page
 
-The app is a static page at `docs/app/`. It needs no package manifest and no build step. GitHub Pages serves the site from `docs/`.
+The app is a static page at `docs/app/`. It needs no package manifest and no build step. GitHub Pages serves the site from `docs/` at https://spimage.stupid.systems/.
 
 The default picture is `smiley.png` next to the app page. A person can replace it with the file picker or by dropping an image on the page. The picker and the drop overlay accept an image, including JPEG, WebP, and GIF.
 
