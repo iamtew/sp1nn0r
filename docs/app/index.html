@@ -514,6 +514,11 @@
       color: var(--text);
       font-variant-numeric: tabular-nums;
     }
+    #export-estimate {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
     #export-progress,
     #export-size-error,
     #export-webm-note,
@@ -1217,6 +1222,7 @@
       <button type="button" id="export"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
       <span class="lbl"><i class="ti ti-clock" aria-hidden="true"></i> <span id="export-duration">8.98 s</span></span>
     </div>
+    <p id="export-estimate"></p>
     <p id="export-webm-note" hidden></p>
     <div class="export-row">
       <button type="button" id="export-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent WebM</button>
@@ -1776,6 +1782,7 @@
     var pendingExportGif = false;
     var pendingExportPngSeq = false;
     var exportDurationEl = document.getElementById("export-duration");
+    var exportEstimateEl = document.getElementById("export-estimate");
     var exportSizeError = document.getElementById("export-size-error");
     var exportProgress = document.getElementById("export-progress");
     var exportWrite = document.getElementById("export-write");
@@ -1828,6 +1835,70 @@
     function formatDuration(sec) {
       if (!(sec > 0)) return "—";
       return (sec < 10 ? sec.toFixed(2) : sec.toFixed(1)) + " s";
+    }
+
+    function exportBitrate(size, fps) {
+      // Same target MediaRecorder uses. The file can land under this.
+      return Math.max(2500000, Math.round(size.w * size.h * fps * 0.1));
+    }
+
+    function formatBytes(n) {
+      if (!(n > 0)) return "0 MB";
+      if (n >= 1e9) return (n / 1e9).toFixed(1) + " GB";
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + " MB";
+      if (n >= 1e3) return Math.round(n / 1e3) + " KB";
+      return Math.round(n) + " B";
+    }
+
+    function clipFrameCount(duration, fps) {
+      return Math.max(1, Math.round(duration * fps));
+    }
+
+    function estimateClipBytes(duration, size, fps) {
+      return duration * exportBitrate(size, fps) / 8;
+    }
+
+    function selfCheckExportEstimate() {
+      var size = { w: 1920, h: 1080 };
+      if (exportBitrate(size, 60) !== 12441600) throw new Error("export estimate self-check failed");
+      if (clipFrameCount(8.975979010256551, 60) !== 539) throw new Error("export estimate self-check failed");
+      var bytes = estimateClipBytes(8.98, size, 60);
+      if (!(bytes > 13e6 && bytes < 15e6)) throw new Error("export estimate self-check failed");
+    }
+
+    try {
+      selfCheckExportEstimate();
+    } catch (err) {
+      showError(err.message || err);
+    }
+
+    function updateExportEstimate() {
+      if (!exportEstimateEl) return;
+      var duration = currentExportSeconds();
+      if (!(duration > 0)) {
+        exportEstimateEl.textContent = "Still has no clip to estimate.";
+        return;
+      }
+      var size = readExportSize();
+      if (size.error) {
+        exportEstimateEl.textContent = "Fix the size to estimate the clip.";
+        return;
+      }
+      var fps = Number(exportFpsInput.value);
+      if (!isFinite(fps) || !(fps > 0)) {
+        exportEstimateEl.textContent = "Pick a frame rate to estimate the clip.";
+        return;
+      }
+      var frames = clipFrameCount(duration, fps);
+      var gifFrames = Math.max(1, Math.round(duration * 100 / gifDelayCs(fps)));
+      var videoSize = formatBytes(estimateClipBytes(duration, size, fps));
+      var gifBit = gifFrames === frames
+        ? ""
+        : " GIF uses " + gifFrames + " frames so the delay can last " + formatDuration(duration) + ".";
+      exportEstimateEl.textContent = formatDuration(duration) + ", " + frames +
+        " frames at " + size.w + "×" + size.h + " and " + fps +
+        " fps. WebM and MP4 about " + videoSize +
+        ". GIF and PNG sequence size cannot be estimated." + gifBit;
     }
 
     function currentLoopSeconds() {
@@ -1989,6 +2060,7 @@
       if (exportStillAlphaBtn) exportStillAlphaBtn.disabled = exportBusy;
       exportDurationEl.textContent = still ? "—" : formatDuration(currentExportSeconds());
       exportCustom.hidden = exportSizeInput.value !== "custom";
+      updateExportEstimate();
     }
 
     function clampNum(value, fallback, min, max) {
@@ -4466,6 +4538,12 @@
         if (slackMs > 0) await waitMs(slackMs);
       }
 
+      function droppedFramesNote(kind, size, fps, kept, frames) {
+        return "This browser kept " + kept + " of " + frames +
+          " frames while recording a " + size.w + "×" + size.h + " " + kind +
+          " at " + fps + " fps. The file was not downloaded. Try a smaller size or a lower frame rate.";
+      }
+
       function writeUint(u8, pos, length, value) {
         var n = value;
         for (var i = length - 1; i >= 0; i--) {
@@ -4843,7 +4921,7 @@
             applyOpaqueBackground();
           }
 
-          var frames = Math.max(1, Math.round(duration * fps));
+          var frames = clipFrameCount(duration, fps);
           var step = 1 / fps;
           var kept = 0;
           var dropped = "";
@@ -4863,7 +4941,7 @@
             var chunks = [];
             var recorder = new MediaRecorder(stream, {
               mimeType: mime,
-              videoBitsPerSecond: Math.max(2500000, Math.round(size.w * size.h * fps * 0.1))
+              videoBitsPerSecond: exportBitrate(size, fps)
             });
             // Bind this attempt's chunk list. A late dataavailable from the
             // previous try must not land in the next try.
@@ -4908,13 +4986,13 @@
             recorder.stop();
             await stopped;
             if (!chunks.length) throw new Error(mp4 ? "MP4 record produced no data" : "WebM record produced no data");
-            dropped = mp4
-              ? "This browser dropped frames while recording MP4. The file was not downloaded. Try a smaller size or a lower frame rate."
-              : "This browser dropped frames while recording WebM. The file was not downloaded. Try a smaller size or a lower frame rate.";
             if (mp4) {
               var mp4Raw = await new Blob(chunks, { type: "video/mp4" }).arrayBuffer();
               kept = countMp4Frames(mp4Raw);
-              if (kept < frames) continue;
+              if (kept < frames) {
+                dropped = droppedFramesNote("MP4", size, fps, kept, frames);
+                continue;
+              }
               var mp4Stamped = restampMp4Times(mp4Raw, fps);
               downloadBlob(new Blob([mp4Stamped], { type: "video/mp4" }), "spimage.mp4");
               return;
@@ -4922,7 +5000,10 @@
             var raw = await new Blob(chunks, { type: "video/webm" }).arrayBuffer();
             var stamped = stampWebmFps(raw, fps);
             kept = countWebmFrames(stamped);
-            if (kept < frames) continue;
+            if (kept < frames) {
+              dropped = droppedFramesNote("WebM", size, fps, kept, frames);
+              continue;
+            }
             var timed = restampWebmTimes(stamped, fps);
             var file = new Blob([timed], { type: "video/webm" });
             if (transparent) {
@@ -5281,12 +5362,17 @@
         updateExportUi();
         window.dispatchEvent(new Event("resize"));
       });
+      exportFpsInput.addEventListener("change", function () {
+        updateExportUi();
+      });
       exportWInput.addEventListener("input", function () {
         showSizeError("");
+        updateExportUi();
         window.dispatchEvent(new Event("resize"));
       });
       exportHInput.addEventListener("input", function () {
         showSizeError("");
+        updateExportUi();
         window.dispatchEvent(new Event("resize"));
       });
 
