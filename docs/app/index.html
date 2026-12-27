@@ -519,7 +519,6 @@
       color: var(--muted);
       font-size: 0.8rem;
     }
-    #export-progress,
     #export-size-error,
     #export-webm-note,
     #export-alpha-note,
@@ -745,6 +744,42 @@
       margin: 0;
       color: var(--text);
     }
+    /* Pinned under the scrolling pane so the Meat Bag can read it
+       without hunting through the Export tab. */
+    #export-progress {
+      flex-shrink: 0;
+      margin-top: 0.7rem;
+      padding: 0.7rem 0.75rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #1a160c;
+    }
+    #export-progress-text {
+      margin: 0 0 0.45rem;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    #export-progress-bar {
+      height: 0.7rem;
+      border-radius: 999px;
+      background: #2a2418;
+      overflow: hidden;
+    }
+    #export-progress-fill {
+      height: 100%;
+      width: 0;
+      background: var(--brass-fill);
+    }
+    #panel.folded #export-progress {
+      margin-top: 0.4rem;
+      padding: 0.35rem 0.2rem;
+    }
+    #panel.folded #export-progress-text {
+      font-size: 0.62rem;
+      font-weight: 600;
+    }
     #export-stop {
       display: inline-flex;
       align-items: center;
@@ -803,6 +838,7 @@
       #rail #menu { order: 0; }
       /* First screen can hide GIF, PNG sequence, and Still. Say they are below. */
       #export-more { display: block; }
+      #export-progress-text { font-size: 0.9rem; }
     }
     @media (pointer: coarse) {
       #hide,
@@ -1256,7 +1292,12 @@
       <button type="button" id="export-still-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent PNG</button>
     </div>
     <p id="export-still-note" hidden></p>
-    <p id="export-progress" hidden></p>
+    </div>
+    <div id="export-progress" hidden>
+      <p id="export-progress-text"></p>
+      <div id="export-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="export-progress-text">
+        <div id="export-progress-fill"></div>
+      </div>
     </div>
   </aside>
   <main id="stage"><div id="frame"></div><div id="export-write" hidden><p id="export-write-text"></p><button type="button" id="export-stop"><i class="ti ti-x" aria-hidden="true"></i> Cancel</button></div></main>
@@ -1785,6 +1826,9 @@
     var exportEstimateEl = document.getElementById("export-estimate");
     var exportSizeError = document.getElementById("export-size-error");
     var exportProgress = document.getElementById("export-progress");
+    var exportProgressText = document.getElementById("export-progress-text");
+    var exportProgressBar = document.getElementById("export-progress-bar");
+    var exportProgressFill = document.getElementById("export-progress-fill");
     var exportWrite = document.getElementById("export-write");
     var exportWriteText = document.getElementById("export-write-text");
     var exportStop = document.getElementById("export-stop");
@@ -2061,6 +2105,25 @@
       exportDurationEl.textContent = still ? "—" : formatDuration(currentExportSeconds());
       exportCustom.hidden = exportSizeInput.value !== "custom";
       updateExportEstimate();
+    }
+
+    function setExportProgress(text, done, total) {
+      if (!exportProgress) return;
+      exportProgress.hidden = false;
+      if (exportProgressText) exportProgressText.textContent = text;
+      var pct = total > 0 ? Math.round(done / total * 100) : 0;
+      if (pct < 0) pct = 0;
+      if (pct > 100) pct = 100;
+      if (exportProgressBar) exportProgressBar.setAttribute("aria-valuenow", String(pct));
+      if (exportProgressFill) exportProgressFill.style.width = pct + "%";
+    }
+
+    function hideExportProgress() {
+      if (!exportProgress) return;
+      exportProgress.hidden = true;
+      if (exportProgressText) exportProgressText.textContent = "";
+      if (exportProgressBar) exportProgressBar.setAttribute("aria-valuenow", "0");
+      if (exportProgressFill) exportProgressFill.style.width = "0";
     }
 
     function clampNum(value, fallback, min, max) {
@@ -4972,9 +5035,12 @@
               }
               renderer.render(scene, camera);
               if (canRequest) track.requestFrame();
-              exportProgress.hidden = false;
-              exportProgress.textContent = (attempt ? "Recording again " : "Recording ") +
-                formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
+              setExportProgress(
+                (attempt ? "Recording again " : "Recording ") +
+                  formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration),
+                i + 1,
+                frames
+              );
               // Wait until the capturer can read this canvas, then keep the
               // chosen fps when the machine is fast enough. A later try adds
               // slack so the encoder can take every 1080p frame.
@@ -5026,7 +5092,7 @@
           restoreLiveView();
           exportBusy = false;
           panel.inert = false;
-          exportProgress.hidden = true;
+          hideExportProgress();
           updateExportUi();
         }
       }
@@ -5176,9 +5242,9 @@
                 repeat: 0
               });
             }
-            exportProgress.hidden = false;
-            exportProgress.textContent = "Encoding " + formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
-            if (exportWriteText) exportWriteText.textContent = exportProgress.textContent;
+            var gifProgress = "Encoding " + formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
+            setExportProgress(gifProgress, i + 1, frames);
+            if (exportWriteText) exportWriteText.textContent = gifProgress;
             await waitMs(0);
           }
           if (exportCancelled) {
@@ -5203,7 +5269,7 @@
           restoreLiveView();
           exportBusy = false;
           panel.inert = false;
-          exportProgress.hidden = true;
+          hideExportProgress();
           showWriteCancel(false);
           updateExportUi();
         }
@@ -5276,9 +5342,9 @@
               name: pngSeqName(i + 1, frames),
               data: new Uint8Array(await blob.arrayBuffer())
             });
-            exportProgress.hidden = false;
-            exportProgress.textContent = "Writing " + formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
-            if (exportWriteText) exportWriteText.textContent = exportProgress.textContent;
+            var pngProgress = "Writing " + formatDuration(Math.min(duration, (i + 1) * step)) + " / " + formatDuration(duration);
+            setExportProgress(pngProgress, i + 1, frames);
+            if (exportWriteText) exportWriteText.textContent = pngProgress;
             await waitMs(0);
           }
           if (exportCancelled) {
@@ -5296,7 +5362,7 @@
           restoreLiveView();
           exportBusy = false;
           panel.inert = false;
-          exportProgress.hidden = true;
+          hideExportProgress();
           showWriteCancel(false);
           updateExportUi();
         }
