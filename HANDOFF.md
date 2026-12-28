@@ -201,7 +201,7 @@ Open: whether a Meat Bag can zoom, tilt, or drag to pose the view, including to 
 
 Open. Meat Bag has not decided.
 
-Today Outline width (`#outline`) is a 2D rim: `composeOutline` draws around the picture. Outline color (`#outline-chip`) paints that rim. Default outline color matches the side color. Link outline and side colors keeps those two the same unless the box is unchecked. The mesh is `THREE.ExtrudeGeometry` with `bevelEnabled: false`. Sides use `THREE.MeshLambertMaterial`. Front and back use `THREE.MeshBasicMaterial`. `spec/spec.md` says Outline width draws a rim around the picture, and Outline color paints that rim.
+Today Outline width (`#outline`) is a 2D rim: `composeOutline` draws around the picture. The picture stays the same size. The rim grows outward. World scale follows the picture, not the padded outline canvas. The camera fits the picture, so a wider rim does not shrink the face. Outline color (`#outline-chip`) paints that rim. Default outline color matches the side color. Link outline and side colors keeps those two the same unless the box is unchecked. The mesh is `THREE.ExtrudeGeometry` with `bevelEnabled: false`. Sides use `THREE.MeshLambertMaterial`. Front and back use `THREE.MeshBasicMaterial`. `spec/spec.md` says Outline width draws a rim around the picture, the picture stays the same size, the rim grows outward, and Outline color paints that rim.
 
 Open: whether the extrusion should have a bevel or rounded rim. Outline width is not that bevel.
 
@@ -301,7 +301,7 @@ Rejected. Do not bring these back:
 
 Built.
 
-Surface Outline color (`#outline-chip`, `#outline-hex`) paints the rim that Outline width draws. Default matches the side color, so existing setups keep today's outline. Link outline and side colors (`#link-colors`) is on by default: changing the outline color also sets the side color, and changing the side color also sets the outline color. Unchecking the box lets those colors differ. An older setup that already locked a different outline color stays unlinked. Reset restores the linked default. Outline width stays the thickness control and also sits on Surface. The choice lives in the current setup and in named projects. The controls have Tabler outline icons.
+Surface Outline color (`#outline-chip`, `#outline-hex`) paints the rim that Outline width draws. Default matches the side color, so existing setups keep today's outline. Link outline and side colors (`#link-colors`) is on by default: changing the outline color also sets the side color, and changing the side color also sets the outline color. Unchecking the box lets those colors differ. An older setup that already locked a different outline color stays unlinked. Reset restores the linked default. Outline width stays the thickness control and also sits on Surface. Raising Outline width keeps the picture the same size and grows the rim outward. The choice lives in the current setup and in named projects. The controls have Tabler outline icons.
 
 Rejected. Do not bring these back:
 
