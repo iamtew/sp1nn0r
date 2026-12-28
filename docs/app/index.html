@@ -1049,13 +1049,15 @@
 
     <div class="ctrl">
       <div class="ctrl-head">
-        <span class="lbl"><i class="ti ti-crop" aria-hidden="true"></i> Crop or fit</span>
-        <button type="button" class="reset" data-reset="fit"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
+        <span class="lbl"><i class="ti ti-zoom-in" aria-hidden="true"></i> Scale</span>
+        <input class="val" id="scale-val" type="text" inputmode="decimal" spellcheck="false" value="1.00" aria-label="Scale value">
+        <button type="button" class="reset" data-reset="scale"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
       </div>
-      <select id="fit" aria-label="Crop or fit">
-        <option value="fit" selected>Fit</option>
-        <option value="crop">Crop</option>
-      </select>
+      <div class="slider" data-knob="scale" title="Double-click to reset">
+        <span class="slider-track">
+          <input id="scale" type="range" min="0.25" max="2.5" step="0.05" value="1" aria-label="Scale">
+        </span>
+      </div>
     </div>
     </div>
 
@@ -1364,7 +1366,7 @@
       outlineColor: "",
       brightness: 1,
       contrast: 1,
-      fit: "fit"
+      scale: 1
     };
     var PRESETS = {
       y: { spinX: 0, spinY: 0.7, spinZ: 0 },
@@ -1407,7 +1409,7 @@
     var outlineInput = document.getElementById("outline");
     var brightnessInput = document.getElementById("brightness");
     var contrastInput = document.getElementById("contrast");
-    var fitInput = document.getElementById("fit");
+    var scaleInput = document.getElementById("scale");
     var thicknessVal = document.getElementById("thickness-val");
     var spinXVal = document.getElementById("spin-x-val");
     var spinYVal = document.getElementById("spin-y-val");
@@ -1418,6 +1420,7 @@
     var outlineVal = document.getElementById("outline-val");
     var brightnessVal = document.getElementById("brightness-val");
     var contrastVal = document.getElementById("contrast-val");
+    var scaleVal = document.getElementById("scale-val");
 
     var settings = {
       thickness: DEFAULTS.thickness,
@@ -1439,7 +1442,7 @@
       outlineColor: DEFAULTS.outlineColor,
       brightness: DEFAULTS.brightness,
       contrast: DEFAULTS.contrast,
-      fit: DEFAULTS.fit
+      scale: DEFAULTS.scale
     };
 
     var rawImage = null;
@@ -1796,6 +1799,7 @@
       paintSlider(outlineInput);
       paintSlider(brightnessInput);
       paintSlider(contrastInput);
+      paintSlider(scaleInput);
     }
 
     var exportSizeInput = document.getElementById("export-size");
@@ -2157,7 +2161,7 @@
         outline: settings.outline,
         brightness: settings.brightness,
         contrast: settings.contrast,
-        fit: settings.fit,
+        scale: settings.scale,
         pictureName: pictureName,
         pictureDefault: !pictureBlob,
         bgName: bgName,
@@ -2189,7 +2193,8 @@
       settings.outline = clampNum(setup.outline, DEFAULTS.outline, 0, 0.12);
       settings.brightness = clampNum(setup.brightness, DEFAULTS.brightness, 0.2, 2);
       settings.contrast = clampNum(setup.contrast, DEFAULTS.contrast, 0.2, 2);
-      settings.fit = setup.fit === "crop" ? "crop" : "fit";
+      // Old setups have Crop or fit and no scale. Keep today's size.
+      settings.scale = clampNum(setup.scale, DEFAULTS.scale, 0.25, 2.5);
       sideColorLocked = !!setup.sideColorLocked;
       settings.side = parseHex(setup.side) || settings.side;
       // Old setups have no outline color. Follow the side color, as today.
@@ -2207,7 +2212,7 @@
       outlineInput.value = String(settings.outline);
       brightnessInput.value = String(settings.brightness);
       contrastInput.value = String(settings.contrast);
-      fitInput.value = settings.fit;
+      scaleInput.value = String(settings.scale);
       backInput.value = settings.back;
       introInput.value = settings.intro;
       applySpinToInputs();
@@ -2478,6 +2483,7 @@
       setVal(outlineVal, fmt(settings.outline));
       setVal(brightnessVal, fmt(settings.brightness));
       setVal(contrastVal, fmt(settings.contrast));
+      setVal(scaleVal, fmt(settings.scale));
       paintSliders();
       updateExportUi();
     }
@@ -2606,21 +2612,6 @@
       var canvas = document.createElement("canvas");
       canvas.width = w;
       canvas.height = h;
-      return canvas;
-    }
-
-    function cropOrFit(image, mode) {
-      // Fit keeps the whole upload. Crop takes the center square so a wide
-      // picture fills the block instead of sitting in a long strip.
-      if (mode !== "crop") return image;
-      var size = imageSize(image);
-      if (!size.w || !size.h) throw new Error("Image has no size");
-      if (size.w === size.h) return image;
-      var side = Math.min(size.w, size.h);
-      var canvas = makeCanvas(side, side);
-      var ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Canvas unavailable");
-      ctx.drawImage(image, (size.w - side) / 2, (size.h - side) / 2, side, side, 0, 0, side, side);
       return canvas;
     }
 
@@ -2763,7 +2754,6 @@
     function prepareBlockImages() {
       if (!rawImage) return;
       var key = [
-        settings.fit,
         settings.outline,
         settings.cutoff,
         settings.brightness,
@@ -2771,7 +2761,7 @@
         outlinePaintColor()
       ].join("|");
       if (framedImage && prepKey === key && sourceImage) return;
-      framedImage = cropOrFit(rawImage, settings.fit);
+      framedImage = rawImage;
       var graded = gradeImage(framedImage, settings.brightness, settings.contrast);
       var rim = outlinePaintColor();
       sourceImage = composeOutline(framedImage, settings.outline, rim, settings.cutoff);
@@ -3036,12 +3026,15 @@
       dot[4] = 1;
       var dots = classifyLoops(chainLoops(marchingSegments(dot, 3, 3)));
       if (dots.length !== 1) throw new Error("contour self-check failed");
-      var wide = makeCanvas(4, 2);
-      var cropped = cropOrFit(wide, "crop");
-      if (cropped.width !== 2 || cropped.height !== 2) {
-        throw new Error("crop self-check failed");
+      if (clampNum(0, DEFAULTS.scale, 0.25, 2.5) !== 0.25) {
+        throw new Error("scale self-check failed");
       }
-      if (cropOrFit(wide, "fit") !== wide) throw new Error("fit self-check failed");
+      if (clampNum(9, DEFAULTS.scale, 0.25, 2.5) !== 2.5) {
+        throw new Error("scale self-check failed");
+      }
+      if (clampNum("nope", DEFAULTS.scale, 0.25, 2.5) !== 1) {
+        throw new Error("scale self-check failed");
+      }
       var savedSmooth = settings.smoothness;
       settings.smoothness = 0;
       if (maskCap() !== MASK_MAX) throw new Error("smoothness self-check failed");
@@ -3212,6 +3205,14 @@
       var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 20);
       camera.position.set(0, 0, 2.6);
 
+      function applyScale() {
+        // Zoom 1 is today's size. Higher fills more of the frame.
+        // Export uses this same camera, so the file matches the live canvas.
+        camera.zoom = settings.scale;
+        camera.updateProjectionMatrix();
+      }
+      applyScale();
+
       scene.add(new THREE.AmbientLight(0xffffff, 0.72));
       var key = new THREE.DirectionalLight(0xffffff, 1.05);
       key.position.set(1.4, 1.8, 2.2);
@@ -3258,7 +3259,7 @@
         // Live buffer follows the fitted frame, not the export pixel count.
         renderer.setSize(fitted.w, fitted.h, false);
         camera.aspect = size.w / Math.max(size.h, 1);
-        camera.updateProjectionMatrix();
+        applyScale();
         // Gradient and image fills follow the drawing-buffer size.
         // The first resize runs before the fill canvas exists.
         if (bgFillCanvas) applyOpaqueBackground();
@@ -3425,6 +3426,7 @@
         var size = box.getSize(new THREE.Vector3());
         var radius = 0.5 * Math.hypot(size.x, size.y, size.z);
         camera.position.z = Math.max(1.6, radius / Math.sin(THREE.MathUtils.degToRad(20)) * 1.05);
+        applyScale();
       }
 
       var bgTexture = null;
@@ -3607,9 +3609,8 @@
         frontImage = null;
         prepKey = "";
         tracedCache = null;
-        var framed = cropOrFit(image, settings.fit);
         if (resampleSide && !sideColorLocked) {
-          settings.side = sampleSideColor(framed, settings.cutoff);
+          settings.side = sampleSideColor(image, settings.cutoff);
           setSidePicker(settings.side);
         }
         rebuild();
@@ -3768,7 +3769,7 @@
         settings.cutoff = Number(cutoffInput.value);
         syncLabels();
         if (rawImage && !sideColorLocked) {
-          settings.side = sampleSideColor(cropOrFit(rawImage, settings.fit), settings.cutoff);
+          settings.side = sampleSideColor(rawImage, settings.cutoff);
           setSidePicker(settings.side);
         }
         rebuild();
@@ -3782,7 +3783,7 @@
         settings.smoothness = Number(smoothnessInput.value);
         syncLabels();
         if (rawImage && !sideColorLocked) {
-          settings.side = sampleSideColor(cropOrFit(rawImage, settings.fit), settings.cutoff);
+          settings.side = sampleSideColor(rawImage, settings.cutoff);
           setSidePicker(settings.side);
         }
         rebuild();
@@ -3802,13 +3803,10 @@
         syncLabels();
         rebuild();
       });
-      fitInput.addEventListener("change", function () {
-        settings.fit = fitInput.value === "crop" ? "crop" : "fit";
-        if (rawImage && !sideColorLocked) {
-          settings.side = sampleSideColor(cropOrFit(rawImage, settings.fit), settings.cutoff);
-          setSidePicker(settings.side);
-        }
-        rebuild();
+      scaleInput.addEventListener("input", function () {
+        settings.scale = Number(scaleInput.value);
+        syncLabels();
+        applyScale();
       });
       fileInput.addEventListener("change", function () {
         var file = fileInput.files && fileInput.files[0];
@@ -3848,6 +3846,7 @@
       bindVal(outlineVal, outlineInput);
       bindVal(brightnessVal, brightnessInput);
       bindVal(contrastVal, contrastInput);
+      bindVal(scaleVal, scaleInput);
 
       panel.addEventListener("dblclick", function (event) {
         if (event.target.closest("input.val")) return;
@@ -3903,7 +3902,7 @@
         } else if (which === "side") {
           sideColorLocked = false;
           if (rawImage) {
-            settings.side = sampleSideColor(cropOrFit(rawImage, settings.fit), settings.cutoff);
+            settings.side = sampleSideColor(rawImage, settings.cutoff);
             setSidePicker(settings.side);
             sideMat.color.set(settings.side);
             rebuild();
@@ -3922,7 +3921,7 @@
           cutoffInput.value = String(DEFAULTS.cutoff);
           syncLabels();
           if (rawImage && !sideColorLocked) {
-            settings.side = sampleSideColor(cropOrFit(rawImage, settings.fit), settings.cutoff);
+            settings.side = sampleSideColor(rawImage, settings.cutoff);
             setSidePicker(settings.side);
           }
           rebuild();
@@ -3936,7 +3935,7 @@
           smoothnessInput.value = String(DEFAULTS.smoothness);
           syncLabels();
           if (rawImage && !sideColorLocked) {
-            settings.side = sampleSideColor(cropOrFit(rawImage, settings.fit), settings.cutoff);
+            settings.side = sampleSideColor(rawImage, settings.cutoff);
             setSidePicker(settings.side);
           }
           rebuild();
@@ -3960,14 +3959,11 @@
           contrastInput.value = String(DEFAULTS.contrast);
           syncLabels();
           rebuild();
-        } else if (which === "fit") {
-          settings.fit = DEFAULTS.fit;
-          fitInput.value = DEFAULTS.fit;
-          if (rawImage && !sideColorLocked) {
-            settings.side = sampleSideColor(cropOrFit(rawImage, settings.fit), settings.cutoff);
-            setSidePicker(settings.side);
-          }
-          rebuild();
+        } else if (which === "scale") {
+          settings.scale = DEFAULTS.scale;
+          scaleInput.value = String(DEFAULTS.scale);
+          syncLabels();
+          applyScale();
         }
         scheduleSave();
       });
@@ -4977,7 +4973,7 @@
           renderer.setPixelRatio(1);
           renderer.setSize(size.w, size.h, false);
           camera.aspect = size.w / Math.max(size.h, 1);
-          camera.updateProjectionMatrix();
+          applyScale();
           if (transparent) {
             applyTransparentBackground();
           } else {
@@ -5187,7 +5183,7 @@
           renderer.setPixelRatio(1);
           renderer.setSize(size.w, size.h, false);
           camera.aspect = size.w / Math.max(size.h, 1);
-          camera.updateProjectionMatrix();
+          applyScale();
           if (transparent) {
             applyTransparentBackground();
           } else {
@@ -5304,7 +5300,7 @@
           renderer.setPixelRatio(1);
           renderer.setSize(size.w, size.h, false);
           camera.aspect = size.w / Math.max(size.h, 1);
-          camera.updateProjectionMatrix();
+          applyScale();
           if (transparent) {
             applyTransparentBackground();
           } else {
@@ -5384,7 +5380,7 @@
           renderer.setPixelRatio(1);
           renderer.setSize(size.w, size.h, false);
           camera.aspect = size.w / Math.max(size.h, 1);
-          camera.updateProjectionMatrix();
+          applyScale();
           if (transparent) {
             applyTransparentBackground();
           } else {
