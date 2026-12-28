@@ -1398,9 +1398,9 @@
         <option value="24">24</option>
         <option value="25">25</option>
         <option value="29.97">29.97</option>
-        <option value="30">30</option>
+        <option value="30" selected>30</option>
         <option value="59.94">59.94</option>
-        <option value="60" selected>60</option>
+        <option value="60">60</option>
       </select>
     </div>
     <div class="ctrl">
@@ -2444,7 +2444,7 @@
       if (sizeChoice === "custom" || SIZE_PRESETS[sizeChoice]) exportSizeInput.value = sizeChoice;
       if (setup.exportW) exportWInput.value = String(setup.exportW);
       if (setup.exportH) exportHInput.value = String(setup.exportH);
-      var fps = String(setup.exportFps || "60");
+      var fps = String(setup.exportFps || "30");
       if ([].some.call(exportFpsInput.options, function (opt) { return opt.value === fps; })) {
         exportFpsInput.value = fps;
       }
