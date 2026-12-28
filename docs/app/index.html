@@ -244,14 +244,39 @@
     #project-open .ti { color: #140f06; }
     #panel h1 {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.28rem;
       font-weight: 700;
       letter-spacing: -0.02em;
+      min-width: 0;
+    }
+    /* Logo badge: mark plus Spimage, both go back to the landing page. */
+    #panel h1 a.brand {
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.42rem;
+      min-width: 0;
+      padding: 0.2rem 0.52rem 0.2rem 0.28rem;
+      border: 1px solid var(--border);
+      border-radius: 0.55rem;
+      background: rgba(18, 15, 8, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.18);
+      color: inherit;
+      text-decoration: none;
     }
-    #panel h1 .ti { color: var(--brass-lit); }
+    #panel h1 a.brand:hover,
+    #panel h1 a.brand:focus-visible {
+      border-color: var(--brass);
+    }
+    #panel h1 a.brand:focus-visible {
+      outline: 2px solid var(--brass-lit);
+      outline-offset: 1px;
+    }
+    #panel h1 .mark {
+      width: 1.7rem;
+      height: 1.7rem;
+      display: block;
+      flex-shrink: 0;
+    }
     #panel h1 .word {
       background: linear-gradient(180deg, #fff8dc 0%, #f3e0a0 42%, #d4af37 100%);
       -webkit-background-clip: text;
@@ -882,6 +907,7 @@
       #export-cancel,
       #export-go,
       #export-stop,
+      #panel h1 a.brand,
       #project-open,
       #project-save,
       #project-create,
@@ -921,7 +947,7 @@
 <body>
   <aside id="panel">
     <header>
-      <h1><i class="ti ti-rotate-3d" aria-hidden="true"></i> <span class="word">Spimage</span></h1>
+      <h1><a class="brand" href="../"><img class="mark" src="../mark.svg" alt="" width="28" height="28"> <span class="word">Spimage</span></a></h1>
       <button type="button" id="project-open"><i class="ti ti-folder" aria-hidden="true"></i> Projects</button>
     </header>
     <nav id="rail" hidden aria-label="Folded controls">
