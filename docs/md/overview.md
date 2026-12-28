@@ -36,11 +36,11 @@ Projects stay in this browser. Clearing site data or a cache wipe deletes them. 
 
 These sit on the Block tab, with their Resets.
 
-Thickness sets how deep the silhouette is extruded. Alpha cutoff decides which pixels count as opaque. Edge softness blurs the silhouette before the cutoff, so the rim is less jagged. Smoothness sets how fine the silhouette trace is. Default 0 keeps the current chunky outline, with a mask no larger than 256 pixels on the longest side. Higher smoothness uses a finer mask, up to 1024 pixels on the longest side, so the silhouette edge is smoother. A large upload still gets a coarser outline than a small one. Outline width draws a rim around the picture. Outline color paints that rim. Until you pick a color, the rim follows the side color. Front brightness and Front contrast grade the front picture. Scale sets how large the spinning block sits in the canvas. Default 1 keeps today's size. Lower fills less of the frame. Higher fills more.
+Thickness sets how deep the silhouette is extruded. Alpha cutoff decides which pixels count as opaque. Edge softness blurs the silhouette before the cutoff, so the rim is less jagged. Smoothness sets how fine the silhouette trace is. Default 0 keeps the current chunky outline, with a mask no larger than 256 pixels on the longest side. Higher smoothness uses a finer mask, up to 1024 pixels on the longest side, so the silhouette edge is smoother. A large upload still gets a coarser outline than a small one. Front brightness and Front contrast grade the front picture. Scale sets how large the spinning block sits in the canvas. Default 1 keeps today's size. Lower fills less of the frame. Higher fills more.
 
-Defaults: Thickness 0.18, Alpha cutoff 128, Edge softness 0, Smoothness 0, Outline width 0, Outline color follows the side color, Front brightness 1, Front contrast 1, Scale 1.
+Defaults: Thickness 0.18, Alpha cutoff 128, Edge softness 0, Smoothness 0, Front brightness 1, Front contrast 1, Scale 1.
 
-The front is the picture. The back is the same picture, mirrored, until you change Back on the Surface tab. The sides use one color, sampled from the silhouette edge until you lock a color on the Surface tab.
+The front is the picture. The back is the same picture, mirrored, until you change Back on the Surface tab. The sides use one color, sampled from the silhouette edge until you lock a color on the Surface tab. Outline width and Outline color sit on the Surface tab.
 
 ## Motion
 
@@ -52,9 +52,9 @@ X, Y, and Z speeds are bipolar: negative is the other direction, zero is still.
 
 ## Surface
 
-Back, Side color, and Background sit on the Surface tab.
+Back, Side color, Outline width, Outline color, Link outline and side colors, and Background sit on the Surface tab.
 
-Back is one of Mirror, Cardboard, Faded print, or Dark wash. Side color starts sampled from the silhouette edge; pick a chip or type a hex value to lock a color. Background paints the page, the frame, and the clear color. Fill is Color, Gradient, or Image. Color is the solid Background colour. Gradient runs from that colour to a second colour; pick Top to bottom, Left to right, or Diagonal. Image covers the frame. A Background image or gradient is not transparency. Color chips unfold the pickers. Each color also has a hex field.
+Back is one of Mirror, Cardboard, Faded print, or Dark wash. Side color starts sampled from the silhouette edge; pick a chip or type a hex value to lock a color. Outline width draws a rim around the picture. Default 0. Outline color paints that rim. Default matches the side color. Link outline and side colors is on by default: changing the outline color also sets the side color, and changing the side color also sets the outline color, so the edge stays one color. Uncheck the box to set those colors one by one. Background paints the page, the frame, and the clear color. Fill is Color, Gradient, or Image. Color is the solid Background colour. Gradient runs from that colour to a second colour; pick Top to bottom, Left to right, or Diagonal. Image covers the frame. A Background image or gradient is not transparency. Color chips unfold the pickers. Each chip is twice as wide as it is tall. Each color also has a hex field.
 
 ## Export
 
