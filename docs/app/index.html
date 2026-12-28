@@ -993,36 +993,6 @@
 
     <div class="ctrl">
       <div class="ctrl-head">
-        <span class="lbl"><i class="ti ti-border-outer" aria-hidden="true"></i> Outline width</span>
-        <input class="val" id="outline-val" type="text" inputmode="decimal" spellcheck="false" value="0.00" aria-label="Outline width value">
-        <button type="button" class="reset" data-reset="outline"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
-      </div>
-      <div class="slider" data-knob="outline" title="Double-click to reset">
-        <span class="slider-track">
-          <input id="outline" type="range" min="0" max="0.12" step="0.01" value="0" aria-label="Outline width">
-        </span>
-      </div>
-    </div>
-
-    <div class="ctrl">
-      <div class="ctrl-head">
-        <span class="lbl"><i class="ti ti-palette" aria-hidden="true"></i> Outline color</span>
-        <button type="button" class="reset" data-reset="outlineColor"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
-      </div>
-      <div class="color-row">
-        <i class="ti ti-color-swatch" aria-hidden="true"></i>
-        <button type="button" class="chip" id="outline-chip" aria-expanded="false" aria-controls="outline-fold" title="Show outline color picker">
-          <span class="swatch" id="outline-swatch"></span>
-        </button>
-        <input id="outline-hex" class="hex" type="text" maxlength="7" spellcheck="false" value="#2ec8d4" aria-label="Outline color hex">
-      </div>
-      <div class="picker-fold" id="outline-fold" hidden>
-        <div class="picker" id="outline-picker"></div>
-      </div>
-    </div>
-
-    <div class="ctrl">
-      <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-brightness" aria-hidden="true"></i> Front brightness</span>
         <input class="val" id="brightness-val" type="text" inputmode="decimal" spellcheck="false" value="1.00" aria-label="Front brightness value">
         <button type="button" class="reset" data-reset="brightness"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
@@ -1159,6 +1129,36 @@
       </div>
       <div class="picker-fold" id="side-fold" hidden>
         <div class="picker" id="side-picker"></div>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="lbl"><i class="ti ti-border-outer" aria-hidden="true"></i> Outline width</span>
+        <input class="val" id="outline-val" type="text" inputmode="decimal" spellcheck="false" value="0.00" aria-label="Outline width value">
+        <button type="button" class="reset" data-reset="outline"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
+      </div>
+      <div class="slider" data-knob="outline" title="Double-click to reset">
+        <span class="slider-track">
+          <input id="outline" type="range" min="0" max="0.12" step="0.01" value="0" aria-label="Outline width">
+        </span>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="lbl"><i class="ti ti-palette" aria-hidden="true"></i> Outline color</span>
+        <button type="button" class="reset" data-reset="outlineColor"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
+      </div>
+      <div class="color-row">
+        <i class="ti ti-color-swatch" aria-hidden="true"></i>
+        <button type="button" class="chip" id="outline-chip" aria-expanded="false" aria-controls="outline-fold" title="Show outline color picker">
+          <span class="swatch" id="outline-swatch"></span>
+        </button>
+        <input id="outline-hex" class="hex" type="text" maxlength="7" spellcheck="false" value="#2ec8d4" aria-label="Outline color hex">
+      </div>
+      <div class="picker-fold" id="outline-fold" hidden>
+        <div class="picker" id="outline-picker"></div>
       </div>
     </div>
 
