@@ -2713,6 +2713,13 @@
       };
     }
 
+    function blockWorldScale(pictureW, pictureH) {
+      // World units follow the picture. Outline padding grows the canvas;
+      // using that larger canvas would shrink the picture to keep the
+      // block the same size.
+      return Math.max(pictureW, pictureH, 1);
+    }
+
     function makeCanvas(w, h) {
       var canvas = document.createElement("canvas");
       canvas.width = w;
@@ -3152,6 +3159,17 @@
       if (!grown[1] || !grown[3] || !grown[4] || grown[0]) {
         throw new Error("outline self-check failed");
       }
+      // A 100px picture stays 1 world unit wide. A 140px padded canvas
+      // must not become the scale, or the picture would shrink.
+      if (blockWorldScale(100, 80) !== 100) {
+        throw new Error("outline scale self-check failed");
+      }
+      if (100 / blockWorldScale(100, 80) !== 1) {
+        throw new Error("outline scale self-check failed");
+      }
+      if (140 / blockWorldScale(100, 80) <= 1) {
+        throw new Error("outline scale self-check failed");
+      }
       var savedSide = settings.side;
       var savedOutlineColor = settings.outlineColor;
       var savedOutlineLock = outlineColorLocked;
@@ -3390,10 +3408,45 @@
         block = null;
       }
 
+      function pictureWorldScale() {
+        var pic = framedImage || rawImage;
+        if (!pic) return 1;
+        var size = imageSize(pic);
+        return blockWorldScale(size.w, size.h);
+      }
+
+      function pictureFitSize() {
+        // Camera fits the picture silhouette. The rim grows outside that fit,
+        // so raising Outline width does not pull the camera back.
+        var tracedPic = contoursFromImage(framedImage, settings.cutoff, settings.softness);
+        var packed = tracedPic.packed;
+        var scale = pictureWorldScale();
+        var minX = Infinity;
+        var minY = Infinity;
+        var maxX = -Infinity;
+        var maxY = -Infinity;
+        tracedPic.shapes.forEach(function (item) {
+          item.outer.forEach(function (p) {
+            var ix = p[0] / packed.w * packed.srcW;
+            var iy = p[1] / packed.h * packed.srcH;
+            var x = ix / scale;
+            var y = (packed.srcH - iy) / scale;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          });
+        });
+        return {
+          x: Math.max(0, maxX - minX),
+          y: Math.max(0, maxY - minY)
+        };
+      }
+
       function shapeFromLoops(packed, item) {
         var srcW = packed.srcW;
         var srcH = packed.srcH;
-        var scale = Math.max(srcW, srcH);
+        var scale = pictureWorldScale();
         function toShape(loop, clockwise) {
           var pts = loop.slice();
           // Image Y grows down. Shape Y grows up, matching the texture.
@@ -3421,7 +3474,7 @@
         var uv = geometry.attributes.uv;
         var srcW = packed.srcW;
         var srcH = packed.srcH;
-        var scale = Math.max(srcW, srcH);
+        var scale = pictureWorldScale();
         for (var i = 0; i < pos.count; i++) {
           var z = pos.getZ(i);
           if (z > 0.0001 && z < depth - 0.0001) continue;
@@ -3533,6 +3586,13 @@
 
         var box = new THREE.Box3().setFromObject(block);
         var size = box.getSize(new THREE.Vector3());
+        // Outline 0 keeps today's mesh fit. A wider rim grows the mesh;
+        // fit the picture instead so the picture stays the same size.
+        if (settings.outline > 0 && framedImage) {
+          var picSize = pictureFitSize();
+          size.x = picSize.x;
+          size.y = picSize.y;
+        }
         var radius = 0.5 * Math.hypot(size.x, size.y, size.z);
         camera.position.z = Math.max(1.6, radius / Math.sin(THREE.MathUtils.degToRad(20)) * 1.05);
         applyScale();
