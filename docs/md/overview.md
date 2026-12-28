@@ -4,7 +4,7 @@ Spimage turns a picture into a thick silhouette and spins it.
 
 Open the app from the landing page, or go to `app/` on the docs site. `just docs` serves http://localhost:8000/app/ with python3. If python3 is missing, run `python -m http.server 8000 --directory docs`.
 
-The landing is gold. Open, Manual, and GitHub keep their words and show an icon beside each. Gold sparkle sits on the landing and the app chrome. Sparkle stays on the page. It is not in the exported clip or still. If you ask for reduced motion, the gold look stays and the sparkle holds still. The manual chrome has icons.
+The landing is gold. The Spimage mark sits beside the name. That mark is a box with a rotation arrow on the top right. The same mark is the favicon. Open, Manual, and GitHub keep their words and show an icon beside each. Gold sparkle sits on the landing and the app chrome. Sparkle stays on the page. It is not in the exported clip or still. If you ask for reduced motion, the gold look stays and the sparkle holds still. The manual chrome has icons, including that mark beside Spimage.
 
 ## Canvas
 
@@ -12,7 +12,7 @@ The spinning block sits in a framed canvas on a graphite stage. The frame matche
 
 ## Controls
 
-The controls sit in a dock. Picture, Block, Motion, Surface, and Export share one tab bar. One tab shows at a time. The dock remembers the tab you last used. First visit opens Picture, with the dock open. Projects sits in the dock header. Labels, values, Reset, sliders, inputs, and buttons keep enough padding and spacing to use.
+The controls sit in a dock. Picture, Block, Motion, Surface, and Export share one tab bar. One tab shows at a time. The dock remembers the tab you last used. First visit opens Picture, with the dock open. The dock header shows the Spimage mark and the word Spimage as a logo badge. Click that badge to return to the landing page. Manual sits between the badge and Projects and opens this manual. Projects sits in the dock header. Labels, values, Reset, sliders, inputs, and buttons keep enough padding and spacing to use.
 
 Fold and Unfold are quiet chevrons on that bar. On a desktop, Fold points left and Unfold points right. On a narrow portrait screen, Fold points down and Unfold points up.
 
