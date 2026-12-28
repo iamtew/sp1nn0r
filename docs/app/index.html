@@ -590,6 +590,51 @@
       gap: 0.65rem;
       margin-top: 0.7rem;
     }
+    #export,
+    #export-go {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    /* Vertical radios: nine long format names will not fit a segmented
+       control, and a select would hide Transparent from the first look. */
+    #export-formats {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      margin-top: 0.4rem;
+    }
+    #export-formats .export-group {
+      margin: 0.45rem 0 0.1rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+    #export-formats .export-group:first-child { margin-top: 0; }
+    .export-format {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.38rem 0.5rem;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .export-format:hover { border-color: var(--border); }
+    .export-format:has(input:checked) {
+      border-color: var(--brass);
+      background: #1a160c;
+    }
+    .export-format:has(input:disabled) {
+      color: #8a7d68;
+      cursor: not-allowed;
+    }
+    .export-format input {
+      margin: 0;
+      accent-color: var(--brass);
+    }
+    .export-format .ti { color: var(--brass-lit); }
+    .export-format:has(input:disabled) .ti { color: #8a7d68; }
     #export-duration {
       color: var(--text);
       font-variant-numeric: tabular-nums;
@@ -625,6 +670,8 @@
     #export-webm-note[hidden],
     #export-alpha-note[hidden],
     #export-mp4-note[hidden],
+    #export-mp4-alpha[hidden],
+    #export-gif-alpha-note[hidden],
     #export-gif-note[hidden],
     #export-pngseq-note[hidden],
     #export-still-note[hidden] { display: none; }
@@ -916,7 +963,7 @@
       }
       /* Portrait sheet is a row: Unfold stays in the last slot, same as Fold. */
       #rail #menu { order: 0; }
-      /* First screen can hide GIF, PNG sequence, and Still. Say they are below. */
+      /* First screen can hide later formats. Say they are below. */
       #export-more { display: block; }
       #export-progress-text { font-size: 0.9rem; }
     }
@@ -934,14 +981,7 @@
       #panel input.px,
       .check,
       #export,
-      #export-alpha,
-      #export-mp4,
-      #export-gif,
-      #export-gif-alpha,
-      #export-pngseq,
-      #export-pngseq-alpha,
-      #export-still,
-      #export-still-alpha,
+      .export-format,
       #export-cancel,
       #export-go,
       #export-stop,
@@ -1363,44 +1403,38 @@
         <option value="60" selected>60</option>
       </select>
     </div>
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="lbl" id="export-format-label"><i class="ti ti-file-export" aria-hidden="true"></i> Format</span>
+      </div>
+      <div id="export-formats" role="radiogroup" aria-labelledby="export-format-label">
+        <p class="export-group">Clip</p>
+        <label class="export-format"><input type="radio" name="export-format" id="export-webm" value="webm" checked> <i class="ti ti-download" aria-hidden="true"></i> WebM</label>
+        <label class="export-format"><input type="radio" name="export-format" id="export-alpha" value="webm-alpha"> <i class="ti ti-background" aria-hidden="true"></i> Transparent WebM</label>
+        <label class="export-format"><input type="radio" name="export-format" id="export-mp4" value="mp4"> <i class="ti ti-movie" aria-hidden="true"></i> MP4</label>
+        <label class="export-format"><input type="radio" name="export-format" id="export-gif" value="gif"> <i class="ti ti-gif" aria-hidden="true"></i> GIF</label>
+        <label class="export-format"><input type="radio" name="export-format" id="export-gif-alpha" value="gif-alpha"> <i class="ti ti-background" aria-hidden="true"></i> Transparent GIF</label>
+        <label class="export-format"><input type="radio" name="export-format" id="export-pngseq" value="pngseq"> <i class="ti ti-stack-2" aria-hidden="true"></i> PNG sequence</label>
+        <label class="export-format"><input type="radio" name="export-format" id="export-pngseq-alpha" value="pngseq-alpha"> <i class="ti ti-background" aria-hidden="true"></i> Transparent PNG sequence</label>
+        <p class="export-group">Still</p>
+        <label class="export-format"><input type="radio" name="export-format" id="export-still" value="still"> <i class="ti ti-photo-down" aria-hidden="true"></i> Still PNG</label>
+        <label class="export-format"><input type="radio" name="export-format" id="export-still-alpha" value="still-alpha"> <i class="ti ti-background" aria-hidden="true"></i> Transparent PNG</label>
+      </div>
+    </div>
+    <p id="export-more">More formats below.</p>
+    <p id="export-webm-note" hidden></p>
+    <p id="export-alpha-note" hidden></p>
+    <p id="export-mp4-note" hidden></p>
+    <p id="export-mp4-alpha" hidden>MP4 cannot carry alpha. Transparent export stays WebM.</p>
+    <p id="export-gif-alpha-note" hidden>GIF edges are hard because GIF alpha is 1-bit.</p>
+    <p id="export-gif-note" hidden></p>
+    <p id="export-pngseq-note" hidden></p>
+    <p id="export-still-note" hidden></p>
     <div class="export-row">
-      <button type="button" id="export"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
+      <button type="button" id="export"><i class="ti ti-download" aria-hidden="true"></i> Export WebM</button>
       <span class="lbl"><i class="ti ti-clock" aria-hidden="true"></i> <span id="export-duration">8.98 s</span></span>
     </div>
     <p id="export-estimate"></p>
-    <p id="export-webm-note" hidden></p>
-    <div class="export-row">
-      <button type="button" id="export-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent WebM</button>
-    </div>
-    <p id="export-alpha-note" hidden></p>
-    <div class="export-row">
-      <button type="button" id="export-mp4"><i class="ti ti-movie" aria-hidden="true"></i> MP4</button>
-    </div>
-    <p id="export-mp4-note" hidden></p>
-    <p id="export-mp4-alpha">MP4 cannot carry alpha. Transparent export stays WebM.</p>
-    <p id="export-more">More formats below: GIF, PNG sequence, and Still PNG.</p>
-    <div class="export-row">
-      <button type="button" id="export-gif"><i class="ti ti-gif" aria-hidden="true"></i> GIF</button>
-    </div>
-    <div class="export-row">
-      <button type="button" id="export-gif-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent GIF</button>
-    </div>
-    <p id="export-gif-alpha-note">GIF edges are hard because GIF alpha is 1-bit.</p>
-    <p id="export-gif-note" hidden></p>
-    <div class="export-row">
-      <button type="button" id="export-pngseq"><i class="ti ti-stack-2" aria-hidden="true"></i> PNG sequence</button>
-    </div>
-    <div class="export-row">
-      <button type="button" id="export-pngseq-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent PNG sequence</button>
-    </div>
-    <p id="export-pngseq-note" hidden></p>
-    <div class="export-row">
-      <button type="button" id="export-still"><i class="ti ti-photo-down" aria-hidden="true"></i> Still PNG</button>
-    </div>
-    <div class="export-row">
-      <button type="button" id="export-still-alpha"><i class="ti ti-background" aria-hidden="true"></i> Transparent PNG</button>
-    </div>
-    <p id="export-still-note" hidden></p>
     </div>
     <div id="export-progress" hidden>
       <p id="export-progress-text"></p>
@@ -1415,7 +1449,7 @@
     <p><i class="ti ti-clock" aria-hidden="true"></i> <span id="export-confirm-text"></span></p>
     <div class="actions">
       <button type="button" id="export-cancel">Cancel</button>
-      <button type="button" id="export-go"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
+      <button type="button" id="export-go"><i class="ti ti-download" aria-hidden="true"></i> <span id="export-go-label">Export WebM</span></button>
     </div>
   </dialog>
   <dialog id="projects" aria-labelledby="projects-title">
@@ -1923,6 +1957,7 @@
     var exportCustom = document.getElementById("export-custom");
     var exportFpsInput = document.getElementById("export-fps");
     var exportBtn = document.getElementById("export");
+    var exportWebmRadio = document.getElementById("export-webm");
     var exportAlphaBtn = document.getElementById("export-alpha");
     var exportMp4Btn = document.getElementById("export-mp4");
     var exportGifBtn = document.getElementById("export-gif");
@@ -1934,9 +1969,22 @@
     var exportWebmNote = document.getElementById("export-webm-note");
     var exportAlphaNote = document.getElementById("export-alpha-note");
     var exportMp4Note = document.getElementById("export-mp4-note");
+    var exportMp4AlphaNote = document.getElementById("export-mp4-alpha");
+    var exportGifAlphaNote = document.getElementById("export-gif-alpha-note");
     var exportGifNote = document.getElementById("export-gif-note");
     var exportPngSeqNote = document.getElementById("export-pngseq-note");
     var exportStillNote = document.getElementById("export-still-note");
+    var EXPORT_FORMATS = [
+      { id: "webm", radio: exportWebmRadio, label: "WebM", clip: true },
+      { id: "webm-alpha", radio: exportAlphaBtn, label: "Transparent WebM", clip: true, transparent: true },
+      { id: "mp4", radio: exportMp4Btn, label: "MP4", clip: true, mp4: true },
+      { id: "gif", radio: exportGifBtn, label: "GIF", clip: true, gif: true },
+      { id: "gif-alpha", radio: exportGifAlphaBtn, label: "Transparent GIF", clip: true, gif: true, transparent: true },
+      { id: "pngseq", radio: exportPngSeqBtn, label: "PNG sequence", clip: true, pngseq: true },
+      { id: "pngseq-alpha", radio: exportPngSeqAlphaBtn, label: "Transparent PNG sequence", clip: true, pngseq: true, transparent: true },
+      { id: "still", radio: exportStillBtn, label: "Still PNG", still: true },
+      { id: "still-alpha", radio: exportStillAlphaBtn, label: "Transparent PNG", still: true, transparent: true }
+    ];
     var pendingExportAlpha = false;
     var pendingExportMp4 = false;
     var pendingExportGif = false;
@@ -1956,6 +2004,7 @@
     var exportConfirmText = document.getElementById("export-confirm-text");
     var exportCancel = document.getElementById("export-cancel");
     var exportGo = document.getElementById("export-go");
+    var exportGoLabel = document.getElementById("export-go-label");
     var SIZE_MIN = 256;
     var SIZE_MAX = 3840;
     var SIZE_PRESETS = {
@@ -2035,11 +2084,47 @@
       showError(err.message || err);
     }
 
+    function selectedExportFormat() {
+      var i;
+      for (i = 0; i < EXPORT_FORMATS.length; i++) {
+        if (EXPORT_FORMATS[i].radio && EXPORT_FORMATS[i].radio.checked) return EXPORT_FORMATS[i];
+      }
+      return EXPORT_FORMATS[0];
+    }
+
+    function paintExportAction(format) {
+      var name = "Export " + format.label;
+      if (exportBtn) {
+        exportBtn.innerHTML = '<i class="ti ti-download" aria-hidden="true"></i> ' + name;
+      }
+      if (exportGoLabel) exportGoLabel.textContent = name;
+    }
+
+    function noteHasText(el) {
+      return !!(el && el.textContent);
+    }
+
+    function syncExportNotes() {
+      var format = selectedExportFormat();
+      if (exportWebmNote) exportWebmNote.hidden = format.id !== "webm" || !noteHasText(exportWebmNote);
+      if (exportAlphaNote) exportAlphaNote.hidden = format.id !== "webm-alpha" || !noteHasText(exportAlphaNote);
+      if (exportMp4Note) exportMp4Note.hidden = format.id !== "mp4" || !noteHasText(exportMp4Note);
+      if (exportMp4AlphaNote) exportMp4AlphaNote.hidden = format.id !== "mp4";
+      if (exportGifNote) exportGifNote.hidden = (format.id !== "gif" && format.id !== "gif-alpha") || !noteHasText(exportGifNote);
+      if (exportGifAlphaNote) exportGifAlphaNote.hidden = format.id !== "gif-alpha";
+      if (exportPngSeqNote) exportPngSeqNote.hidden = (format.id !== "pngseq" && format.id !== "pngseq-alpha") || !noteHasText(exportPngSeqNote);
+      if (exportStillNote) exportStillNote.hidden = (format.id !== "still" && format.id !== "still-alpha") || !noteHasText(exportStillNote);
+    }
+
     function updateExportEstimate() {
       if (!exportEstimateEl) return;
       var duration = currentExportSeconds();
       if (!(duration > 0)) {
         exportEstimateEl.textContent = "Still has no clip to estimate.";
+        return;
+      }
+      if (selectedExportFormat().still) {
+        exportEstimateEl.textContent = "A still has no clip to estimate.";
         return;
       }
       var size = readExportSize();
@@ -2207,20 +2292,25 @@
     function updateExportUi() {
       if (!exportBtn) return;
       var still = currentLoopSeconds() === 0;
-      exportBtn.disabled = still || exportBusy;
-      if (exportAlphaBtn) exportAlphaBtn.disabled = still || exportBusy;
-      // MP4 is a clip, same Still rule as WebM. The control stays visible
-      // when this browser cannot record MP4.
-      if (exportMp4Btn) exportMp4Btn.disabled = still || exportBusy;
-      // GIF is a clip, same Still rule as WebM and MP4.
-      if (exportGifBtn) exportGifBtn.disabled = still || exportBusy;
-      if (exportGifAlphaBtn) exportGifAlphaBtn.disabled = still || exportBusy;
-      // PNG sequence is a clip, same Still rule as WebM, MP4, and GIF.
-      if (exportPngSeqBtn) exportPngSeqBtn.disabled = still || exportBusy;
-      if (exportPngSeqAlphaBtn) exportPngSeqAlphaBtn.disabled = still || exportBusy;
-      // Still PNG is the current frame, including when the spin is Still.
-      if (exportStillBtn) exportStillBtn.disabled = exportBusy;
-      if (exportStillAlphaBtn) exportStillAlphaBtn.disabled = exportBusy;
+      var i;
+      var format;
+      for (i = 0; i < EXPORT_FORMATS.length; i++) {
+        format = EXPORT_FORMATS[i];
+        if (!format.radio) continue;
+        // Clip radios stay visible while Still, and stay off, same as the
+        // old clip buttons. Still radios stay available.
+        format.radio.disabled = exportBusy || (still && format.clip);
+      }
+      format = selectedExportFormat();
+      // A clip choice cannot export while Still. Move to Still PNG so the
+      // one Export button still names a format the Meat Bag can write.
+      if (still && format.clip && exportStillBtn) {
+        exportStillBtn.checked = true;
+        format = selectedExportFormat();
+      }
+      exportBtn.disabled = exportBusy || (still && format.clip);
+      paintExportAction(format);
+      syncExportNotes();
       exportDurationEl.textContent = still ? "—" : formatDuration(currentExportSeconds());
       exportCustom.hidden = exportSizeInput.value !== "custom";
       updateExportEstimate();
@@ -4521,67 +4611,38 @@
 
       function showWebmNote(msg) {
         if (!exportWebmNote) return;
-        if (!msg) {
-          exportWebmNote.hidden = true;
-          exportWebmNote.textContent = "";
-          return;
-        }
-        exportWebmNote.hidden = false;
-        exportWebmNote.textContent = msg;
+        exportWebmNote.textContent = msg || "";
+        syncExportNotes();
       }
 
       function showAlphaNote(msg) {
-        if (!msg) {
-          exportAlphaNote.hidden = true;
-          exportAlphaNote.textContent = "";
-          return;
-        }
-        exportAlphaNote.hidden = false;
-        exportAlphaNote.textContent = msg;
+        if (!exportAlphaNote) return;
+        exportAlphaNote.textContent = msg || "";
+        syncExportNotes();
       }
 
       function showMp4Note(msg) {
         if (!exportMp4Note) return;
-        if (!msg) {
-          exportMp4Note.hidden = true;
-          exportMp4Note.textContent = "";
-          return;
-        }
-        exportMp4Note.hidden = false;
-        exportMp4Note.textContent = msg;
+        exportMp4Note.textContent = msg || "";
+        syncExportNotes();
       }
 
       function showGifNote(msg) {
         if (!exportGifNote) return;
-        if (!msg) {
-          exportGifNote.hidden = true;
-          exportGifNote.textContent = "";
-          return;
-        }
-        exportGifNote.hidden = false;
-        exportGifNote.textContent = msg;
+        exportGifNote.textContent = msg || "";
+        syncExportNotes();
       }
 
       function showPngSeqNote(msg) {
         if (!exportPngSeqNote) return;
-        if (!msg) {
-          exportPngSeqNote.hidden = true;
-          exportPngSeqNote.textContent = "";
-          return;
-        }
-        exportPngSeqNote.hidden = false;
-        exportPngSeqNote.textContent = msg;
+        exportPngSeqNote.textContent = msg || "";
+        syncExportNotes();
       }
 
       function showStillNote(msg) {
         if (!exportStillNote) return;
-        if (!msg) {
-          exportStillNote.hidden = true;
-          exportStillNote.textContent = "";
-          return;
-        }
-        exportStillNote.hidden = false;
-        exportStillNote.textContent = msg;
+        exportStillNote.textContent = msg || "";
+        syncExportNotes();
       }
 
       function canvasHasAlpha(canvas) {
@@ -5818,17 +5879,20 @@
               : mp4
                 ? "Export a " + formatDuration(duration) + " MP4?"
                 : "Export a " + formatDuration(duration) + " WebM?") + warn;
+        paintExportAction(selectedExportFormat());
         exportConfirm.showModal();
       }
-      exportBtn.addEventListener("click", function () { askExport(false); });
-      exportAlphaBtn.addEventListener("click", function () { askExport(true); });
-      if (exportMp4Btn) exportMp4Btn.addEventListener("click", function () { askExport(false, true); });
-      if (exportGifBtn) exportGifBtn.addEventListener("click", function () { askExport(false, false, true); });
-      if (exportGifAlphaBtn) exportGifAlphaBtn.addEventListener("click", function () { askExport(true, false, true); });
-      if (exportPngSeqBtn) exportPngSeqBtn.addEventListener("click", function () { askExport(false, false, false, true); });
-      if (exportPngSeqAlphaBtn) exportPngSeqAlphaBtn.addEventListener("click", function () { askExport(true, false, false, true); });
-      exportStillBtn.addEventListener("click", function () { askStill(false); });
-      exportStillAlphaBtn.addEventListener("click", function () { askStill(true); });
+      EXPORT_FORMATS.forEach(function (format) {
+        if (!format.radio) return;
+        format.radio.addEventListener("change", function () {
+          updateExportUi();
+        });
+      });
+      exportBtn.addEventListener("click", function () {
+        var format = selectedExportFormat();
+        if (format.still) askStill(!!format.transparent);
+        else askExport(!!format.transparent, !!format.mp4, !!format.gif, !!format.pngseq);
+      });
       exportCancel.addEventListener("click", function () {
         exportConfirm.close();
       });
