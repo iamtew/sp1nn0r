@@ -397,7 +397,9 @@
       outline-offset: 1px;
     }
     #bg-grad[hidden],
-    #bg-image[hidden] { display: none; }
+    #bg-image[hidden],
+    #bg-dir-wrap[hidden],
+    #bg-radial-wrap[hidden] { display: none; }
     #bg-color,
     #bg-grad,
     #bg-image { margin-top: 0.6rem; }
@@ -1257,6 +1259,7 @@
         <select id="bg-mode" aria-label="Fill">
           <option value="color" selected>Color</option>
           <option value="gradient">Gradient Linear</option>
+          <option value="radial">Gradient Radial</option>
           <option value="image">Image</option>
         </select>
         <button type="button" class="reset" data-reset="bg"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
@@ -1290,14 +1293,26 @@
         <div class="picker-fold" id="bg2-fold" hidden>
           <div class="picker" id="bg2-picker"></div>
         </div>
-        <div class="ctrl-head">
-          <span class="lbl"><i class="ti ti-gradienter" aria-hidden="true"></i> Direction</span>
+        <div id="bg-dir-wrap">
+          <div class="ctrl-head">
+            <span class="lbl"><i class="ti ti-gradienter" aria-hidden="true"></i> Direction</span>
+          </div>
+          <select id="bg-dir" aria-label="Gradient direction">
+            <option value="top" selected>Top to bottom</option>
+            <option value="left">Left to right</option>
+            <option value="diag">Diagonal</option>
+          </select>
         </div>
-        <select id="bg-dir" aria-label="Gradient direction">
-          <option value="top" selected>Top to bottom</option>
-          <option value="left">Left to right</option>
-          <option value="diag">Diagonal</option>
-        </select>
+        <div id="bg-radial-wrap" hidden>
+          <div class="ctrl-head">
+            <span class="lbl"><i class="ti ti-sun" aria-hidden="true"></i> Light</span>
+          </div>
+          <select id="bg-radial" aria-label="Radial light">
+            <option value="stage" selected>Stage</option>
+            <option value="spot">Spotlight</option>
+            <option value="floor">Footlights</option>
+          </select>
+        </div>
       </div>
       <div id="bg-image" hidden>
         <input id="bg-file" type="file" accept="image/png,image/webp,image/gif,image/jpeg,image/*" aria-label="Background image">
@@ -1450,6 +1465,7 @@
       bgMode: "color",
       bg2: "#c4a15a",
       bgDir: "top",
+      bgRadial: "stage",
       cutoff: 128,
       softness: 0,
       smoothness: 0,
@@ -1526,6 +1542,7 @@
       bgMode: DEFAULTS.bgMode,
       bg2: DEFAULTS.bg2,
       bgDir: DEFAULTS.bgDir,
+      bgRadial: DEFAULTS.bgRadial,
       cutoff: DEFAULTS.cutoff,
       softness: DEFAULTS.softness,
       smoothness: DEFAULTS.smoothness,
@@ -1585,6 +1602,9 @@
     var bg2Fold = document.getElementById("bg2-fold");
     var bgModeInput = document.getElementById("bg-mode");
     var bgDirInput = document.getElementById("bg-dir");
+    var bgRadialInput = document.getElementById("bg-radial");
+    var bgDirWrap = document.getElementById("bg-dir-wrap");
+    var bgRadialWrap = document.getElementById("bg-radial-wrap");
     var bgGradEl = document.getElementById("bg-grad");
     var bgImageEl = document.getElementById("bg-image");
     var bgFileInput = document.getElementById("bg-file");
@@ -2250,6 +2270,7 @@
         bgMode: settings.bgMode,
         bg2: settings.bg2,
         bgDir: settings.bgDir,
+        bgRadial: settings.bgRadial,
         cutoff: settings.cutoff,
         softness: settings.softness,
         smoothness: settings.smoothness,
@@ -2279,9 +2300,11 @@
       settings.back = (setup.back === "cardboard" || setup.back === "faded" || setup.back === "wash")
         ? setup.back : DEFAULTS.back;
       settings.bg = parseHex(setup.bg) || DEFAULTS.bg;
-      settings.bgMode = (setup.bgMode === "gradient" || setup.bgMode === "image") ? setup.bgMode : "color";
+      settings.bgMode = (setup.bgMode === "gradient" || setup.bgMode === "radial" || setup.bgMode === "image")
+        ? setup.bgMode : "color";
       settings.bg2 = parseHex(setup.bg2) || DEFAULTS.bg2;
       settings.bgDir = (setup.bgDir === "left" || setup.bgDir === "diag") ? setup.bgDir : "top";
+      settings.bgRadial = (setup.bgRadial === "spot" || setup.bgRadial === "floor") ? setup.bgRadial : "stage";
       settings.cutoff = Math.round(clampNum(setup.cutoff, DEFAULTS.cutoff, 1, 254));
       settings.softness = Math.round(clampNum(setup.softness, DEFAULTS.softness, 0, 8));
       settings.smoothness = Math.round(clampNum(setup.smoothness, DEFAULTS.smoothness, 0, 8));
@@ -2700,7 +2723,10 @@
     function syncBgModeUi() {
       bgModeInput.value = settings.bgMode;
       bgDirInput.value = settings.bgDir;
-      bgGradEl.hidden = settings.bgMode !== "gradient";
+      if (bgRadialInput) bgRadialInput.value = settings.bgRadial;
+      bgGradEl.hidden = settings.bgMode !== "gradient" && settings.bgMode !== "radial";
+      if (bgDirWrap) bgDirWrap.hidden = settings.bgMode !== "gradient";
+      if (bgRadialWrap) bgRadialWrap.hidden = settings.bgMode !== "radial";
       bgImageEl.hidden = settings.bgMode !== "image";
     }
 
@@ -3628,8 +3654,45 @@
         ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
       }
 
+      function mixHex(a, b, t) {
+        var aa = parseHex(a) || "#000000";
+        var bb = parseHex(b) || "#000000";
+        function ch(hex, i) { return parseInt(hex.slice(i, i + 2), 16); }
+        function hx(n) {
+          var s = Math.round(n).toString(16);
+          return s.length < 2 ? "0" + s : s;
+        }
+        return "#" + hx(ch(aa, 1) + (ch(bb, 1) - ch(aa, 1)) * t)
+          + hx(ch(aa, 3) + (ch(bb, 3) - ch(aa, 3)) * t)
+          + hx(ch(aa, 5) + (ch(bb, 5) - ch(aa, 5)) * t);
+      }
+
+      // Landing stage is 90% 70% at 50% -10%. Spotlight and footlights
+      // move that pool so the three radial looks stay distinct.
+      function radialLook(look, w, h) {
+        if (look === "spot") {
+          // Match CSS 38% 38% so preview and export stay the same pool.
+          return { cx: w * 0.5, cy: h * 0.42, rx: w * 0.38, ry: h * 0.38, mid: 0.45, edge: 1 };
+        }
+        if (look === "floor") {
+          return { cx: w * 0.5, cy: h * 1.1, rx: w * 0.8, ry: h * 0.55, mid: 0.42, edge: 1 };
+        }
+        return { cx: w * 0.5, cy: h * -0.1, rx: w * 0.9, ry: h * 0.7, mid: 0.42, edge: 1 };
+      }
+
+      function cssRadial(look, color, color2) {
+        var mid = mixHex(color2, color, look === "spot" ? 0.45 : 0.42);
+        if (look === "spot") {
+          return "radial-gradient(38% 38% at 50% 42%, " + color2 + " 0%, " + mid + " 45%, " + color + " 100%)";
+        }
+        if (look === "floor") {
+          return "radial-gradient(80% 55% at 50% 110%, " + color2 + " 0%, " + mid + " 42%, " + color + " 100%)";
+        }
+        return "radial-gradient(90% 70% at 50% -10%, " + color2 + " 0%, " + mid + " 42%, " + color + " 100%)";
+      }
+
       // Paint the opaque fill. Transparent export never calls this.
-      function fillBgCanvas(ctx, w, h, mode, color, color2, dir, image) {
+      function fillBgCanvas(ctx, w, h, mode, color, color2, dir, image, look) {
         if (mode === "gradient") {
           var g;
           if (dir === "left") g = ctx.createLinearGradient(0, 0, w, 0);
@@ -3641,6 +3704,20 @@
           ctx.fillRect(0, 0, w, h);
           return;
         }
+        if (mode === "radial") {
+          var spec = radialLook(look, w, h);
+          ctx.save();
+          ctx.translate(spec.cx, spec.cy);
+          ctx.scale(spec.rx, spec.ry);
+          var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+          rg.addColorStop(0, color2);
+          rg.addColorStop(spec.mid, mixHex(color2, color, spec.mid));
+          rg.addColorStop(spec.edge, color);
+          ctx.fillStyle = rg;
+          ctx.fillRect(-spec.cx / spec.rx, -spec.cy / spec.ry, w / spec.rx, h / spec.ry);
+          ctx.restore();
+          return;
+        }
         ctx.fillStyle = color;
         ctx.fillRect(0, 0, w, h);
         if (mode === "image" && image) paintCover(ctx, image, w, h);
@@ -3648,14 +3725,29 @@
 
       function selfCheckBgFill() {
         var canvas = document.createElement("canvas");
-        canvas.width = 4;
-        canvas.height = 4;
+        canvas.width = 32;
+        canvas.height = 32;
         var ctx = canvas.getContext("2d");
-        fillBgCanvas(ctx, 4, 4, "gradient", "#111111", "#c4a15a", "top", null);
-        var top = ctx.getImageData(0, 0, 1, 1).data;
-        var bot = ctx.getImageData(0, 3, 1, 1).data;
+        fillBgCanvas(ctx, 32, 32, "gradient", "#111111", "#c4a15a", "top", null);
+        var top = ctx.getImageData(16, 0, 1, 1).data;
+        var bot = ctx.getImageData(16, 31, 1, 1).data;
         if (top[0] === bot[0] && top[1] === bot[1] && top[2] === bot[2]) {
           throw new Error("background gradient self-check failed");
+        }
+        fillBgCanvas(ctx, 32, 32, "radial", "#111111", "#c4a15a", "top", null, "stage");
+        var stageTop = ctx.getImageData(16, 1, 1, 1).data;
+        var stageBot = ctx.getImageData(16, 30, 1, 1).data;
+        fillBgCanvas(ctx, 32, 32, "radial", "#111111", "#c4a15a", "top", null, "spot");
+        var spotMid = ctx.getImageData(16, 13, 1, 1).data;
+        var spotCorner = ctx.getImageData(1, 1, 1, 1).data;
+        fillBgCanvas(ctx, 32, 32, "radial", "#111111", "#c4a15a", "top", null, "floor");
+        var floorTop = ctx.getImageData(16, 1, 1, 1).data;
+        var floorBot = ctx.getImageData(16, 30, 1, 1).data;
+        if (stageTop[0] <= stageBot[0] || spotMid[0] <= spotCorner[0] || floorBot[0] <= floorTop[0]) {
+          throw new Error("background radial self-check failed");
+        }
+        if (stageTop[0] === spotMid[0] && stageTop[1] === floorBot[1]) {
+          throw new Error("background radial looks self-check failed");
         }
       }
 
@@ -3670,6 +3762,9 @@
           var angle = settings.bgDir === "left" ? "90deg" : settings.bgDir === "diag" ? "135deg" : "180deg";
           return "linear-gradient(" + angle + ", " + settings.bg + ", " + settings.bg2 + ")";
         }
+        if (settings.bgMode === "radial") {
+          return cssRadial(settings.bgRadial, settings.bg, settings.bg2);
+        }
         if (settings.bgMode === "image" && bgImageUrl) {
           return settings.bg + " url(\"" + bgImageUrl + "\") center / cover no-repeat";
         }
@@ -3681,7 +3776,8 @@
         document.body.style.background = fill;
         frameEl.style.background = fill;
         renderer.setClearColor(settings.bg, 1);
-        var useTexture = settings.bgMode === "gradient" || (settings.bgMode === "image" && bgImage);
+        var useTexture = settings.bgMode === "gradient" || settings.bgMode === "radial"
+          || (settings.bgMode === "image" && bgImage);
         if (!useTexture) {
           scene.background = null;
           disposeBgTexture();
@@ -3691,7 +3787,7 @@
         var h = Math.max(2, renderer.domElement.height);
         bgFillCanvas.width = w;
         bgFillCanvas.height = h;
-        fillBgCanvas(bgFillCanvas.getContext("2d"), w, h, settings.bgMode, settings.bg, settings.bg2, settings.bgDir, bgImage);
+        fillBgCanvas(bgFillCanvas.getContext("2d"), w, h, settings.bgMode, settings.bg, settings.bg2, settings.bgDir, bgImage, settings.bgRadial);
         disposeBgTexture();
         bgTexture = new THREE.CanvasTexture(bgFillCanvas);
         bgTexture.colorSpace = THREE.SRGBColorSpace;
@@ -4087,6 +4183,7 @@
         } else if (which === "bg") {
           settings.bgMode = DEFAULTS.bgMode;
           settings.bgDir = DEFAULTS.bgDir;
+          settings.bgRadial = DEFAULTS.bgRadial;
           setBgPicker(DEFAULTS.bg);
           setBg2Picker(DEFAULTS.bg2);
           clearBgImage();
@@ -4293,13 +4390,18 @@
       });
       bgModeInput.addEventListener("change", function () {
         var mode = bgModeInput.value;
-        settings.bgMode = mode === "gradient" || mode === "image" ? mode : "color";
+        settings.bgMode = mode === "gradient" || mode === "radial" || mode === "image" ? mode : "color";
         syncBgModeUi();
         applyBackground();
       });
       bgDirInput.addEventListener("change", function () {
         var dir = bgDirInput.value;
         settings.bgDir = dir === "left" || dir === "diag" ? dir : "top";
+        applyBackground();
+      });
+      bgRadialInput.addEventListener("change", function () {
+        var look = bgRadialInput.value;
+        settings.bgRadial = look === "spot" || look === "floor" ? look : "stage";
         applyBackground();
       });
       bgFileInput.addEventListener("change", function () {
