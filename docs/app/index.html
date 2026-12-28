@@ -398,9 +398,15 @@
     }
     #bg-grad[hidden],
     #bg-image[hidden] { display: none; }
-    #bg-fill-head,
+    #bg-color,
     #bg-grad,
     #bg-image { margin-top: 0.6rem; }
+    /* Fill dropdown is the section heading. */
+    #bg-fill-head select {
+      flex: 1;
+      min-width: 0;
+      margin-top: 0;
+    }
     #panel select {
       width: 100%;
       margin-top: 0.4rem;
@@ -1246,28 +1252,30 @@
     </div>
 
     <div class="ctrl">
-      <div class="ctrl-head">
-        <span class="lbl"><i class="ti ti-background" aria-hidden="true"></i> Background</span>
+      <div class="ctrl-head" id="bg-fill-head">
+        <i class="ti ti-layers-intersect" aria-hidden="true"></i>
+        <select id="bg-mode" aria-label="Fill">
+          <option value="color" selected>Color</option>
+          <option value="gradient">Gradient</option>
+          <option value="image">Image</option>
+        </select>
         <button type="button" class="reset" data-reset="bg"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
       </div>
-      <div class="color-row">
-        <i class="ti ti-color-swatch" aria-hidden="true"></i>
-        <button type="button" class="chip" id="bg-chip" aria-expanded="false" aria-controls="bg-fold" title="Show background color picker">
-          <span class="swatch" id="bg-swatch"></span>
-        </button>
-        <input id="bg-hex" class="hex" type="text" maxlength="7" spellcheck="false" value="#111111" aria-label="Background color hex">
+      <div id="bg-color">
+        <div class="ctrl-head">
+          <span class="lbl"><i class="ti ti-background" aria-hidden="true"></i> Background</span>
+        </div>
+        <div class="color-row">
+          <i class="ti ti-color-swatch" aria-hidden="true"></i>
+          <button type="button" class="chip" id="bg-chip" aria-expanded="false" aria-controls="bg-fold" title="Show background color picker">
+            <span class="swatch" id="bg-swatch"></span>
+          </button>
+          <input id="bg-hex" class="hex" type="text" maxlength="7" spellcheck="false" value="#111111" aria-label="Background color hex">
+        </div>
+        <div class="picker-fold" id="bg-fold" hidden>
+          <div class="picker" id="bg-picker"></div>
+        </div>
       </div>
-      <div class="picker-fold" id="bg-fold" hidden>
-        <div class="picker" id="bg-picker"></div>
-      </div>
-      <div class="ctrl-head" id="bg-fill-head">
-        <span class="lbl"><i class="ti ti-layers-intersect" aria-hidden="true"></i> Fill</span>
-      </div>
-      <select id="bg-mode" aria-label="Background fill">
-        <option value="color" selected>Color</option>
-        <option value="gradient">Gradient</option>
-        <option value="image">Image</option>
-      </select>
       <div id="bg-grad" hidden>
         <div class="ctrl-head">
           <span class="lbl"><i class="ti ti-gradienter" aria-hidden="true"></i> Gradient end</span>
