@@ -465,6 +465,22 @@
       color: var(--text);
       font: 0.8rem/1.3 ui-monospace, Consolas, monospace;
     }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.42rem;
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .check input {
+      width: 1.05rem;
+      height: 1.05rem;
+      margin: 0;
+      accent-color: var(--brass);
+      flex-shrink: 0;
+    }
     .picker-fold {
       margin-top: 0.4rem;
     }
@@ -853,6 +869,7 @@
       #panel input.hex,
       #bg2-chip,
       #panel input.px,
+      .check,
       #export,
       #export-alpha,
       #export-mp4,
@@ -1164,6 +1181,14 @@
     </div>
 
     <div class="ctrl">
+      <label class="check">
+        <input type="checkbox" id="link-colors" checked>
+        <i class="ti ti-link" aria-hidden="true"></i>
+        Link outline and side colors
+      </label>
+    </div>
+
+    <div class="ctrl">
       <div class="ctrl-head">
         <span class="lbl"><i class="ti ti-background" aria-hidden="true"></i> Background</span>
         <button type="button" class="reset" data-reset="bg"><i class="ti ti-restore" aria-hidden="true"></i> Reset</button>
@@ -1467,6 +1492,8 @@
     var sideColorLocked = false;
     // Unlocked outline color follows the side color, so today's rim stays.
     var outlineColorLocked = false;
+    // Linked keeps outline and side the same. Default on. Uncheck to set them apart.
+    var colorsLinked = true;
     var applyingSide = false;
     var applyingOutline = false;
     var loadGen = 0;
@@ -1476,6 +1503,7 @@
     var bg2Picker = null;
     var sideHexInput = document.getElementById("side-hex");
     var outlineHexInput = document.getElementById("outline-hex");
+    var linkColorsInput = document.getElementById("link-colors");
     var bgHexInput = document.getElementById("bg-hex");
     var bg2HexInput = document.getElementById("bg2-hex");
     var sideSwatch = document.getElementById("side-swatch");
@@ -2152,6 +2180,7 @@
         sideColorLocked: !!sideColorLocked,
         outlineColor: settings.outlineColor,
         outlineColorLocked: !!outlineColorLocked,
+        colorsLinked: !!colorsLinked,
         bg: settings.bg,
         bgMode: settings.bgMode,
         bg2: settings.bg2,
@@ -2201,6 +2230,14 @@
       // Old setups have no outline color. Follow the side color, as today.
       outlineColorLocked = !!setup.outlineColorLocked && !!parseHex(setup.outlineColor);
       settings.outlineColor = parseHex(setup.outlineColor) || "";
+      // Old setups have no link flag. A locked outline that differs from the
+      // side stays unlinked, so that rim keeps its look. Otherwise stay linked.
+      if (typeof setup.colorsLinked === "boolean") {
+        colorsLinked = setup.colorsLinked;
+      } else {
+        colorsLinked = !(outlineColorLocked && settings.outlineColor !== settings.side);
+      }
+      if (linkColorsInput) linkColorsInput.checked = colorsLinked;
       settings.preset = matchPreset();
       pictureName = setup.pictureName ? String(setup.pictureName) : "smiley.png";
       bgName = setup.bgName ? String(setup.bgName) : "";
@@ -2546,7 +2583,9 @@
     }
 
     function outlinePaintColor() {
-      // Locked color is the Meat Bag's pick. Unlocked follows the side color.
+      // Linked rim always uses the side color, so the edge stays one color.
+      if (colorsLinked) return settings.side;
+      // Unlinked locked color is the Meat Bag's pick. Unlocked follows the side.
       if (outlineColorLocked) {
         var locked = parseHex(settings.outlineColor);
         if (locked) return locked;
@@ -2562,7 +2601,7 @@
         sidePicker.color.hexString = hex;
         applyingSide = false;
       }
-      if (!outlineColorLocked) setOutlinePicker(settings.side);
+      if (colorsLinked || !outlineColorLocked) setOutlinePicker(settings.side);
     }
 
     function setOutlinePicker(hex) {
@@ -2571,6 +2610,14 @@
       applyingOutline = true;
       outlinePicker.color.hexString = hex;
       applyingOutline = false;
+    }
+
+    function applyLinkedColor(hex) {
+      // One color for the rim and the sides while the box stays checked.
+      sideColorLocked = true;
+      outlineColorLocked = false;
+      settings.outlineColor = "";
+      setSidePicker(hex);
     }
 
     function setBgPicker(hex) {
@@ -3051,15 +3098,19 @@
       var savedSide = settings.side;
       var savedOutlineColor = settings.outlineColor;
       var savedOutlineLock = outlineColorLocked;
+      var savedLinked = colorsLinked;
       settings.side = "#112233";
+      colorsLinked = true;
       outlineColorLocked = false;
       if (outlinePaintColor() !== "#112233") throw new Error("outline color self-check failed");
+      colorsLinked = false;
       outlineColorLocked = true;
       settings.outlineColor = "#aabbcc";
       if (outlinePaintColor() !== "#aabbcc") throw new Error("outline color self-check failed");
       settings.side = savedSide;
       settings.outlineColor = savedOutlineColor;
       outlineColorLocked = savedOutlineLock;
+      colorsLinked = savedLinked;
     }
 
     try {
@@ -3946,6 +3997,9 @@
           syncLabels();
           rebuild();
         } else if (which === "outlineColor") {
+          // Reset restores the default: linked, outline matches the side color.
+          colorsLinked = true;
+          if (linkColorsInput) linkColorsInput.checked = true;
           outlineColorLocked = false;
           settings.outlineColor = DEFAULTS.outlineColor;
           setOutlinePicker(outlinePaintColor());
@@ -4001,7 +4055,7 @@
           settings.side = color.hexString;
           paintChip(sideSwatch, sideHexInput, settings.side);
           sideMat.color.set(settings.side);
-          if (!outlineColorLocked) setOutlinePicker(settings.side);
+          if (colorsLinked || !outlineColorLocked) setOutlinePicker(settings.side);
           if (applyingSide) return;
           sideColorLocked = true;
           if (settings.outline > 0) rebuild();
@@ -4010,8 +4064,14 @@
         outlinePicker.on("color:change", function (color) {
           paintChip(outlineSwatch, outlineHexInput, color.hexString);
           if (applyingOutline) return;
-          outlineColorLocked = true;
-          settings.outlineColor = color.hexString;
+          if (colorsLinked) {
+            // Linked: the side follows the outline so the edge stays one color.
+            applyLinkedColor(color.hexString);
+            sideMat.color.set(settings.side);
+          } else {
+            outlineColorLocked = true;
+            settings.outlineColor = color.hexString;
+          }
           if (settings.outline > 0) rebuild();
           scheduleSave();
         });
@@ -4057,11 +4117,34 @@
         if (settings.outline > 0) rebuild();
       });
       bindHex(outlineHexInput, function (hex) {
-        outlineColorLocked = true;
-        settings.outlineColor = hex;
-        setOutlinePicker(hex);
+        if (colorsLinked) {
+          applyLinkedColor(hex);
+          sideMat.color.set(hex);
+        } else {
+          outlineColorLocked = true;
+          settings.outlineColor = hex;
+          setOutlinePicker(hex);
+        }
         if (settings.outline > 0) rebuild();
       });
+      if (linkColorsInput) {
+        linkColorsInput.addEventListener("change", function () {
+          colorsLinked = !!linkColorsInput.checked;
+          if (colorsLinked) {
+            // Checking the box sets the outline to the current side color.
+            outlineColorLocked = false;
+            settings.outlineColor = DEFAULTS.outlineColor;
+            setOutlinePicker(settings.side);
+          } else {
+            // Freeze the rim so a later side change can differ.
+            settings.outlineColor = outlinePaintColor();
+            outlineColorLocked = true;
+            setOutlinePicker(settings.outlineColor);
+          }
+          if (settings.outline > 0) rebuild();
+          scheduleSave();
+        });
+      }
       bindHex(bgHexInput, function (hex) {
         setBgPicker(hex);
         applyBackground();
