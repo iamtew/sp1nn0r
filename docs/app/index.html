@@ -233,13 +233,38 @@
       margin-bottom: 0.7rem;
       flex-shrink: 0;
     }
+    #manual-open,
     #project-open {
-      margin-left: auto;
       display: inline-flex;
       align-items: center;
       gap: 0.32rem;
-      padding: 0.38rem 0.7rem;
+      padding: 0.38rem 0.62rem;
       font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    /* Manual sits between the logo and Projects. Outline, so Projects stays the filled action. */
+    #manual-open {
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+    }
+    #manual-open .ti { color: var(--brass-lit); }
+    #manual-open:hover,
+    #manual-open:focus-visible {
+      border-color: var(--brass);
+      color: var(--brass-lit);
+    }
+    #manual-open:focus-visible {
+      outline: 2px solid var(--brass-lit);
+      outline-offset: 1px;
+    }
+    #project-open {
+      margin-left: auto;
+      padding-left: 0.7rem;
+      padding-right: 0.7rem;
     }
     #project-open .ti { color: #140f06; }
     #panel h1 {
@@ -908,6 +933,7 @@
       #export-go,
       #export-stop,
       #panel h1 a.brand,
+      #manual-open,
       #project-open,
       #project-save,
       #project-create,
@@ -948,6 +974,7 @@
   <aside id="panel">
     <header>
       <h1><a class="brand" href="../"><img class="mark" src="../mark.svg" alt="" width="28" height="28"> <span class="word">Spimage</span></a></h1>
+      <a id="manual-open" href="../manual.html"><i class="ti ti-book" aria-hidden="true"></i> Manual</a>
       <button type="button" id="project-open"><i class="ti ti-folder" aria-hidden="true"></i> Projects</button>
     </header>
     <nav id="rail" hidden aria-label="Folded controls">
